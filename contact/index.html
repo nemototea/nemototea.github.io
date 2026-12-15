@@ -1,532 +1,231 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="nemotea へのお問い合わせ - プロジェクトの相談、コラボレーションのご提案">
-<meta name="keywords" content="お問い合わせ, コンタクト, 相談, コラボレーション">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="nemotea">
-<meta property="og:locale" content="ja_JP">
-<meta property="og:url" content="https://nemototea.github.io/contact/">
-<meta property="og:title" content="Contact - nemotea">
-<meta property="og:description" content="プロジェクトの相談、コラボレーションのご提案はこちらから。">
-<meta property="og:image" content="https://nemototea.github.io/assets/images/og-default.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="nemotea - Tea-Driven Development">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Contact - nemotea">
-<meta name="twitter:description" content="プロジェクトの相談、コラボレーションのご提案はこちらから。">
-<meta name="twitter:image" content="https://nemototea.github.io/assets/images/og-default.png">
-<title>Contact - nemotea</title>
-<link rel="stylesheet" href="../assets/css/main.css">
-<link rel="icon" type="image/x-icon" href="../assets/images/favicon-16x16.png">
-<style>
-.contact-hero {
-  padding: var(--space-2xl) 0;
-  text-align: center;
-}
-.contact-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-2xl);
-  margin: var(--space-2xl) 0;
-  align-items: start;
-}
-/* ── Form ── */
-.form-section {
-  padding: var(--space-2xl);
-  position: relative;
-}
-.form-section::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--matcha), var(--teal), var(--amber));
-}
-.contact-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-}
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-md);
-}
-.form-group { position: relative; }
-.form-label {
-  display: block;
-  margin-bottom: var(--space-xs);
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 3px;
-  color: var(--matcha);
-  font-weight: 700;
-}
-.form-input,
-.form-textarea,
-.form-select {
-  width: 100%;
-  padding: var(--space-md);
-  background: rgba(255,255,255,0.03);
-  border: 1px solid var(--border);
-  border-radius: 2px;
-  color: var(--text);
-  font-family: var(--sans);
-  font-size: 0.95rem;
-  transition: all 0.2s;
-}
-.form-input:focus,
-.form-textarea:focus,
-.form-select:focus {
-  outline: none;
-  border-color: var(--matcha);
-  box-shadow: 0 0 16px rgba(0,201,122,0.2);
-  background: rgba(255,255,255,0.05);
-}
-.form-input::placeholder,
-.form-textarea::placeholder {
-  color: var(--text-mut);
-}
-.form-textarea {
-  resize: vertical;
-  min-height: 120px;
-}
-.form-select option {
-  background: #0a0e18;
-  color: var(--text);
-}
-.char-count {
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--text-mut);
-  text-align: right;
-  margin-top: 4px;
-  letter-spacing: 1px;
-}
-.char-count.warn { color: var(--amber); }
-.char-count.danger { color: var(--rose); }
-
-.submit-btn {
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 3px;
-  font-weight: 700;
-  padding: 16px;
-  background: var(--matcha);
-  color: #000;
-  border: none;
-  border-radius: 2px;
-  cursor: pointer;
-  transition: all 0.25s;
-  position: relative;
-  margin-top: var(--space-sm);
-}
-.submit-btn:hover {
-  box-shadow: 0 0 28px rgba(0,201,122,0.5);
-  transform: translateY(-2px);
-}
-.submit-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none;
-}
-.response-msg {
-  padding: var(--space-lg);
-  border-radius: 2px;
-  text-align: center;
-  margin-top: var(--space-md);
-  font-family: var(--mono);
-  font-size: 12px;
-  line-height: 1.7;
-  opacity: 0;
-  transform: translateY(12px);
-  transition: all 0.3s;
-  white-space: pre-line;
-}
-.response-msg.show { opacity: 1; transform: translateY(0); }
-.response-msg.success { background: rgba(0,201,122,0.06); border: 1px solid rgba(0,201,122,0.2); color: var(--matcha); }
-.response-msg.error { background: rgba(232,108,138,0.06); border: 1px solid rgba(232,108,138,0.2); color: var(--rose); }
-
-/* ── Info Cards ── */
-.contact-info {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-}
-.info-card {
-  padding: var(--space-lg);
-  transition: all 0.2s;
-}
-.info-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
-}
-.info-icon { font-size: 2rem; margin-bottom: var(--space-md); display: block; }
-.info-title {
-  font-weight: 900;
-  font-size: 1.05rem;
-  color: var(--matcha);
-  margin-bottom: var(--space-xs);
-}
-.info-desc {
-  font-family: var(--mono);
-  font-size: 11px;
-  line-height: 1.8;
-  color: var(--text-dim);
-  margin-bottom: var(--space-md);
-}
-.info-action {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 2px;
-  padding: 8px 16px;
-  border: 1px solid var(--border);
-  color: var(--text-dim);
-  text-decoration: none;
-  border-radius: 2px;
-  transition: all 0.2s;
-  display: inline-block;
-}
-.info-action:hover {
-  color: var(--matcha);
-  border-color: var(--border-h);
-  background: rgba(0,201,122,0.04);
-}
-
-/* ── Social ── */
-.social-section { margin: var(--space-2xl) 0; }
-.social-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 2px;
-  margin-top: var(--space-xl);
-}
-.social-card {
-  padding: var(--space-lg);
-  text-align: center;
-  text-decoration: none;
-  color: var(--text);
-  transition: all 0.2s;
-}
-.social-card:hover {
-  border-color: var(--border-h);
-  transform: translateY(-3px);
-}
-.social-icon { font-size: 1.8rem; margin-bottom: var(--space-sm); display: block; }
-.social-name { font-weight: 700; font-size: 0.9rem; margin-bottom: 2px; }
-.social-handle {
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--text-mut);
-  letter-spacing: 1px;
-}
-
-/* ── FAQ ── */
-.faq-section { margin: var(--space-2xl) 0; }
-.faq-grid { display: flex; flex-direction: column; gap: 2px; margin-top: var(--space-xl); }
-.faq-item {
-  padding: var(--space-lg);
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.faq-item:hover { border-color: var(--border-h); }
-.faq-q {
-  font-weight: 700;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.faq-toggle {
-  color: var(--matcha);
-  font-size: 1rem;
-  transition: transform 0.3s;
-}
-.faq-item.active .faq-toggle { transform: rotate(180deg); }
-.faq-a {
-  font-family: var(--mono);
-  font-size: 12px;
-  line-height: 1.8;
-  color: var(--text-dim);
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.3s;
-}
-.faq-item.active .faq-a {
-  max-height: 200px;
-  margin-top: var(--space-sm);
-}
-
-@media (max-width: 768px) {
-  .contact-grid { grid-template-columns: 1fr; gap: var(--space-lg); }
-  .form-row { grid-template-columns: 1fr; }
-  .social-grid { grid-template-columns: repeat(2, 1fr); }
-}
-</style>
-</head>
-<body>
-<!-- Navigation -->
-<nav>
-  <a href="../" class="nav-logo">// nemotea</a>
-  <button class="nav-toggle" id="navToggle" aria-label="メニュー">///</button>
-  <ul class="nav-links" id="navLinks">
-    <li><a href="../">HOME</a></li>
-    <li><a href="../profile/">PROFILE</a></li>
-    <li><a href="../works/">WORKS</a></li>
-    <li><a href="../podcast/">CAST</a></li>
-    <li><a href="../contact/" class="active">CONTACT</a></li>
-  </ul>
-</nav>
-
-<div class="container">
-
-  <section class="contact-hero">
-    <h1 class="text-hero fade-in">Get In Touch</h1>
-    <p class="text-label text-rose fade-in" style="margin-top:var(--space-sm)">// 質問やお仕事のご依頼</p>
-    <p class="text-body fade-in mt-md" style="max-width:500px; margin-left:auto; margin-right:auto">
-      技術的な質問、コラボレーションの提案など、<br>お気軽にご連絡ください。48時間以内にお返事いたします。
-    </p>
-  </section>
-
-  <section class="contact-grid">
-    <!-- Form -->
-    <div class="form-section glass slide-in-left">
-      <h2 class="text-subtitle mb-lg">Message</h2>
-      <form class="contact-form" id="contactForm">
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label" for="name">NAME *</label>
-            <input type="text" id="name" name="name" class="form-input" placeholder="山田太郎" required>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Contact - nemotea</title>
+    <meta
+      name="description"
+      content="nemotea へのお問い合わせ - プロジェクトの相談、コラボレーションのご提案"
+    />
+    <meta name="keywords" content="お問い合わせ, コンタクト, 相談, コラボレーション" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="nemotea" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:url" content="https://nemototea.github.io/contact/" />
+    <meta property="og:title" content="Contact - nemotea" />
+    <meta property="og:description" content="プロジェクトの相談、コラボレーションのご提案はこちらから。" />
+    <meta property="og:image" content="https://nemototea.github.io/assets/images/og-default.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="nemotea - Tea-Driven Development" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Contact - nemotea" />
+    <meta name="twitter:description" content="プロジェクトの相談、コラボレーションのご提案はこちらから。" />
+    <meta name="twitter:image" content="https://nemototea.github.io/assets/images/og-default.png" />
+    <link rel="canonical" href="https://nemototea.github.io/contact/" />
+    <link rel="icon" href="../assets/studio/duck.svg" />
+    <link rel="stylesheet" href="../assets/css/main.css?v=3" />
+    <link rel="stylesheet" href="../assets/css/contact.css" />
+    <script defer src="../assets/js/page-links.js"></script>
+    <script defer src="../assets/studio/explore.js"></script>
+  </head>
+  <body>
+    <div class="site">
+      <header>
+        <a href="../index.html" class="brand" aria-label="nemotea ホーム">
+          <img src="../assets/studio/duck.svg" alt="" width="50" height="40" />
+        </a>
+        <nav aria-label="ナビゲーション">
+          <a href="../works/index.html">Works</a>
+          <a href="../profile/index.html">About</a>
+          <a href="../contact/index.html" aria-current="page">Contact</a>
+        </nav>
+      </header>
+      <main>
+        <section class="page-intro illustrated">
+          <div class="intro-copy">
+            <h1>Contact<span>.</span></h1>
+            <p>
+              アプリやWebの開発、日本茶の販売やワークショップ、ポッドキャストへの出演など、お気軽にご相談ください。
+            </p>
           </div>
-          <div class="form-group">
-            <label class="form-label" for="email">EMAIL *</label>
-            <input type="email" id="email" name="email" class="form-input" placeholder="example@domain.com" required>
+          <img src="../assets/studio/contact.webp" alt="" width="1560" height="1200" fetchpriority="high" />
+        </section>
+        <section class="section" aria-labelledby="message-title">
+          <div>
+            <h2 id="message-title">Message</h2>
+            <p class="reply">
+              通常48時間以内にお返事します。お急ぎの方は<a
+                class="text-link"
+                href="https://instagram.com/nemoteacher"
+                target="_blank"
+                rel="noopener"
+                >InstagramのDM</a
+              >もご利用ください。
+            </p>
           </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="subject">SUBJECT *</label>
-          <select id="subject" name="subject" class="form-select" required>
-            <option value="">件名を選択してください</option>
-            <option value="collaboration">開発の依頼</option>
-            <option value="tea">日本茶関連</option>
-            <option value="podcast">ポッドキャスト出演依頼</option>
-            <option value="other">その他</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="company">COMPANY</label>
-          <input type="text" id="company" name="company" class="form-input" placeholder="株式会社サンプル（任意）">
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="message">MESSAGE *</label>
-          <textarea id="message" name="message" class="form-textarea" placeholder="プロジェクトの詳細、ご質問、ご提案などをお聞かせください..." required maxlength="2000"></textarea>
-          <div class="char-count" id="charCount">0 / 2000</div>
-        </div>
-        <button type="submit" class="submit-btn" id="submitBtn">SEND MESSAGE</button>
-      </form>
-      <div class="response-msg" id="responseMsg"></div>
+          <form
+            id="contactForm"
+            method="post"
+            action="https://script.google.com/macros/s/AKfycbxGXuhGPVn24UOzypcKp230opeBfzItlZ9Y9cadCOvZlr89DUz4_iHThlXeb_4uktpZ/exec"
+          >
+            <div>
+              <label for="name">お名前</label>
+              <input type="text" id="name" name="name" autocomplete="name" required />
+            </div>
+            <div>
+              <label for="email">メールアドレス</label>
+              <input type="email" id="email" name="email" autocomplete="email" required />
+            </div>
+            <div>
+              <label for="subject">件名</label>
+              <select id="subject" name="subject" required>
+                <option value="">選択してください</option>
+                <option value="collaboration">開発の依頼</option>
+                <option value="tea">日本茶関連</option>
+                <option value="podcast">ポッドキャスト出演依頼</option>
+                <option value="other">その他</option>
+              </select>
+            </div>
+            <div>
+              <label for="company">会社名<span>（任意）</span></label>
+              <input type="text" id="company" name="company" autocomplete="organization" />
+            </div>
+            <div class="full-width">
+              <label for="message">お問い合わせ内容</label>
+              <textarea
+                id="message"
+                name="message"
+                rows="6"
+                required
+                maxlength="2000"
+                aria-describedby="charCount"
+              ></textarea>
+              <div id="charCount">0 / 2000</div>
+            </div>
+            <div class="full-width">
+              <button type="submit" id="submitBtn">メッセージを送る</button>
+              <p id="responseMsg" role="status"></p>
+            </div>
+          </form>
+        </section>
+        <section class="section" aria-labelledby="faq-title">
+          <h2 id="faq-title">FAQ</h2>
+          <div class="faq">
+            <details name="faq">
+              <summary>開発の予算はどのくらいですか？</summary>
+              <p>
+                小規模なアプリは5万円から、データベースを使うWeb開発は10万円からが目安です。本業を優先しているため、GitHubのコラボレーターとしてスポットで参加することもできます。
+                <a href="../works/index.html" class="text-link">これまでの制作物を見る</a>
+              </p>
+            </details>
+            <details name="faq">
+              <summary>開発にはどんな技術を使っていますか？</summary>
+              <p>
+                バックエンドは主にPHP、モバイルアプリはKotlinとSwiftを使います。KMPやCMPにも対応しています。プロジェクトの要件に合わせてご相談ください。
+              </p>
+            </details>
+            <details name="faq">
+              <summary>ポッドキャストのゲスト出演は可能ですか？</summary>
+              <p>
+                はい。日本茶、音楽、技術をテーマにした対談やゲスト出演をお受けしています。匿名での出演やリモート収録にも対応します。
+                <a href="../podcast/index.html" class="text-link">日本茶冒険ラジオを聴く</a>
+              </p>
+            </details>
+            <details name="faq">
+              <summary>返信までどのくらいかかりますか？</summary>
+              <p>通常48時間以内にお返事します。プロジェクトの進行中は、定期的に進捗をお知らせします。</p>
+            </details>
+          </div>
+        </section>
+        <section class="section" aria-labelledby="connect-title">
+          <h2 id="connect-title">Connect</h2>
+          <div class="social">
+            <a href="https://github.com/nemototea" target="_blank" rel="noopener"
+              >GitHub <span>@nemototea</span></a
+            >
+            <a href="https://soundcloud.com/spcmsc" target="_blank" rel="noopener"
+              >SoundCloud <span>@spcmsc</span></a
+            >
+            <a href="https://x.com/nemototea" target="_blank" rel="noopener">X <span>@nemototea</span></a>
+            <a href="https://instagram.com/nemoteacher" target="_blank" rel="noopener"
+              >Instagram <span>@nemoteacher</span></a
+            >
+            <a href="../podcast/index.html">Podcast <span>日本茶冒険ラジオ</span></a>
+          </div>
+        </section>
+      </main>
+      <footer>
+        <span>© nemotea</span>
+        <a href="https://github.com/nemototea">GitHub</a>
+        <a href="../podcast/index.html">Podcast</a>
+      </footer>
     </div>
+    <script>
+      const form = document.getElementById('contactForm');
+      const submitBtn = document.getElementById('submitBtn');
+      const responseMsg = document.getElementById('responseMsg');
+      const charCount = document.getElementById('charCount');
+      const message = document.getElementById('message');
 
-    <!-- Info -->
-    <div class="contact-info slide-in-right">
-      <div class="info-card glass">
-        <span class="info-icon">&#x26A1;</span>
-        <h3 class="info-title">迅速なレスポンス</h3>
-        <p class="info-desc">48時間以内にお返事いたします。緊急の場合は、InstagramのDMもご利用ください。</p>
-        <a href="https://instagram.com/nemoteacher" class="info-action" target="_blank" rel="noopener">INSTAGRAM DM</a>
-      </div>
-      <div class="info-card glass">
-        <span class="info-icon">&#x1F4BC;</span>
-        <h3 class="info-title">お仕事のご依頼</h3>
-        <p class="info-desc">アプリ開発、Web開発、日本茶の販売、ワークショップ開催など。</p>
-        <a href="../works/" class="info-action">VIEW WORKS</a>
-      </div>
-      <div class="info-card glass">
-        <span class="info-icon">&#x1F399;</span>
-        <h3 class="info-title">ポッドキャスト出演</h3>
-        <p class="info-desc">日本茶、技術、音楽など気になるトピックでの対談やゲスト出演をお受けしています。</p>
-        <a href="../podcast/" class="info-action">LISTEN</a>
-      </div>
-    </div>
-  </section>
+      function updateCount() {
+        const length = message.value.length;
+        charCount.textContent = length + ' / ' + message.maxLength;
+        charCount.className = length > 1900 ? 'danger' : length > 1600 ? 'warn' : '';
+      }
 
-  <!-- Social -->
-  <section class="social-section">
-    <h2 class="text-title text-center mb-md fade-in">Connect</h2>
-    <div class="social-grid">
-      <a href="https://github.com/nemototea" class="social-card glass fade-in" target="_blank" rel="noopener">
-        <span class="social-icon">&#x1F4BB;</span>
-        <div class="social-name">GitHub</div>
-        <div class="social-handle">@nemototea</div>
-      </a>
-      <a href="https://soundcloud.com/spcmsc" class="social-card glass fade-in" target="_blank" rel="noopener">
-        <span class="social-icon">&#x1F3B5;</span>
-        <div class="social-name">SoundCloud</div>
-        <div class="social-handle">@spcmsc</div>
-      </a>
-      <a href="https://x.com/nemototea" class="social-card glass fade-in" target="_blank" rel="noopener">
-        <span class="social-icon">&#x1F426;</span>
-        <div class="social-name">X</div>
-        <div class="social-handle">@nemototea</div>
-      </a>
-      <a href="https://instagram.com/nemoteacher" class="social-card glass fade-in" target="_blank" rel="noopener">
-        <span class="social-icon">&#x1F4F8;</span>
-        <div class="social-name">Instagram</div>
-        <div class="social-handle">@nemoteacher</div>
-      </a>
-      <a href="../podcast/" class="social-card glass fade-in">
-        <span class="social-icon">&#x1F399;</span>
-        <div class="social-name">Podcast</div>
-        <div class="social-handle">日本茶冒険ラジオ</div>
-      </a>
-    </div>
-  </section>
+      message.addEventListener('input', updateCount);
+      window.addEventListener('pageshow', updateCount);
 
-  <!-- FAQ -->
-  <section class="faq-section">
-    <h2 class="text-title text-center mb-md fade-in">FAQ</h2>
-    <div class="faq-grid">
-      <div class="faq-item glass fade-in">
-        <div class="faq-q"><span>プロジェクトの予算はどのくらいから対応していますか？</span><span class="faq-toggle">&#x25BC;</span></div>
-        <div class="faq-a">小規模なアプリ開発で5万円〜、Web+DB規模で10万円〜が目安です。本業優先のため、GitHubコラボレーターとしてスポット案件のみの対応も可能。まずはお気軽にご相談ください。</div>
-      </div>
-      <div class="faq-item glass fade-in">
-        <div class="faq-q"><span>どのような技術スタックで開発していますか？</span><span class="faq-toggle">&#x25BC;</span></div>
-        <div class="faq-a">バックエンドはPHP、モバイルアプリはKotlin/Swift（KMP/CMP対応）がメインですが、プロジェクトの要件に応じて相談下さい。</div>
-      </div>
-      <div class="faq-item glass fade-in">
-        <div class="faq-q"><span>ポッドキャストのゲスト出演は可能ですか？</span><span class="faq-toggle">&#x25BC;</span></div>
-        <div class="faq-a">はい。お茶、音楽、技術と関連したトピックでゲスト出演をお受けしています。匿名出演・リモート収録にも対応します。</div>
-      </div>
-      <div class="faq-item glass fade-in">
-        <div class="faq-q"><span>レスポンス時間はどのくらいですか？</span><span class="faq-toggle">&#x25BC;</span></div>
-        <div class="faq-a">通常48時間以内にお返事いたします。プロジェクト進行中は定期的な進捗報告も行います。</div>
-      </div>
-    </div>
-  </section>
-</div>
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (submitBtn.disabled) return;
+        submitBtn.disabled = true;
+        submitBtn.textContent = '送信中…';
+        responseMsg.textContent = '';
+        responseMsg.className = '';
 
-<footer class="site-footer">
-  <div class="container">
-    <div class="footer-content">
-      <div class="footer-brand">
-        <a href="../" class="footer-logo">// nemotea</a>
-        <p class="footer-description">Tea-Driven Development</p>
-      </div>
-      <div class="footer-links">
-        <a href="../" class="footer-link">HOME</a>
-        <a href="../profile/" class="footer-link">PROFILE</a>
-        <a href="../works/" class="footer-link">WORKS</a>
-        <a href="../podcast/" class="footer-link">CAST</a>
-        <a href="../contact/" class="footer-link">CONTACT</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <p class="footer-copyright">&copy; 2025-2026 nemotea. Built with tea and code.</p>
-    </div>
-  </div>
-</footer>
+        try {
+          const data = new FormData(form);
+          data.set('subject', form.elements.subject.selectedOptions[0].text);
+          data.set('timestamp', new Date().toISOString());
+          const response = await fetch(form.action, { method: 'POST', body: data });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
 
-<!-- Mobile Nav -->
-<div id="mobile-nav">
-  <a href="../" class="mnav-btn"><span class="ico">&#9750;</span><span>HOME</span></a>
-  <a href="../profile/" class="mnav-btn"><span class="ico">&#9672;</span><span>PROFILE</span></a>
-  <a href="../works/" class="mnav-btn"><span class="ico">&#9673;</span><span>WORKS</span></a>
-  <a href="../podcast/" class="mnav-btn"><span class="ico">&#9834;</span><span>CAST</span></a>
-  <a href="../contact/" class="mnav-btn active"><span class="ico">&#9678;</span><span>CONTACT</span></a>
-</div>
-
-<script src="../assets/js/main.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-  const form = document.getElementById('contactForm');
-  const submitBtn = document.getElementById('submitBtn');
-  const responseMsg = document.getElementById('responseMsg');
-  const charCount = document.getElementById('charCount');
-  const msgArea = document.getElementById('message');
-
-  // Character counter
-  msgArea.addEventListener('input', () => {
-    const len = msgArea.value.length;
-    charCount.textContent = len + ' / 2000';
-    charCount.className = 'char-count' + (len > 1600 ? (len > 1900 ? ' danger' : ' warn') : '');
-  });
-
-  // FAQ toggle
-  document.querySelectorAll('.faq-item').forEach(item => {
-    item.addEventListener('click', () => {
-      const wasActive = item.classList.contains('active');
-      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
-      if (!wasActive) item.classList.add('active');
-    });
-  });
-
-  // Form submission
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'SENDING...';
-
-    try {
-      const fd = new FormData(form);
-      const subjectEl = document.getElementById('subject');
-      const subjectText = subjectEl.options[subjectEl.selectedIndex].text;
-
-      const gasData = new FormData();
-      gasData.append('name', fd.get('name'));
-      gasData.append('email', fd.get('email'));
-      gasData.append('subject', subjectText);
-      gasData.append('company', fd.get('company') || '');
-      gasData.append('message', fd.get('message'));
-      gasData.append('timestamp', new Date().toISOString());
-
-      await fetch('https://script.google.com/macros/s/AKfycbxGXuhGPVn24UOzypcKp230opeBfzItlZ9Y9cadCOvZlr89DUz4_iHThlXeb_4uktpZ/exec', {
-        method: 'POST',
-        body: gasData
+          responseMsg.textContent = '送信しました。48時間以内にお返事いたします。';
+          form.reset();
+          updateCount();
+        } catch {
+          responseMsg.className = 'error';
+          responseMsg.textContent = '送信中にエラーが発生しました。しばらく時間をおいて再度お試しください。';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'メッセージを送る';
+        }
       });
 
-      showMsg('送信しました。48時間以内にお返事いたします。', 'success');
-      form.reset();
-      charCount.textContent = '0 / 2000';
-      charCount.className = 'char-count';
-    } catch (err) {
-      showMsg('送信中にエラーが発生しました。しばらく時間をおいて再度お試しください。', 'error');
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'SEND MESSAGE';
-    }
-  });
+      form.addEventListener('keydown', (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && !event.isComposing) {
+          event.preventDefault();
+          form.requestSubmit();
+        }
+      });
 
-  function showMsg(text, type) {
-    responseMsg.textContent = text;
-    responseMsg.className = 'response-msg ' + type + ' show';
-    setTimeout(() => responseMsg.classList.remove('show'), 5000);
-  }
-
-  // Keyboard shortcut
-  document.addEventListener('keydown', e => {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && document.activeElement.closest('#contactForm')) {
-      e.preventDefault();
-      form.requestSubmit();
-    }
-    if (e.key === 'Escape') {
-      document.querySelectorAll('.faq-item.active').forEach(i => i.classList.remove('active'));
-    }
-  });
-});
-</script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "ContactPage",
-  "name": "Contact nemotea",
-  "url": "https://nemototea.github.io/contact/",
-  "mainEntity": { "@type": "Person", "name": "nemotea" }
-}
-</script>
-</body>
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !document.querySelector('dialog[open]')) {
+          document.querySelectorAll('.faq details[open]').forEach((item) => (item.open = false));
+        }
+      });
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ContactPage",
+        "name": "Contact nemotea",
+        "url": "https://nemototea.github.io/contact/",
+        "mainEntity": { "@type": "Person", "name": "nemotea" }
+      }
+    </script>
+  </body>
 </html>

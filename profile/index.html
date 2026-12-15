@@ -1,405 +1,183 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="nemotea プロフィール - 日本茶インストラクター・プログラマー">
-<meta name="keywords" content="プロフィール, 音楽制作, アプリ開発, PHP, Kotlin, Swift, 日本茶, エフェクター">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="nemotea">
-<meta property="og:locale" content="ja_JP">
-<meta property="og:url" content="https://nemototea.github.io/profile/">
-<meta property="og:title" content="Profile - nemotea">
-<meta property="og:description" content="日本茶インストラクターでプログラマー。これまでの歩みと、いま取り組んでいること。">
-<meta property="og:image" content="https://nemototea.github.io/assets/images/og-default.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="nemotea - Tea-Driven Development">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Profile - nemotea">
-<meta name="twitter:description" content="日本茶インストラクターでプログラマー。これまでの歩みと、いま取り組んでいること。">
-<meta name="twitter:image" content="https://nemototea.github.io/assets/images/og-default.png">
-<title>Profile - nemotea</title>
-<link rel="stylesheet" href="../assets/css/main.css">
-<link rel="icon" type="image/x-icon" href="../assets/images/favicon-16x16.png">
-<style>
-/* ── Profile Hero ── */
-.profile-hero {
-  padding: var(--space-2xl) 0;
-  text-align: center;
-}
-.profile-avatar {
-  width: 160px;
-  height: 160px;
-  margin: 0 auto var(--space-xl);
-  background: linear-gradient(135deg, var(--matcha), var(--teal));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 4rem;
-  border-radius: 50%;
-  box-shadow: 0 0 40px rgba(0,201,122,0.2);
-  position: relative;
-  overflow: hidden;
-}
-.profile-avatar::before {
-  content: '';
-  position: absolute;
-  inset: -50%;
-  background: conic-gradient(from 0deg, transparent, rgba(255,255,255,0.08), transparent);
-  animation: avatarSpin 6s linear infinite;
-}
-@keyframes avatarSpin { 100% { transform: rotate(360deg); } }
-.profile-avatar span { position: relative; z-index: 2; }
-
-/* ── Tech Stack ── */
-.tech-section { margin: var(--space-2xl) 0; }
-.tech-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 2px;
-  margin-top: var(--space-xl);
-}
-.tech-item {
-  padding: var(--space-lg) var(--space-md);
-  text-align: center;
-  position: relative;
-}
-.tech-icon { font-size: 2.4rem; margin-bottom: var(--space-sm); display: block; }
-.tech-name { font-weight: 700; font-size: 0.9rem; margin-bottom: var(--space-xs); }
-.tech-level {
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 2px;
-  padding: 3px 8px;
-  border-radius: 2px;
-  display: inline-block;
-}
-.tech-level.main   { background: rgba(0,201,122,0.15); color: var(--matcha); }
-.tech-level.sub    { background: rgba(92,224,216,0.12); color: var(--teal); }
-.tech-level.study  { background: rgba(157,122,237,0.12); color: var(--purple); }
-
-/* ── Skills ── */
-.skills-section {
-  padding: var(--space-xl);
-  margin: var(--space-2xl) 0;
-}
-.skill-row {
-  display: flex;
-  align-items: center;
-  margin-bottom: var(--space-md);
-  gap: var(--space-md);
-}
-.skill-name { min-width: 160px; font-weight: 700; font-size: 0.9rem; }
-.skill-bar {
-  flex: 1;
-  height: 6px;
-  background: rgba(255,255,255,0.06);
-  border-radius: 3px;
-  overflow: hidden;
-}
-.skill-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--matcha), var(--teal));
-  border-radius: 3px;
-  width: 0%;
-  transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
-}
-.skill-pct {
-  min-width: 36px;
-  text-align: right;
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--matcha);
-}
-.skill-row.humor .skill-fill {
-  background: linear-gradient(90deg, var(--matcha), var(--teal), var(--purple), var(--matcha));
-  background-size: 200% 100%;
-  animation: rainbowFlow 3s linear infinite;
-}
-.skill-row.humor .skill-pct {
-  color: var(--purple);
-}
-@keyframes rainbowFlow {
-  0% { background-position: 0% 50%; }
-  100% { background-position: 200% 50%; }
-}
-
-/* ── Timeline ── */
-.timeline-section { margin: var(--space-2xl) 0; }
-.timeline {
-  position: relative;
-  max-width: 800px;
-  margin: 0 auto;
-  padding: var(--space-xl) 0;
-}
-.timeline::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 0; bottom: 0;
-  width: 2px;
-  background: linear-gradient(180deg, var(--matcha), var(--amber), var(--teal));
-  transform: translateX(-50%);
-}
-.tl-item {
-  position: relative;
-  margin-bottom: var(--space-xl);
-  width: 44%;
-}
-.tl-item.left { left: 0; }
-.tl-item.right { left: 56%; }
-.tl-content {
-  padding: var(--space-lg);
-}
-.tl-item::before {
-  content: '';
-  position: absolute;
-  width: 14px; height: 14px;
-  background: var(--matcha);
-  border-radius: 50%;
-  top: 20px;
-  box-shadow: 0 0 14px rgba(0,201,122,0.4);
-}
-.tl-item.left::before { right: -30px; }
-.tl-item.right::before { left: -30px; }
-.tl-year {
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: var(--matcha);
-  margin-bottom: var(--space-xs);
-}
-.tl-title {
-  font-weight: 900;
-  font-size: 1.05rem;
-  margin-bottom: var(--space-xs);
-}
-.tl-desc {
-  font-family: var(--mono);
-  font-size: 11px;
-  line-height: 1.8;
-  color: var(--text-dim);
-}
-.tl-link {
-  display: inline-block;
-  margin-top: var(--space-sm);
-  color: var(--matcha);
-  font: 700 10px var(--mono);
-  letter-spacing: 1px;
-  text-decoration: none;
-  border-bottom: 1px solid var(--border-h);
-  padding-bottom: 3px;
-}
-.tl-link:hover { color: var(--teal); }
-
-@media (max-width: 768px) {
-  .timeline::before { left: 16px; }
-  .tl-item { width: calc(100% - 40px); left: 40px !important; }
-  .tl-item::before { left: -30px !important; }
-  .profile-avatar { width: 120px; height: 120px; font-size: 3rem; }
-  .skill-name { min-width: 120px; font-size: 0.8rem; }
-}
-</style>
-</head>
-<body>
-<!-- Navigation -->
-<nav>
-  <a href="../" class="nav-logo">// nemotea</a>
-  <button class="nav-toggle" id="navToggle" aria-label="メニュー">///</button>
-  <ul class="nav-links" id="navLinks">
-    <li><a href="../">HOME</a></li>
-    <li><a href="../profile/" class="active">PROFILE</a></li>
-    <li><a href="../works/">WORKS</a></li>
-    <li><a href="../podcast/">CAST</a></li>
-    <li><a href="../contact/">CONTACT</a></li>
-  </ul>
-</nav>
-
-<div class="container">
-
-  <!-- Hero -->
-  <section class="profile-hero">
-    <div class="profile-avatar fade-in"><span>&#x1F986;</span></div>
-    <h1 class="text-hero fade-in">nemotea</h1>
-    <p class="text-subtitle fade-in mb-lg" style="color:var(--text-dim)">
-      日本茶インストラクター・プログラマー
-    </p>
-    <p class="text-body fade-in" style="max-width:600px; margin:0 auto;">
-      普段は某企業で社員として働き、音楽関係の自社サービスの開発担当。<br>
-      趣味・副業で日本茶関連の事業を開発中
-    </p>
-  </section>
-
-  <!-- Tech Stack -->
-  <section class="tech-section">
-    <h2 class="text-title text-center mb-md fade-in">Technology Stack</h2>
-    <p class="text-label text-center text-matcha fade-in" style="margin-bottom:var(--space-sm)">// 頑張って覚えたやつ</p>
-    <div class="tech-grid">
-      <div class="tech-item glass fade-in"><span class="tech-icon">&#x1F418;</span><div class="tech-name">PHP</div><span class="tech-level main">MAIN</span></div>
-      <div class="tech-item glass fade-in"><span class="tech-icon">&#x1F916;</span><div class="tech-name">Kotlin</div><span class="tech-level main">MAIN</span></div>
-      <div class="tech-item glass fade-in"><span class="tech-icon">&#x1F525;</span><div class="tech-name">CodeIgniter</div><span class="tech-level main">MAIN</span></div>
-      <div class="tech-item glass fade-in"><span class="tech-icon">&#x1F5C4;</span><div class="tech-name">MySQL</div><span class="tech-level main">MAIN</span></div>
-      <div class="tech-item glass fade-in"><span class="tech-icon">&#x1FABD;</span><div class="tech-name">Swift</div><span class="tech-level sub">SUB</span></div>
-      <div class="tech-item glass fade-in"><span class="tech-icon">&#x1F310;</span><div class="tech-name">HTML/CSS</div><span class="tech-level sub">SUB</span></div>
-      <div class="tech-item glass fade-in"><span class="tech-icon">&#x26A1;</span><div class="tech-name">JavaScript</div><span class="tech-level sub">SUB</span></div>
-      <div class="tech-item glass fade-in"><span class="tech-icon">&#x1F7E6;</span><div class="tech-name">C#</div><span class="tech-level sub">SUB</span></div>
-      <div class="tech-item glass fade-in"><span class="tech-icon">&#x2699;</span><div class="tech-name">VC++</div><span class="tech-level sub">SUB</span></div>
-      <div class="tech-item glass fade-in"><span class="tech-icon">&#x1F3BC;</span><div class="tech-name">Symfony</div><span class="tech-level sub">SUB</span></div>
-      <div class="tech-item glass fade-in"><span class="tech-icon">&#x1F338;</span><div class="tech-name">mojavi</div><span class="tech-level sub">SUB</span></div>
-      <div class="tech-item glass fade-in"><span class="tech-icon">&#x1F504;</span><div class="tech-name">KMP/CMP</div><span class="tech-level study">STUDY</span></div>
-      <div class="tech-item glass fade-in"><span class="tech-icon">&#x269B;</span><div class="tech-name">React</div><span class="tech-level study">STUDY</span></div>
-      <div class="tech-item glass fade-in"><span class="tech-icon">&#x1F680;</span><div class="tech-name">Laravel</div><span class="tech-level study">STUDY</span></div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="description" content="nemotea プロフィール - 日本茶インストラクター・プログラマー" />
+    <meta name="keywords" content="プロフィール, 音楽制作, アプリ開発, PHP, Kotlin, Swift, 日本茶, エフェクター" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="nemotea" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:url" content="https://nemototea.github.io/profile/" />
+    <meta property="og:title" content="Profile - nemotea" />
+    <meta property="og:description" content="日本茶インストラクターでプログラマー。これまでの歩みと、いま取り組んでいること。" />
+    <meta property="og:image" content="https://nemototea.github.io/assets/images/og-default.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="nemotea - Tea-Driven Development" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Profile - nemotea" />
+    <meta name="twitter:description" content="日本茶インストラクターでプログラマー。これまでの歩みと、いま取り組んでいること。" />
+    <meta name="twitter:image" content="https://nemototea.github.io/assets/images/og-default.png" />
+    <title>Profile - nemotea</title>
+    <link rel="canonical" href="https://nemototea.github.io/profile/" />
+    <link rel="icon" href="../assets/studio/duck.svg" />
+    <link rel="stylesheet" href="../assets/css/main.css?v=3" />
+    <link rel="stylesheet" href="../assets/css/profile.css" />
+    <script defer src="../assets/js/page-links.js"></script>
+    <script defer src="../assets/studio/explore.js"></script>
+  </head>
+  <body>
+    <div class="site">
+      <header>
+        <a href="../index.html" class="brand" aria-label="nemotea ホーム">
+          <img src="../assets/studio/duck.svg" alt="" width="50" height="40" />
+        </a>
+        <nav aria-label="ナビゲーション">
+          <a href="../works/index.html">Works</a>
+          <a href="../profile/index.html" aria-current="page">About</a>
+          <a href="../contact/index.html">Contact</a>
+        </nav>
+      </header>
+      <main>
+        <section class="page-intro illustrated">
+          <div class="intro-copy">
+            <h1>About<span>.</span></h1>
+            <p>日本茶インストラクターでプログラマーの nemotea です。</p>
+            <p>
+              普段は会社で音楽サービスのWebサイトやアプリを開発しています。趣味の日本茶を仕事にしたくて、2025年に個人事業も始めました。
+            </p>
+            <p>朝は弱いです。寝続けるのは得意です。</p>
+          </div>
+          <img src="../assets/studio/about.webp" width="1560" height="1200" alt="" fetchpriority="high" />
+        </section>
+        <section class="section">
+          <h2>Timeline</h2>
+          <ol class="timeline">
+            <li>
+              <span class="eyebrow">2026.09.12</span>
+              <div>
+                <h3>NBC2026に出場</h3>
+                <p>北海道ブロック代表として本戦に出場。</p>
+                <a class="text-link" href="nbc-2026/index.html">スライドと準備の記録</a>
+              </div>
+            </li>
+            <li>
+              <span class="eyebrow">2025</span>
+              <div>
+                <h3>第二子誕生</h3>
+                <p>家族が増えた。</p>
+              </div>
+            </li>
+            <li>
+              <span class="eyebrow">2025</span>
+              <div>
+                <h3>開業届提出</h3>
+                <p>日本茶の仕事をしたくて、個人事業主になる。スマホで開業届出せるんだね。</p>
+              </div>
+            </li>
+            <li>
+              <span class="eyebrow">2024</span>
+              <div>
+                <h3>第一子誕生</h3>
+                <p>多分どんな仕事をしても「出産」に勝ることはない。</p>
+              </div>
+            </li>
+            <li>
+              <span class="eyebrow">2023</span>
+              <div>
+                <h3>ちゃすきー開設</h3>
+                <p>TwitterがXになったタイミングでFediverseに避難。Misskeyベースのお茶好きコミュニティを開設。</p>
+              </div>
+            </li>
+            <li>
+              <span class="eyebrow">2022</span>
+              <div>
+                <h3>エフェクター制作2</h3>
+                <p>ブティック系ファズのレプリカキットを組み立て。ラッカー塗装をオリジナルで頑張った。その後、中古のBOSS OD-3をモディファイ。</p>
+              </div>
+            </li>
+            <li>
+              <span class="eyebrow">2022</span>
+              <div>
+                <h3>本業でWeb開発も開始</h3>
+                <p>楽しい（本業なので詳しくは書けない）。</p>
+              </div>
+            </li>
+            <li>
+              <span class="eyebrow">2020</span>
+              <div>
+                <h3>転職して本業でアプリ開発</h3>
+                <p>楽しい。</p>
+              </div>
+            </li>
+            <li>
+              <span class="eyebrow">2019</span>
+              <div>
+                <h3>エフェクター制作を開始</h3>
+                <p>義父がエフェクター制作をしていたことから興味を持つ。MXR DISTORTION+のレプリカを作成。</p>
+              </div>
+            </li>
+            <li>
+              <span class="eyebrow">2019</span>
+              <div>
+                <h3>モバイルアプリ開発を開始</h3>
+                <p>C#、Xamarinでのクロスプラットフォーム開発を経て、KotlinでのAndroidネイティブアプリ開発に移行。電卓アプリをGoogle Playストアにリリース。</p>
+              </div>
+            </li>
+            <li>
+              <span class="eyebrow">2018-2019</span>
+              <div>
+                <h3>日本茶に目覚める</h3>
+                <p>岡倉天心の「茶の本」を読んでお茶業界に興味を持つ。日本茶インストラクター試験に合格し、資格取得。</p>
+              </div>
+            </li>
+            <li>
+              <span class="eyebrow">2017</span>
+              <div>
+                <h3>Windows（WPF）アプリ開発</h3>
+                <p>プログラミングが出来なさすぎて流石に独学を開始。スクショ付きの手順書を作成するGUIアプリケーションを自作。</p>
+              </div>
+            </li>
+            <li>
+              <span class="eyebrow">2015</span>
+              <div>
+                <h3>プログラミングを始める</h3>
+                <p>新卒でなんとなくIT系に就職してエクセルポチポチ、C#などを触り始める。</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+        <section class="section">
+          <div>
+            <h2>Tech Stack</h2>
+            <p>頑張って覚えたやつ</p>
+          </div>
+          <dl class="stack">
+            <dt class="eyebrow">Main</dt>
+            <dd>PHP, Kotlin, CodeIgniter, MySQL</dd>
+            <dt class="eyebrow">Sub</dt>
+            <dd>Swift, HTML/CSS, JavaScript, C#, VC++, Symfony, mojavi</dd>
+            <dt class="eyebrow">Studying</dt>
+            <dd>KMP/CMP, React, Laravel</dd>
+          </dl>
+        </section>
+      </main>
+      <footer>
+        <span>© nemotea</span>
+        <a href="https://github.com/nemototea">GitHub</a>
+        <a href="../podcast/index.html">Podcast</a>
+      </footer>
     </div>
-  </section>
-
-  <!-- Skills -->
-  <section class="skills-section glass-card fade-in">
-    <h3 class="text-subtitle mb-lg">Skills Overview</h3>
-    <div class="skill-row fade-in">
-      <div class="skill-name">Web Frontend</div>
-      <div class="skill-bar"><div class="skill-fill" data-width="60"></div></div>
-      <div class="skill-pct">60%</div>
-    </div>
-    <div class="skill-row fade-in">
-      <div class="skill-name">Web Backend</div>
-      <div class="skill-bar"><div class="skill-fill" data-width="80"></div></div>
-      <div class="skill-pct">80%</div>
-    </div>
-    <div class="skill-row fade-in">
-      <div class="skill-name">Mobile App</div>
-      <div class="skill-bar"><div class="skill-fill" data-width="80"></div></div>
-      <div class="skill-pct">80%</div>
-    </div>
-    <div class="skill-row humor fade-in">
-      <div class="skill-name">朝の弱さ &#x1F4A4;</div>
-      <div class="skill-bar"><div class="skill-fill" data-width="100"></div></div>
-      <div class="skill-pct">&infin;%</div>
-    </div>
-    <div class="skill-row humor fade-in">
-      <div class="skill-name">睡眠継続力 &#x1F4A4;</div>
-      <div class="skill-bar"><div class="skill-fill" data-width="100"></div></div>
-      <div class="skill-pct">&infin;%</div>
-    </div>
-  </section>
-
-  <!-- Timeline -->
-  <section class="timeline-section">
-    <h2 class="text-title text-center mb-xl fade-in">Creative Journey</h2>
-    <div class="timeline">
-      <div class="tl-item left slide-in-left">
-        <div class="tl-content glass"><div class="tl-year">2015</div><h3 class="tl-title">プログラミングを始める</h3><p class="tl-desc">新卒でなんとなくIT系に就職してエクセルポチポチ、C#などを触り始める。</p></div>
-      </div>
-      <div class="tl-item right slide-in-right">
-        <div class="tl-content glass"><div class="tl-year">2017</div><h3 class="tl-title">Windows（WPF）アプリ開発</h3><p class="tl-desc">プログラミングが出来なさすぎて流石に独学を開始。スクショ付きの手順書を作成するGUIアプリケーションを自作。</p></div>
-      </div>
-      <div class="tl-item left slide-in-left">
-        <div class="tl-content glass"><div class="tl-year">2018-2019</div><h3 class="tl-title">日本茶に目覚める</h3><p class="tl-desc">岡倉天心の「茶の本」を読んでお茶業界に興味を持つ。日本茶インストラクター試験に合格し、資格取得。</p></div>
-      </div>
-      <div class="tl-item right slide-in-right">
-        <div class="tl-content glass"><div class="tl-year">2019</div><h3 class="tl-title">モバイルアプリ開発を開始</h3><p class="tl-desc">C#,Xamarinでのクロスプラットフォーム開発を経て、KotlinでのAndroidネイティブアプリ開発に移行。電卓アプリをGoogle Playストアにリリース。</p></div>
-      </div>
-      <div class="tl-item right slide-in-right">
-        <div class="tl-content glass"><div class="tl-year">2019</div><h3 class="tl-title">エフェクター制作を開始</h3><p class="tl-desc">義父がエフェクター制作をしていたことから興味を持つ。MXR DISTORTION+のレプリカを作成。</p></div>
-      </div>
-      <div class="tl-item left slide-in-left">
-        <div class="tl-content glass"><div class="tl-year">2020</div><h3 class="tl-title">転職して本業でアプリ開発</h3><p class="tl-desc">楽しい。</p></div>
-      </div>
-      <div class="tl-item right slide-in-right">
-        <div class="tl-content glass"><div class="tl-year">2022</div><h3 class="tl-title">本業でWeb開発も開始</h3><p class="tl-desc">楽しい（本業なので詳しくは書けない）。</p></div>
-      </div>
-      <div class="tl-item right slide-in-right">
-        <div class="tl-content glass"><div class="tl-year">2022</div><h3 class="tl-title">エフェクター制作2</h3><p class="tl-desc">ブティック系ファズのレプリカキットを組み立て。ラッカー塗装をオリジナルで頑張った。その後、中古のBOSS OD-3をモディファイ。</p></div>
-      </div>
-      <div class="tl-item left slide-in-left">
-        <div class="tl-content glass"><div class="tl-year">2023</div><h3 class="tl-title">ちゃすきー開設</h3><p class="tl-desc">TwitterがXになったタイミングでFediverseに避難。Misskeyベースのお茶好きコミュニティを開設。</p></div>
-      </div>
-      <div class="tl-item right slide-in-right">
-        <div class="tl-content glass"><div class="tl-year">2024</div><h3 class="tl-title">第一子誕生</h3><p class="tl-desc">多分どんな仕事をしても「出産」に勝ることはない。</p></div>
-      </div>
-      <div class="tl-item left slide-in-left">
-        <div class="tl-content glass"><div class="tl-year">2025</div><h3 class="tl-title">開業届提出</h3><p class="tl-desc">日本茶の仕事をしたくて、個人事業主になる。スマホで開業届出せるんだね。</p></div>
-      </div>
-      <div class="tl-item left slide-in-left">
-        <div class="tl-content glass"><div class="tl-year">2025</div><h3 class="tl-title">第二子誕生</h3><p class="tl-desc">家族が増えた。</p></div>
-      </div>
-      <div class="tl-item right slide-in-right">
-        <div class="tl-content glass">
-          <div class="tl-year">2026.09.12</div>
-          <h3 class="tl-title">NBC2026に出場</h3>
-          <p class="tl-desc">北海道ブロック代表として本戦に出場。</p>
-          <a class="tl-link" href="nbc-2026/">スライドと準備の記録 →</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-</div>
-
-<!-- Footer -->
-<footer class="site-footer">
-  <div class="container">
-    <div class="footer-content">
-      <div class="footer-brand">
-        <a href="../" class="footer-logo">// nemotea</a>
-        <p class="footer-description">Tea-Driven Development</p>
-      </div>
-      <div class="footer-links">
-        <a href="../" class="footer-link">HOME</a>
-        <a href="../profile/" class="footer-link">PROFILE</a>
-        <a href="../works/" class="footer-link">WORKS</a>
-        <a href="../podcast/" class="footer-link">CAST</a>
-        <a href="../contact/" class="footer-link">CONTACT</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <p class="footer-copyright">&copy; 2025-2026 nemotea. Built with tea and code.</p>
-    </div>
-  </div>
-</footer>
-
-<!-- Mobile Nav -->
-<div id="mobile-nav">
-  <a href="../" class="mnav-btn"><span class="ico">&#9750;</span><span>HOME</span></a>
-  <a href="../profile/" class="mnav-btn active"><span class="ico">&#9672;</span><span>PROFILE</span></a>
-  <a href="../works/" class="mnav-btn"><span class="ico">&#9673;</span><span>WORKS</span></a>
-  <a href="../podcast/" class="mnav-btn"><span class="ico">&#9834;</span><span>CAST</span></a>
-  <a href="../contact/" class="mnav-btn"><span class="ico">&#9678;</span><span>CONTACT</span></a>
-</div>
-
-<script src="../assets/js/main.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-  // Skill bar animation
-  const skillsSection = document.querySelector('.skills-section');
-  if (skillsSection) {
-    const obs = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          document.querySelectorAll('.skill-fill').forEach(fill => {
-            const w = fill.getAttribute('data-width');
-            setTimeout(() => { fill.style.width = w + '%'; }, 300);
-          });
-          obs.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.3 });
-    obs.observe(skillsSection);
-  }
-});
-</script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Person",
-  "name": "nemotea",
-  "jobTitle": "Software Developer & Japanese Tea Instructor",
-  "url": "https://nemototea.github.io/profile/",
-  "knowsAbout": ["PHP","Kotlin","Swift","React","KMP","CMP","音楽制作","日本茶","エフェクター制作"]
-}
-</script>
-</body>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "nemotea",
+        "jobTitle": "Software Developer & Japanese Tea Instructor",
+        "url": "https://nemototea.github.io/profile/",
+        "knowsAbout": ["PHP", "Kotlin", "Swift", "React", "KMP", "CMP", "音楽制作", "日本茶", "エフェクター制作"]
+      }
+    </script>
+  </body>
 </html>

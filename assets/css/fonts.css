@@ -1,0 +1,57 @@
+/* The Japanese files cover kana, punctuation and characters in the site content. */
+:root {
+  --sans: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+  --mono: 'JetBrains Mono', 'Zen Kaku Gothic New', monospace;
+}
+
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/zen-kaku-gothic-new-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/zen-kaku-gothic-new-400-ja.woff2') format('woff2');
+  unicode-range: U+0100-10FFFF;
+}
+
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/zen-kaku-gothic-new-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/zen-kaku-gothic-new-500-ja.woff2') format('woff2');
+  unicode-range: U+0100-10FFFF;
+}
+
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/zen-kaku-gothic-new-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/zen-kaku-gothic-new-700-ja.woff2') format('woff2');
+  unicode-range: U+0100-10FFFF;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+}

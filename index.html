@@ -1,931 +1,207 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<meta name="description" content="nemotea - Tea-Driven Development. 技術とクリエイティビティが交差する場所">
-<meta name="keywords" content="Web開発, アプリ開発, 日本茶, エフェクター, ポッドキャスト, PHP, Kotlin">
-<meta name="author" content="nemotea">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="nemotea">
-<meta property="og:locale" content="ja_JP">
-<meta property="og:url" content="https://nemototea.github.io/">
-<meta property="og:title" content="nemotea - Tea-Driven Development">
-<meta property="og:description" content="技術とクリエイティビティが交差する場所">
-<meta property="og:image" content="https://nemototea.github.io/assets/images/og-default.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="nemotea - Tea-Driven Development">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="nemotea - Tea-Driven Development">
-<meta name="twitter:description" content="技術とクリエイティビティが交差する場所">
-<meta name="twitter:image" content="https://nemototea.github.io/assets/images/og-default.png">
-<title>nemotea - Tea-Driven Development</title>
-<link rel="icon" type="image/x-icon" href="assets/images/favicon-16x16.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
-<style>
-/* ══════════════════════════════════════════
-   DESIGN SYSTEM — nemotea v2
-   Tea-Driven Development
-   ══════════════════════════════════════════ */
-
-:root {
-  --matcha:  #00c97a;
-  --amber:   #d4956a;
-  --teal:    #5ce0d8;
-  --rose:    #e86c8a;
-  --bg:      #06080e;
-  --surface: rgba(8, 16, 28, 0.75);
-  --border:  rgba(0, 201, 122, 0.15);
-  --border-h:rgba(0, 201, 122, 0.4);
-  --text:    #d8e4ee;
-  --text-dim:rgba(216, 228, 238, 0.5);
-  --text-mut:rgba(216, 228, 238, 0.25);
-  --mono:    'JetBrains Mono', monospace;
-  --sans:    'Zen Kaku Gothic New', -apple-system, sans-serif;
-}
-
-*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
-html { scroll-behavior: smooth; background: var(--bg); }
-
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--sans);
-  overflow-x: hidden;
-  line-height: 1.6;
-}
-
-/* ── Scroll Progress ── */
-#scroll-track {
-  position: fixed;
-  top: 0; left: 0;
-  width: 3px;
-  height: 100vh;
-  z-index: 50;
-}
-#scroll-bar {
-  width: 100%;
-  background: linear-gradient(180deg, var(--matcha), var(--amber));
-  height: 0%;
-  transition: height 0.08s;
-  box-shadow: 0 0 8px var(--matcha);
-}
-
-/* ── Navigation ── */
-nav {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px 40px;
-  background: linear-gradient(180deg, rgba(6,8,14,0.92) 0%, transparent 100%);
-  backdrop-filter: blur(6px);
-}
-.nav-logo {
-  font-family: var(--mono);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 4px;
-  color: var(--matcha);
-  text-shadow: 0 0 12px rgba(0,201,122,0.5);
-  text-decoration: none;
-}
-.nav-links {
-  display: flex;
-  gap: 28px;
-  list-style: none;
-}
-.nav-links a {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 3px;
-  color: var(--text-dim);
-  text-decoration: none;
-  transition: color 0.2s, text-shadow 0.2s;
-  padding: 4px 0;
-}
-.nav-links a:hover,
-.nav-links a.active {
-  color: var(--matcha);
-  text-shadow: 0 0 8px rgba(0,201,122,0.5);
-}
-.nav-toggle {
-  display: none;
-  background: none;
-  border: 1px solid var(--border);
-  color: var(--matcha);
-  font-size: 18px;
-  padding: 8px 12px;
-  cursor: pointer;
-  font-family: var(--mono);
-  border-radius: 2px;
-}
-
-@media(max-width:720px){
-  nav { padding: 16px 20px; }
-  .nav-links { display: none; }
-  .nav-toggle { display: block; }
-  .nav-links.open {
-    display: flex;
-    flex-direction: column;
-    position: absolute;
-    top: 100%;
-    right: 20px;
-    background: rgba(6,8,14,0.95);
-    backdrop-filter: blur(16px);
-    border: 1px solid var(--border);
-    padding: 16px 24px;
-    gap: 16px;
-    border-radius: 2px;
-  }
-}
-
-/* ── Content Layer ── */
-main {
-  position: relative;
-  z-index: 10;
-}
-
-/* ── Section Base ── */
-section {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 100px 40px 80px;
-  position: relative;
-}
-
-/* ── Glass Panel ── */
-.glass {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 0 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(0,201,122,0.06);
-  border-radius: 2px;
-  transition: border-color 0.3s, box-shadow 0.3s;
-}
-.glass:hover {
-  border-color: var(--border-h);
-  box-shadow: 0 0 50px rgba(0,0,0,0.5), 0 0 20px rgba(0,201,122,0.08);
-}
-
-/* ── Section Headers ── */
-.sec-label {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 5px;
-  text-shadow: 0 0 10px;
-  margin-bottom: 12px;
-}
-.sec-title {
-  font-size: clamp(32px, 6vw, 56px);
-  font-weight: 900;
-  letter-spacing: -2px;
-}
-
-/* ══════════════════════════════════════════
-   HERO
-   ══════════════════════════════════════════ */
-#hero {
-  min-height: 100vh;
-  flex-direction: column;
-  text-align: center;
-  gap: 0;
-}
-.hero-eyebrow {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 5px;
-  color: var(--matcha);
-  text-shadow: 0 0 14px rgba(0,201,122,0.5);
-  margin-bottom: 28px;
-  opacity: 0;
-  animation: fadeUp 0.7s 0.2s forwards;
-}
-.hero-title {
-  font-size: clamp(48px, 11vw, 120px);
-  font-weight: 900;
-  line-height: 0.9;
-  letter-spacing: -3px;
-  margin-bottom: 8px;
-  opacity: 0;
-  animation: fadeUp 0.7s 0.4s forwards;
-}
-.hero-title .line1 { color: var(--text); }
-.hero-title .line2 {
-  background: linear-gradient(90deg, var(--matcha), var(--teal), var(--amber));
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: gradShift 6s ease-in-out infinite;
-}
-@keyframes gradShift {
-  0%,100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-.hero-sub {
-  font-family: var(--mono);
-  font-size: clamp(11px, 2vw, 13px);
-  color: var(--matcha);
-  letter-spacing: 1px;
-  margin-top: 32px;
-  margin-bottom: 48px;
-  opacity: 0;
-  animation: fadeUp 0.7s 0.6s forwards;
-  max-width: 600px;
-  cursor: pointer;
-  transition: color 0.3s, opacity 0.3s, transform 0.3s;
-  min-height: 1.6em;
-  background: rgba(0, 201, 122, 0.06);
-  border: 1px solid rgba(0, 201, 122, 0.15);
-  border-radius: 4px;
-  padding: 10px 20px;
-  position: relative;
-  text-align: left;
-}
-.hero-sub::before {
-  content: '$ ';
-  color: var(--matcha);
-  font-weight: 700;
-}
-.hero-sub::after {
-  content: '▋';
-  animation: blink 1s step-end infinite;
-  margin-left: 2px;
-  color: var(--matcha);
-}
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-.hero-sub:hover {
-  border-color: rgba(0, 201, 122, 0.4);
-  background: rgba(0, 201, 122, 0.1);
-}
-.hero-sub.changing {
-  opacity: 0;
-  transform: translateY(-10px);
-  transition: all 0.3s;
-}
-.hero-sub.in {
-  opacity: 1;
-  transform: translateY(0);
-  transition: all 0.4s;
-}
-.hero-cta {
-  display: flex;
-  gap: 16px;
-  justify-content: center;
-  flex-wrap: wrap;
-  opacity: 0;
-  animation: fadeUp 0.7s 0.8s forwards;
-}
-
-/* Buttons */
-.btn-primary {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 3px;
-  padding: 14px 32px;
-  background: var(--matcha);
-  color: #000;
-  border: none;
-  cursor: pointer;
-  text-decoration: none;
-  font-weight: 700;
-  border-radius: 2px;
-  transition: box-shadow 0.25s, transform 0.25s;
-}
-.btn-primary:hover {
-  box-shadow: 0 0 28px rgba(0,201,122,0.5);
-  transform: translateY(-2px);
-}
-.btn-ghost {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 3px;
-  padding: 13px 32px;
-  border: 1px solid rgba(0,201,122,0.35);
-  color: var(--matcha);
-  cursor: pointer;
-  text-decoration: none;
-  background: transparent;
-  border-radius: 2px;
-  transition: background 0.25s, transform 0.25s;
-}
-.btn-ghost:hover {
-  background: rgba(0,201,122,0.08);
-  transform: translateY(-2px);
-}
-
-/* Wave visualizer */
-.wave-vis {
-  display: flex;
-  align-items: end;
-  gap: 4px;
-  height: 40px;
-  justify-content: center;
-  margin-top: 48px;
-  opacity: 0;
-  animation: fadeUp 0.7s 1s forwards;
-}
-.wave-bar {
-  width: 3px;
-  background: linear-gradient(to top, var(--matcha), var(--teal));
-  border-radius: 2px;
-  animation: waveAnim 2s ease-in-out infinite;
-  opacity: 0.6;
-}
-@keyframes waveAnim {
-  0%,100% { transform: scaleY(0.4); opacity:0.4; }
-  50% { transform: scaleY(1.2); opacity:0.8; }
-}
-
-.scroll-hint {
-  position: absolute;
-  bottom: 32px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 3px;
-  color: var(--text-mut);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  animation: bounce 2.5s infinite;
-}
-.scroll-hint::after {
-  content: '';
-  width: 1px;
-  height: 32px;
-  background: linear-gradient(180deg, var(--text-mut), transparent);
-}
-
-/* ══════════════════════════════════════════
-   ABOUT
-   ══════════════════════════════════════════ */
-#about {
-  flex-direction: column;
-  align-items: center;
-}
-.about-header {
-  text-align: center;
-  margin-bottom: 48px;
-}
-.about-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px;
-  max-width: 900px;
-  width: 100%;
-}
-.about-card {
-  padding: 36px 32px;
-  position: relative;
-  overflow: hidden;
-}
-.about-card::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0;
-  width: 3px; height: 100%;
-}
-.about-card:nth-child(1)::before { background: linear-gradient(180deg, var(--matcha), transparent); }
-.about-card:nth-child(2)::before { background: linear-gradient(180deg, var(--amber), transparent); }
-.about-card:nth-child(3)::before { background: linear-gradient(180deg, var(--teal), transparent); }
-.about-card:nth-child(4)::before { background: linear-gradient(180deg, var(--rose), transparent); }
-.card-num {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 3px;
-  margin-bottom: 14px;
-  opacity: 0.5;
-}
-.about-card:nth-child(1) .card-num { color: var(--matcha); }
-.about-card:nth-child(2) .card-num { color: var(--amber); }
-.about-card:nth-child(3) .card-num { color: var(--teal); }
-.about-card:nth-child(4) .card-num { color: var(--rose); }
-.card-title {
-  font-size: 20px;
-  font-weight: 900;
-  letter-spacing: -0.5px;
-  margin-bottom: 10px;
-}
-.card-body {
-  font-family: var(--mono);
-  font-size: 11px;
-  line-height: 1.9;
-  color: var(--text-dim);
-}
-
-@media(max-width:700px){
-  .about-grid { grid-template-columns: 1fr; }
-}
-
-/* ══════════════════════════════════════════
-   WORKS
-   ══════════════════════════════════════════ */
-#works {
-  flex-direction: column;
-  align-items: center;
-}
-.works-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 2px;
-  max-width: 920px;
-  width: 100%;
-}
-.work-card {
-  padding: 0;
-  position: relative;
-  overflow: hidden;
-  cursor: default;
-  text-decoration: none;
-  color: inherit;
-  display: block;
-}
-.work-thumb {
-  width: 100%;
-  height: 160px;
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 3rem;
-}
-.work-thumb.grad-apps   { background: linear-gradient(135deg, #0a2540, #1a4a6e); }
-.work-thumb.grad-tea    { background: linear-gradient(135deg, #1a3520, #2d5a3a); }
-.work-thumb.grad-effect { background: linear-gradient(135deg, #2a1a3a, #4a2d5e); }
-.work-thumb.grad-music  { background: linear-gradient(135deg, #3a1a1a, #5e2d2d); }
-.work-thumb.grad-podcast{ background: linear-gradient(135deg, #1a2a3a, #2d4a5e); }
-.work-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.work-info { padding: 20px 24px; }
-.work-tag {
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 3px;
-  color: var(--amber);
-  margin-bottom: 6px;
-}
-.work-name {
-  font-size: 17px;
-  font-weight: 900;
-  letter-spacing: -0.3px;
-  margin-bottom: 6px;
-}
-.work-desc {
-  font-family: var(--mono);
-  font-size: 11px;
-  line-height: 1.7;
-  color: var(--text-dim);
-}
-.work-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 1px solid transparent;
-  transition: border-color 0.3s;
-  pointer-events: none;
-  border-radius: 2px;
-}
-.work-card:hover::after {
-  border-color: var(--border-h);
-}
-.works-more {
-  margin-top: 40px;
-  text-align: center;
-}
-.works-more a {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 3px;
-  color: var(--matcha);
-  text-decoration: none;
-  transition: text-shadow 0.2s;
-}
-.works-more a:hover {
-  text-shadow: 0 0 12px rgba(0,201,122,0.5);
-}
-
-/* ══════════════════════════════════════════
-   CONTACT CTA
-   ══════════════════════════════════════════ */
-#contact {
-  flex-direction: column;
-  text-align: center;
-}
-
-/* ══════════════════════════════════════════
-   FOOTER
-   ══════════════════════════════════════════ */
-.site-footer {
-  position: relative;
-  z-index: 10;
-  border-top: 1px solid rgba(0,201,122,0.06);
-  padding: 48px 40px;
-}
-.footer-content {
-  max-width: 1100px;
-  margin: 0 auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 32px;
-}
-.footer-brand { flex: 1; min-width: 200px; }
-.footer-logo {
-  font-family: var(--mono);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 4px;
-  color: var(--matcha);
-  text-decoration: none;
-  display: block;
-  margin-bottom: 8px;
-}
-.footer-description {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--text-mut);
-  letter-spacing: 1px;
-}
-.footer-links {
-  display: flex;
-  gap: 24px;
-  flex-wrap: wrap;
-}
-.footer-link {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 2px;
-  color: var(--text-dim);
-  text-decoration: none;
-  padding: 8px;
-  transition: color 0.2s;
-}
-.footer-link:hover { color: var(--matcha); }
-.footer-bottom {
-  max-width: 1100px;
-  margin: 32px auto 0;
-  text-align: center;
-  padding-top: 32px;
-  border-top: 1px solid rgba(0,201,122,0.04);
-}
-.footer-copyright {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 2px;
-  color: var(--text-mut);
-}
-
-/* ══════════════════════════════════════════
-   MOBILE NAV
-   ══════════════════════════════════════════ */
-#mobile-nav {
-  display: none;
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 45;
-  gap: 8px;
-  background: rgba(6,8,14,0.88);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(14px);
-  padding: 10px 18px;
-  border-radius: 32px;
-}
-@media(max-width:720px){ #mobile-nav { display: flex; } }
-.mnav-btn {
-  background: none;
-  border: none;
-  color: var(--text-dim);
-  font-family: var(--mono);
-  font-size: 8px;
-  letter-spacing: 1px;
-  cursor: pointer;
-  padding: 6px 10px;
-  border-radius: 16px;
-  transition: all 0.2s;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-}
-.mnav-btn .ico { font-size: 15px; }
-.mnav-btn.active,
-.mnav-btn:active {
-  background: rgba(0,201,122,0.12);
-  color: var(--matcha);
-}
-
-/* ══════════════════════════════════════════
-   ANIMATIONS
-   ══════════════════════════════════════════ */
-@keyframes fadeUp {
-  from { opacity:0; transform:translateY(20px); }
-  to   { opacity:1; transform:translateY(0); }
-}
-@keyframes bounce {
-  0%,100% { transform:translateX(-50%) translateY(0); }
-  50%     { transform:translateX(-50%) translateY(5px); }
-}
-
-/* Scroll reveal */
-.reveal {
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.6s cubic-bezier(0.4,0,0.2,1), transform 0.6s cubic-bezier(0.4,0,0.2,1);
-}
-.reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* ══════════════════════════════════════════
-   RESPONSIVE
-   ══════════════════════════════════════════ */
-@media(max-width:720px){
-  section { padding: 80px 20px 60px; }
-  .hero-title { letter-spacing: -1px; }
-  .site-footer { padding: 36px 20px; padding-bottom: 90px; }
-  .footer-content { flex-direction: column; text-align: center; }
-  .footer-links { justify-content: center; }
-}
-
-/* Reduced motion */
-@media(prefers-reduced-motion: reduce){
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-</style>
-</head>
-<body>
-
-<div class="bg-ambient"></div>
-<div class="bg-grid"></div>
-
-<!-- ═══ Scroll Progress ═══ -->
-<div id="scroll-track"><div id="scroll-bar"></div></div>
-
-<!-- ═══ Navigation ═══ -->
-<nav>
-  <a href="/" class="nav-logo">// nemotea</a>
-  <button class="nav-toggle" id="navToggle" aria-label="メニュー">///</button>
-  <ul class="nav-links" id="navLinks">
-    <li><a href="/" class="active">HOME</a></li>
-    <li><a href="profile/">PROFILE</a></li>
-    <li><a href="works/">WORKS</a></li>
-    <li><a href="podcast/">CAST</a></li>
-    <li><a href="contact/">CONTACT</a></li>
-  </ul>
-</nav>
-
-<main>
-
-  <!-- ═══ HERO ═══ -->
-  <section id="hero">
-    <h1 class="hero-title">
-      <span class="line1">Tea-Driven</span><br>
-      <span class="line2">Development</span>
-    </h1>
-    <p class="hero-sub" id="heroSub">キーボードにお茶こぼすな</p>
-    <div class="hero-cta">
-      <a href="works/" class="btn-primary">EXPLORE WORKS</a>
-      <a href="profile/" class="btn-ghost">PROFILE</a>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>nemotea — Tea-Driven Development</title>
+    <meta name="description" content="日本茶インストラクターでプログラマーの nemotea の作品と活動。" />
+    <meta name="keywords" content="Web開発, アプリ開発, 日本茶, エフェクター, ポッドキャスト, PHP, Kotlin" />
+    <meta name="author" content="nemotea" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="nemotea" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:url" content="https://nemototea.github.io/" />
+    <meta property="og:title" content="nemotea - Tea-Driven Development" />
+    <meta property="og:description" content="日本茶インストラクターでプログラマーの nemotea の作品と活動。" />
+    <meta property="og:image" content="https://nemototea.github.io/assets/images/og-default.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="nemotea - Tea-Driven Development" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="nemotea - Tea-Driven Development" />
+    <meta
+      name="twitter:description"
+      content="日本茶インストラクターでプログラマーの nemotea の作品と活動。"
+    />
+    <meta name="twitter:image" content="https://nemototea.github.io/assets/images/og-default.png" />
+    <link rel="canonical" href="https://nemototea.github.io/" />
+    <link
+      rel="preload"
+      href="assets/fonts/zen-kaku-gothic-new-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="assets/fonts/zen-kaku-gothic-new-700.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="assets/css/main.css?v=3" />
+    <link rel="icon" href="assets/studio/duck.svg" />
+    <link rel="stylesheet" href="assets/studio/style.css" />
+    <script defer src="assets/js/page-links.js"></script>
+    <script defer src="assets/studio/portfolio.js"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12H20M12 4L20 12L12 20" /></symbol>
+      </defs>
+    </svg>
+    <div class="site" id="site">
+      <header>
+        <a href="./index.html" class="brand" aria-label="nemotea ホーム"
+          ><img src="assets/studio/duck.svg" alt="" width="50" height="40"
+        /></a>
+        <nav aria-label="ナビゲーション">
+          <a href="#works">Works</a>
+          <a href="profile/index.html">About</a>
+          <a href="contact/index.html">Contact</a>
+        </nav>
+      </header>
+      <main>
+        <section class="intro" aria-label="自己紹介">
+          <div class="bio">
+            <h1>nemotea<span>.</span><img id="visitor" src="assets/studio/duck.svg" alt="" hidden /></h1>
+            <p class="tag">Tea-Driven Development</p>
+            <p class="copy">
+              日本茶インストラクターで、プログラマー。<br />音楽サービスを開発しながら、お茶を淹れたり、<br
+                class="wide"
+              />アプリやエフェクターを作ったりしています。
+            </p>
+          </div>
+          <button type="button" id="enter" aria-label="パソコンに触れて部屋を探索する">
+            <img
+              id="cover"
+              width="1560"
+              height="1200"
+              alt=""
+              src="assets/studio/hero.webp"
+              fetchpriority="high"
+            />
+            <svg class="steam" viewBox="0 0 72 66" aria-hidden="true">
+              <path d="M20 63C46 40 4 35 31 11" />
+              <path d="M38 56C58 36 28 28 50 3" />
+            </svg>
+            <svg class="note" viewBox="0 0 112 94" fill="none" aria-hidden="true">
+              <g
+                transform="rotate(9 48 21)"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2.6"
+              >
+                <path
+                  d="M31 15c9-19-16-7-18 11-1 10 9 10 18-1m3 7L46 3 37 28c-1 6 3 4 6 0m7-10-5 12c-.8 3 3 2 6-2m1-17 1-1m12 11c3-9-11-1-11 8 0 6 9 1 13-4m1 6L79 6M71 25l13-9m-10 7 6 9m11-10L98 6m-9 25 1-2"
+                />
+              </g>
+              <path
+                d="M61 48Q59 77 18 82m12-11L17 82l16 6"
+                stroke-width="2.3"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span id="loading" role="status"></span>
+          </button>
+        </section>
+        <section id="works" aria-labelledby="work-title">
+          <div class="heading">
+            <h2 id="work-title">Selected Work</h2>
+            <a href="works/index.html">All works</a>
+          </div>
+          <a class="project" href="works/apps/harbor/index.html">
+            <div class="work-art">
+              <img
+                src="assets/images/works/harbor.png"
+                loading="lazy"
+                alt="ブックマークと作業タブを整理するHarborのサイドパネル"
+                width="1100"
+                height="679"
+              />
+            </div>
+            <div class="details">
+              <small>Chrome Extension</small>
+              <h3>Harbor</h3>
+              <p>
+                開きっぱなしのタブに、帰る場所を。ブックマークと作業中のタブを分けて管理する、Chromeのサイドパネル拡張です。
+              </p>
+            </div>
+          </a>
+        </section>
+      </main>
+      <footer>
+        <span>© nemotea</span><a href="https://github.com/nemototea">GitHub</a><a href="podcast/index.html">Podcast</a>
+      </footer>
     </div>
-    <div class="scroll-hint">SCROLL</div>
-  </section>
-
-  <!-- ═══ ABOUT ═══ -->
-  <section id="about">
-    <div class="about-header reveal">
-      <div class="sec-label" style="color:var(--matcha)">// ABOUT</div>
-      <h2 class="sec-title">趣味でやってること</h2>
-    </div>
-    <div class="about-grid reveal">
-      <div class="about-card glass">
-        <div class="card-num">01 / DEVELOPMENT</div>
-        <div class="card-title">アプリ・Web開発</div>
-        <div class="card-body">
-          本業で音楽関連の自社サービスの開発を担当。
-          PHP / Kotlin / Swift を中心に、
-          バックエンドからモバイルアプリまで。
+    <div id="studio" aria-label="nemotea の作業部屋" role="region" hidden>
+      <canvas
+        id="scene"
+        aria-label="ドラッグまたは矢印キーで視点を変更。ホイールで拡大縮小。"
+        tabindex="0"
+      ></canvas>
+      <div class="controls">
+        <button class="back" id="leave">
+          <svg><use href="#arrow" /></svg><span>サイトに戻る</span>
+        </button>
+        <div id="points" role="group" aria-label="部屋の中のもの">
+          <button id="computer">Harbor を開く</button>
+          <button id="light" aria-pressed="false">照明を切り替える</button>
+          <button id="tea" aria-pressed="false">湯のみを調べる</button>
+          <button id="bass">WOODLINE ASH4 を手に取る</button>
+          <button id="disc" aria-pressed="false">レコードを回す</button>
+          <button id="drawer" aria-pressed="false">机の引き出し</button>
+          <button id="seat" aria-pressed="false">椅子を動かす</button>
+          <button id="clock">日本時間を確認する</button>
+          <button id="art">お茶のポスターを替える</button>
+          <button id="mug" aria-pressed="false">熱いお茶を注ぐ</button>
+          <button id="plant" aria-pressed="false">床の鉢植え</button>
+          <button id="foliage" aria-pressed="false">机の鉢植え</button>
+          <button id="succulent" aria-pressed="false">棚の鉢植え</button>
         </div>
-      </div>
-      <div class="about-card glass">
-        <div class="card-num">02 / JAPANESE TEA</div>
-        <div class="card-title">日本茶関連</div>
-        <div class="card-body">
-          日本茶インストラクター資格を取得し、お茶を淹れる楽しさを広める活動をしたりしていなかったりしています。
-          お茶専門Misskeyサーバー「ちゃすきー」を運営。
+        <p id="instrument" hidden>Bacchus WOODLINE ASH4 <small>NA/OIL</small></p>
+        <div class="dock">
+          <button id="less" aria-label="縮小">
+            <svg viewBox="0 0 24 24"><path d="M4 12h16" /></svg>
+          </button>
+          <button id="home" aria-label="部屋全体を表示">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+          <button id="more" aria-label="拡大">
+            <svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16" /></svg>
+          </button>
         </div>
-      </div>
-      <div class="about-card glass">
-        <div class="card-num">03 / MUSIC</div>
-        <div class="card-title">音楽制作</div>
-        <div class="card-body">
-          バイノーラルマイクで収録した音を
-          サンプリングして曲にする。
-          Ambient / Lo-Fi / フィールドレコーディング。
-        </div>
-      </div>
-      <div class="about-card glass">
-        <div class="card-num">04 / HARDWARE</div>
-        <div class="card-title">エフェクター制作</div>
-        <div class="card-body">
-          エフェクターの組み立て・モディファイ・塗装程度。
-          回路設計はできません！
-        </div>
+        <p id="hint" role="status">ドラッグで回転</p>
       </div>
     </div>
-  </section>
-
-  <!-- ═══ WORKS ═══ -->
-  <section id="works">
-    <div class="reveal" style="text-align:center; margin-bottom:48px; width:100%">
-      <div class="sec-label" style="color:var(--amber)">// WORKS</div>
-      <h2 class="sec-title">制作物</h2>
-    </div>
-    <div class="works-grid reveal">
-      <a href="works/apps/harbor" class="work-card glass">
-        <div class="work-thumb grad-apps"><img src="assets/images/works/harbor.png" alt="Harbor"></div>
-        <div class="work-info">
-          <div class="work-tag">CHROME EXTENSION</div>
-          <div class="work-name">Harbor</div>
-          <div class="work-desc">ブックマークを「錨」にするChromeサイドパネル拡張。ストア公開中</div>
-        </div>
-      </a>
-      <a href="works/apps/oneline" class="work-card glass">
-        <div class="work-thumb grad-apps"><img src="assets/images/works/oneline.png" alt="OneLine"></div>
-        <div class="work-info">
-          <div class="work-tag">MOBILE APP</div>
-          <div class="work-name">OneLine</div>
-          <div class="work-desc">1行日記アプリ。Kotlinで開発、KMP+CMPでiOS対応予定</div>
-        </div>
-      </a>
-      <div class="work-card glass">
-        <div class="work-thumb grad-effect">
-          <img src="assets/images/works/ochadrive2.jpeg" alt="OCHA DRIVE">
-        </div>
-        <div class="work-info">
-          <div class="work-tag">CIRCUIT DESIGN</div>
-          <div class="work-name">OCHA DRIVE</div>
-          <div class="work-desc">ブティック系ファズのレプリカ。お茶を淹れるようにツマミを操作</div>
-        </div>
+    <dialog id="reader" aria-label="Harbor の紹介">
+      <div class="bar">
+        <button id="resume">
+          <svg><use href="#arrow" /></svg>部屋に戻る
+        </button>
+        <a href="works/apps/harbor/index.html" target="_blank" rel="noopener">Harbor</a>
       </div>
-      <a href="https://chaskey.net/" class="work-card glass" target="_blank" rel="noopener">
-        <div class="work-thumb grad-tea"><img src="assets/images/works/chaskey-image.png" alt="ちゃすきー"></div>
-        <div class="work-info">
-          <div class="work-tag">SNS PLATFORM</div>
-          <div class="work-name">ちゃすきー</div>
-          <div class="work-desc">Misskeyベースのお茶専門SNS。Fediverseで繋がるコミュニティ</div>
-        </div>
-      </a>
-    </div>
-    <div class="works-more reveal">
-      <a href="works/">ALL WORKS →</a>
-    </div>
-  </section>
-
-
-</main>
-
-<!-- ═══ Footer ═══ -->
-<footer class="site-footer">
-  <div class="footer-content">
-    <div class="footer-brand">
-      <a href="/" class="footer-logo">// nemotea</a>
-      <p class="footer-description">Tea-Driven Development</p>
-    </div>
-    <div class="footer-links">
-      <a href="/" class="footer-link">HOME</a>
-      <a href="profile/" class="footer-link">PROFILE</a>
-      <a href="works/" class="footer-link">WORKS</a>
-      <a href="podcast/" class="footer-link">CAST</a>
-      <a href="contact/" class="footer-link">CONTACT</a>
-    </div>
-  </div>
-  <div class="footer-bottom">
-    <p class="footer-copyright">&copy; 2025-2026 nemotea. Built with tea and code.</p>
-  </div>
-</footer>
-
-<!-- ═══ Mobile Nav ═══ -->
-<div id="mobile-nav">
-  <a href="/" class="mnav-btn active"><span class="ico">&#9750;</span><span>HOME</span></a>
-  <a href="profile/" class="mnav-btn"><span class="ico">&#9672;</span><span>PROFILE</span></a>
-  <a href="works/" class="mnav-btn"><span class="ico">&#9673;</span><span>WORKS</span></a>
-  <a href="podcast/" class="mnav-btn"><span class="ico">&#9834;</span><span>CAST</span></a>
-  <a href="contact/" class="mnav-btn"><span class="ico">&#9678;</span><span>CONTACT</span></a>
-</div>
-
-<script>
-// ══════════════════════════════════════════
-//  SCROLL
-// ══════════════════════════════════════════
-window.addEventListener('scroll', () => {
-  const max = document.body.scrollHeight - window.innerHeight;
-  const scrollProgress = max > 0 ? window.scrollY / max : 0;
-  document.getElementById('scroll-bar').style.height = (scrollProgress * 100) + '%';
-});
-
-// Desktop nav toggle (mobile hamburger)
-const navToggle = document.getElementById('navToggle');
-const navLinks  = document.getElementById('navLinks');
-navToggle.addEventListener('click', () => {
-  navLinks.classList.toggle('open');
-  navToggle.textContent = navLinks.classList.contains('open') ? '✕' : '///';
-});
-document.addEventListener('click', e => {
-  if (!e.target.closest('nav')) navLinks.classList.remove('open');
-});
-
-// ══════════════════════════════════════════
-//  SCROLL REVEAL
-// ══════════════════════════════════════════
-const revealEls = document.querySelectorAll('.reveal');
-const revealObs = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      e.target.classList.add('visible');
-    }
-  });
-}, { threshold: 0.12 });
-revealEls.forEach(el => revealObs.observe(el));
-
-// ══════════════════════════════════════════
-//  HERO SUBTITLE ROTATION
-// ══════════════════════════════════════════
-const subtitles = [
-  'console.log("お茶こぼした");',
-  'catch (e) { お茶を淹れる(); }',
-  'if (やる気 === null) brew();',
-  'while (true) { sip(matcha); }',
-  'brew install やる気',
-  'git stash save "一旦お茶にする"',
-  'kill -9 眠気',
-  '404: やる気 is not found',
-];
-const heroSub = document.getElementById('heroSub');
-let currentSubIdx = 0;
-
-function rotateSubtitle() {
-  heroSub.classList.add('changing');
-  heroSub.classList.remove('in');
-  setTimeout(() => {
-    currentSubIdx = (currentSubIdx + 1) % subtitles.length;
-    heroSub.textContent = subtitles[currentSubIdx];
-    heroSub.classList.remove('changing');
-    heroSub.classList.add('in');
-  }, 300);
-}
-
-// Random initial subtitle
-currentSubIdx = Math.floor(Math.random() * subtitles.length);
-heroSub.textContent = subtitles[currentSubIdx];
-
-heroSub.addEventListener('click', rotateSubtitle);
-setInterval(rotateSubtitle, 8000);
-</script>
-
-<!-- Structured Data -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Person",
-  "name": "nemotea",
-  "url": "https://nemototea.github.io/",
-  "description": "Tea-Driven Development - 技術とクリエイティビティが交差する場所",
-  "sameAs": [
-    "https://github.com/nemototea",
-    "https://x.com/nemototea",
-    "https://instagram.com/nemoteacher",
-    "https://soundcloud.com/spcmsc"
-  ],
-  "knowsAbout": [
-    "アプリ開発", "PHP", "Kotlin", "Swift",
-    "日本茶", "エフェクター制作", "音楽制作"
-  ]
-}
-</script>
-</body>
+    </dialog>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "nemotea",
+        "url": "https://nemototea.github.io/",
+        "description": "日本茶インストラクターでプログラマーの nemotea の作品と活動。",
+        "sameAs": [
+          "https://github.com/nemototea",
+          "https://x.com/nemototea",
+          "https://instagram.com/nemoteacher",
+          "https://soundcloud.com/spcmsc"
+        ],
+        "knowsAbout": ["アプリ開発", "PHP", "Kotlin", "Swift", "日本茶", "エフェクター制作", "音楽制作"]
+      }
+    </script>
+  </body>
 </html>

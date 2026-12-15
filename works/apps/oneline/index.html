@@ -1,493 +1,129 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="OneLine - 1日1行の記録アプリ。シンプルで継続しやすい日記アプリ">
-    <meta name="keywords" content="日記アプリ, ジャーナリング, 1行日記, 習慣化, シンプル">
-    
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="nemotea">
-    <meta property="og:locale" content="ja_JP">
-    <meta property="og:url" content="https://nemototea.github.io/works/apps/oneline/">
-    <meta property="og:title" content="OneLine - 1日1行記録アプリ">
-    <meta property="og:description" content="1日1行の記録アプリ。シンプルで継続しやすい日記アプリ。">
-    <meta property="og:image" content="https://nemototea.github.io/assets/images/og-default.png">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="nemotea - Tea-Driven Development">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="OneLine - 1日1行記録アプリ">
-    <meta name="twitter:description" content="1日1行の記録アプリ。シンプルで継続しやすい日記アプリ。">
-    <meta name="twitter:image" content="https://nemototea.github.io/assets/images/og-default.png">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="description" content="OneLine - 1日1行の記録アプリ。シンプルで継続しやすい日記アプリ" />
+    <meta name="keywords" content="日記アプリ, ジャーナリング, 1行日記, 習慣化, シンプル" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="nemotea" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:url" content="https://nemototea.github.io/works/apps/oneline/" />
+    <meta property="og:title" content="OneLine - 1日1行記録アプリ" />
+    <meta property="og:description" content="1日1行の記録アプリ。シンプルで継続しやすい日記アプリ。" />
+    <meta property="og:image" content="https://nemototea.github.io/assets/images/og-default.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="nemotea - Tea-Driven Development" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="OneLine - 1日1行記録アプリ" />
+    <meta name="twitter:description" content="1日1行の記録アプリ。シンプルで継続しやすい日記アプリ。" />
+    <meta name="twitter:image" content="https://nemototea.github.io/assets/images/og-default.png" />
     <title>OneLine - 1日1行記録アプリ | nemotea</title>
-    
-    <link rel="stylesheet" href="../../../assets/css/main.css">
-    <link rel="icon" type="image/x-icon" href="../../../assets/images/favicon-16x16.png">
-    
-    <style>
-        body {
-            opacity: 0;
-            transition: opacity 0.5s ease;
-        }
-
-        .app-hero {
-            padding: var(--space-2xl) 0;
-            text-align: center;
-            position: relative;
-        }
-
-        .app-container {
-            display: flex;
-            flex-direction: column;
-            gap: var(--space-2xl);
-            margin: var(--space-2xl) 0;
-        }
-
-        .app-hero-image {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            padding: var(--space-2xl);
-            position: relative;
-            overflow: hidden;
-            text-align: center;
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .app-hero-image::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 2px;
-            background: linear-gradient(90deg, var(--cyber-green), var(--cyber-blue), var(--cyber-purple));
-        }
-
-        .app-content-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: var(--space-2xl);
-            align-items: start;
-        }
-
-        .app-features-card {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            padding: var(--space-2xl);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .app-features-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 2px;
-            background: linear-gradient(90deg, var(--cyber-blue), var(--cyber-purple));
-        }
-
-        .app-development-card {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            padding: var(--space-2xl);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .app-development-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 2px;
-            background: linear-gradient(90deg, var(--cyber-purple), var(--cyber-green));
-        }
-
-        .card-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: var(--space-lg);
-            color: var(--text-primary);
-            display: flex;
-            align-items: center;
-            gap: var(--space-sm);
-        }
-
-        .app-screenshot {
-            width: 100%;
-            max-width: 500px;
-            height: auto;
-            border-radius: 20px;
-            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
-            margin: 0 auto;
-            display: block;
-            border: 2px solid rgba(0, 255, 157, 0.2);
-            transition: all var(--transition-normal);
-        }
-
-        .app-info {
-            display: flex;
-            flex-direction: column;
-            gap: var(--space-lg);
-        }
-
-        .app-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: var(--space-xs);
-            background: rgba(0, 255, 157, 0.1);
-            color: var(--cyber-green);
-            padding: var(--space-xs) var(--space-md);
-            border-radius: 50px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            width: fit-content;
-        }
-
-        .app-title {
-            font-size: 2.5rem;
-            font-weight: 800;
-            margin-bottom: var(--space-sm);
-            background: linear-gradient(135deg, var(--cyber-green), var(--cyber-blue));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .app-subtitle {
-            font-size: 1.2rem;
-            color: var(--text-secondary);
-            margin-bottom: var(--space-lg);
-            line-height: 1.5;
-        }
-
-        .feature-list {
-            display: flex;
-            flex-direction: column;
-            gap: var(--space-md);
-        }
-
-        .feature-item {
-            display: flex;
-            align-items: flex-start;
-            gap: var(--space-md);
-            padding: var(--space-md);
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: all var(--transition-normal);
-        }
-
-        .feature-item:hover {
-            background: rgba(0, 255, 157, 0.05);
-            border-color: rgba(0, 255, 157, 0.2);
-        }
-
-        .feature-icon {
-            font-size: 1.5rem;
-            min-width: 24px;
-            margin-top: 2px;
-        }
-
-        .feature-content h4 {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-bottom: var(--space-xs);
-        }
-
-        .feature-content p {
-            color: var(--text-secondary);
-            line-height: 1.5;
-            font-size: 0.95rem;
-        }
-
-        .download-section {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            padding: var(--space-2xl);
-            text-align: center;
-            margin: var(--space-2xl) 0;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .download-section::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 2px;
-            background: linear-gradient(90deg, var(--cyber-green), var(--cyber-blue), var(--cyber-purple));
-        }
-
-        .download-buttons {
-            display: flex;
-            gap: var(--space-md);
-            justify-content: center;
-            margin-top: var(--space-lg);
-        }
-
-        .download-btn {
-            background: linear-gradient(45deg, var(--cyber-green), var(--cyber-blue));
-            border: none;
-            border-radius: 16px;
-            padding: var(--space-md) var(--space-xl);
-            color: #000;
-            font-weight: 600;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all var(--transition-normal);
-            display: flex;
-            align-items: center;
-            gap: var(--space-xs);
-            text-decoration: none;
-            box-shadow: 0 4px 15px rgba(0, 255, 157, 0.3);
-        }
-
-        .download-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(0, 255, 157, 0.5);
-        }
-
-        .download-btn.secondary {
-            background: rgba(255, 255, 255, 0.1);
-            color: var(--text-primary);
-        }
-
-        @media (max-width: 1024px) {
-            .app-content-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .app-screenshot {
-                max-width: 600px;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .app-container {
-                gap: var(--space-lg);
-            }
-
-            .app-title {
-                font-size: 2rem;
-            }
-
-            .app-screenshot {
-                max-width: 400px;
-            }
-
-            .download-buttons {
-                flex-direction: column;
-                align-items: center;
-            }
-
-            .card-title {
-                font-size: 1.3rem;
-            }
-        }
-    </style>
-</head>
-<body>
-<nav>
-  <a href="../../../" class="nav-logo">// nemotea</a>
-  <button class="nav-toggle" id="navToggle" aria-label="メニュー">///</button>
-  <ul class="nav-links" id="navLinks">
-    <li><a href="../../../">HOME</a></li>
-    <li><a href="../../../profile/">PROFILE</a></li>
-    <li><a href="../../../works/" class="active">WORKS</a></li>
-    <li><a href="../../../podcast/">CAST</a></li>
-    <li><a href="../../../contact/">CONTACT</a></li>
-  </ul>
-</nav>
-
-    <div class="container">
-
-        <!-- アプリヒーロー -->
-        <section class="app-hero">
-            <div class="app-badge fade-in">
-                📱 Mobile App
-            </div>
-            <h1 class="app-title fade-in">OneLine</h1>
-            <p class="app-subtitle fade-in">
-                1日1行の記録で、人生をもっとシンプルに。<br>
-                継続しやすい日記アプリで毎日の小さな変化を大切に。
+    <link rel="canonical" href="https://nemototea.github.io/works/apps/oneline/" />
+    <link rel="icon" href="../../../assets/studio/duck.svg" />
+    <link rel="stylesheet" href="../../../assets/css/main.css?v=3" />
+    <link rel="stylesheet" href="../../../assets/css/works.css" />
+    <script defer src="../../../assets/js/page-links.js"></script>
+    <script defer src="../../../assets/studio/explore.js"></script>
+  </head>
+  <body>
+    <div class="site">
+      <header>
+        <a href="../../../index.html" class="brand" aria-label="nemotea ホーム">
+          <img src="../../../assets/studio/duck.svg" alt="" width="50" height="40" />
+        </a>
+        <nav aria-label="ナビゲーション">
+          <a href="../../../works/index.html" aria-current="location">Works</a>
+          <a href="../../../profile/index.html">About</a>
+          <a href="../../../contact/index.html">Contact</a>
+        </nav>
+      </header>
+      <main>
+        <section class="page-intro illustrated">
+          <div class="intro-copy">
+            <small class="eyebrow">Android App</small>
+            <h1>OneLine<span>.</span></h1>
+            <p>
+              今日のことを、1日1行。<br />ホーム画面からさっと書き込める、毎日の小さな変化を残すための日記アプリです。
             </p>
+            <div class="app-links">
+              <a
+                class="text-link"
+                href="https://github.com/nemototea/OneLine"
+                target="_blank"
+                rel="noopener noreferrer"
+                >GitHub</a
+              >
+              <span>Google Playでの公開は準備中です。</span>
+            </div>
+          </div>
+          <img
+            src="../../../assets/studio/oneline.webp"
+            width="1560"
+            height="1200"
+            alt=""
+            fetchpriority="high"
+          />
         </section>
 
-        <!-- メインコンテンツ -->
-        <section class="app-container">
-            <!-- アプリプレビュー -->
-            <div class="app-preview slide-in-left">
-                <img src="../../../assets/images/works/oneline.png" alt="OneLine アプリのスクリーンショット" class="app-screenshot">
-            </div>
-
-            <!-- アプリ情報 -->
-            <div class="app-info slide-in-right">
-                <div class="feature-list">
-                    <div class="feature-item fade-in">
-                        <span class="feature-icon">✏️</span>
-                        <div class="feature-content">
-                            <h4>1行記録</h4>
-                            <p>1日1行だけの簡潔な記録で、続けやすさを重視。忙しい毎日でも気軽に始められます。</p>
-                        </div>
-                    </div>
-
-                    <div class="feature-item fade-in">
-                        <span class="feature-icon">🔒</span>
-                        <div class="feature-content">
-                            <h4>Git連携・プライバシー重視</h4>
-                            <p>データはすべてローカルに保存し、Git連携することで安全に保管・同期できます。</p>
-                        </div>
-                    </div>
-
-                    <div class="feature-item fade-in">
-                        <span class="feature-icon">💎</span>
-                        <div class="feature-content">
-                            <h4>Obsidianのデイリーノート対応</h4>
-                            <p>作成される日記はマークダウンファイルとして出力されます。
-                                ファイル名は日付形式で、Obsidianのデイリーノートと同じ仕様のため、
-                                同じGitリポジトリを連携することで相互利用が可能です。
-                            </p>
-                        </div>
-                    </div>
-
-                    <div class="feature-item fade-in">
-                        <span class="feature-icon">🎨</span>
-                        <div class="feature-content">
-                            <h4>ウィジェット対応</h4>
-                            <p>1×1サイズのウィジェットで、ホーム画面から1行日記を10秒で記録。</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <section class="section app-story">
+          <a
+            class="work-art"
+            href="../../../assets/images/works/oneline.png"
+            target="_blank"
+            rel="noopener"
+            aria-label="OneLineの画面を原寸で開く"
+          >
+            <img
+              src="../../../assets/images/works/oneline.png"
+              alt="OneLineの日記一覧とホーム画面のウィジェット"
+              width="1920"
+              height="1080"
+            />
+          </a>
+          <div>
+            <h2>開発のきっかけ</h2>
+            <p>
+              忙しく過ごしていると、日々のちょっとした出来事を忘れてしまいます。日記を始めても、毎日きちんと書こうとすると、それが負担になって続きません。
+            </p>
+            <p>
+              「1日1行だけ」と決めたら、もっと気軽に書けて、記録が少しずつたまっていくのを楽しめそう。そう思ってOneLineを作りました。
+            </p>
+            <p>
+              現在はKotlinで開発したAndroid版のみです。今後はKotlin Multiplatform（KMP）とCompose
+              Multiplatform（CMP）でiOSにも対応する予定です。
+            </p>
+          </div>
         </section>
 
-        <!-- 開発背景 -->
-        <section class="glass-card fade-in" style="margin: var(--space-2xl) 0; padding: var(--space-2xl);">
-            <h2 class="text-subtitle mb-lg">💡 開発背景</h2>
-            <p class="text-body" style="line-height: 1.8;">
-                日常に忙殺されて些細な出来事が記憶から欠落していくのを解決したいという思いから生まれたアプリです。
-                多くの人が日記を始めても、書くことが負担になって続かなくなってしまいます。
-                「1日1行だけ」という制約を設けることで、書くハードルを下げ、
-                継続することの喜びを感じられるアプリを目指しました。
+        <section class="section app-section">
+          <h2>主な機能</h2>
+          <div>
+            <h3>1日1行の日記</h3>
+            <p>その日にあったことを1行だけ書き留めます。忙しい日でも、短いひと言で記録を続けられます。</p>
+            <h3>ホーム画面から10秒で記録</h3>
+            <p>1×1サイズのウィジェットを使えば、ホーム画面から日記を追加できます。</p>
+            <h3>日記の保存先を自分で管理</h3>
+            <p>
+              日記は端末に保存します。Gitと連携すると、機種変更後も同期して記録を続けられます。自分で指定したGitリポジトリ以外のサーバーには保存しません。
             </p>
-            <br>
-            <p class="text-body" style="line-height: 1.8;">
-                Git連携により、端末を移行後も日記を継続できます。
-                Git以外のサーバーには一切情報が保管されないため、完全に自分の管理下に置くことができます。
-                もちろん日記リポジトリをPCで管理して、全く別のエディタを使用して記入しても良いです。
+            <h3>Obsidianのデイリーノートと連携</h3>
+            <p>
+              日記は日付をファイル名とするMarkdownファイルです。Obsidianのデイリーノートと同じGitリポジトリを使えば、どちらからも読み書きできます。パソコンで好きなエディタを使って書くこともできます。
             </p>
+          </div>
         </section>
-
-        <!-- ダウンロードセクション -->
-        <section class="download-section">
-            <h2 class="text-title fade-in">📲 今すぐダウンロード</h2>
-            <p class="text-body fade-in" style="margin-top: var(--space-md);">
-                シンプルな1行記録で、毎日の習慣化を始めてみませんか？
-            </p>
-            
-            <div class="download-buttons">
-                <a href="#" class="download-btn fade-in">
-                    📱 Google Play で入手<br>
-                    （Comming Soon）
-                </a>
-                <a href="https://github.com/nemototea/OneLine" target="_blank" rel="noopener noreferrer" class="download-btn secondary fade-in">
-                    📂 GitHub
-                </a>
-            </div>
-        </section>
+      </main>
+      <footer>
+        <span>© nemotea</span>
+        <a href="https://github.com/nemototea">GitHub</a>
+        <a href="../../../podcast/index.html">Podcast</a>
+      </footer>
     </div>
-
-<!-- Footer -->
-<footer class="site-footer">
-  <div class="container">
-    <div class="footer-content">
-      <div class="footer-brand">
-        <a href="../../../" class="footer-logo">// nemotea</a>
-        <p class="footer-description">Tea-Driven Development</p>
-      </div>
-      <div class="footer-links">
-        <a href="../../../" class="footer-link">HOME</a>
-        <a href="../../../profile/" class="footer-link">PROFILE</a>
-        <a href="../../../works/" class="footer-link">WORKS</a>
-        <a href="../../../podcast/" class="footer-link">CAST</a>
-        <a href="../../../contact/" class="footer-link">CONTACT</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <p class="footer-copyright">&copy; 2025-2026 nemotea. Built with tea and code.</p>
-    </div>
-  </div>
-</footer>
-
-<!-- Mobile Nav -->
-<div id="mobile-nav">
-  <a href="../../../" class="mnav-btn"><span class="ico">&#9750;</span><span>HOME</span></a>
-  <a href="../../../profile/" class="mnav-btn"><span class="ico">&#9672;</span><span>PROFILE</span></a>
-  <a href="../../../works/" class="mnav-btn active"><span class="ico">&#9673;</span><span>WORKS</span></a>
-  <a href="../../../podcast/" class="mnav-btn"><span class="ico">&#9834;</span><span>CAST</span></a>
-  <a href="../../../contact/" class="mnav-btn"><span class="ico">&#9678;</span><span>CONTACT</span></a>
-</div>
-
-<script src="../../../assets/js/main.js"></script>
-    
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // アプリスクリーンショットのホバーエフェクト
-            const screenshot = document.querySelector('.app-screenshot');
-            if (screenshot) {
-                screenshot.addEventListener('mouseenter', () => {
-                    screenshot.style.transform = 'scale(1.08) rotate(1deg)';
-                    screenshot.style.boxShadow = '0 40px 100px rgba(0, 255, 157, 0.4)';
-                    screenshot.style.borderColor = 'rgba(0, 255, 157, 0.6)';
-                });
-                
-                screenshot.addEventListener('mouseleave', () => {
-                    screenshot.style.transform = 'scale(1) rotate(0deg)';
-                    screenshot.style.boxShadow = '0 30px 80px rgba(0, 0, 0, 0.4)';
-                    screenshot.style.borderColor = 'rgba(0, 255, 157, 0.2)';
-                });
-            }
-
-            // 機能アイテムのランダムグロー
-            const featureItems = document.querySelectorAll('.feature-item');
-            setInterval(() => {
-                if (featureItems.length > 0) {
-                    const randomItem = featureItems[Math.floor(Math.random() * featureItems.length)];
-                    randomItem.style.boxShadow = '0 0 20px rgba(0, 255, 157, 0.4)';
-                    
-                    setTimeout(() => {
-                        randomItem.style.boxShadow = '';
-                    }, 2000);
-                }
-            }, 5000);
-        });
-
-        // アプリ読み込み完了時の処理
-        document.addEventListener('app:loaded', () => {
-            console.log('📱 OneLineアプリページが正常に読み込まれました！');
-        });
-    </script>
-    
-    <!-- Structured Data -->
     <script type="application/ld+json">
-    {
+      {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "OneLine",
@@ -496,15 +132,15 @@
         "applicationCategory": "Lifestyle",
         "operatingSystem": "Android",
         "creator": {
-            "@type": "Person",
-            "name": "nemotea"
+          "@type": "Person",
+          "name": "nemotea"
         },
         "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "JPY"
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "JPY"
         }
-    }
+      }
     </script>
-</body>
+  </body>
 </html>

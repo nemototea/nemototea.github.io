@@ -1,0 +1,138 @@
+.intro-copy {
+  max-width: 32em;
+  text-wrap: balance;
+}
+.section {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 7%;
+}
+.reply {
+  max-width: 21em;
+  margin-top: 1.25em;
+}
+form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.full-width {
+  grid-column: 1 / -1;
+}
+label {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+label span {
+  font-size: 13px;
+  font-weight: 400;
+}
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid #8c8e84;
+  border-radius: 7px;
+  background: #fffef9;
+  outline-offset: 2px;
+}
+textarea {
+  resize: vertical;
+  min-height: 8em;
+}
+#charCount {
+  text-align: right;
+  margin-top: 8px;
+  font: 400 13px var(--mono);
+}
+#charCount.warn {
+  color: #945603;
+}
+#charCount.danger,
+#responseMsg.error {
+  color: #b02f17;
+}
+#submitBtn {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 14px 32px;
+  border-radius: 40px;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+#submitBtn:hover {
+  background: #b33715;
+}
+#submitBtn:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+#responseMsg:not(:empty) {
+  color: #06644c;
+  margin-top: 16px;
+}
+details + details,
+.social a + a {
+  border-top: 1px solid var(--edge);
+}
+summary,
+.social a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  padding: 1em 0;
+  font-weight: 500;
+  font-size: clamp(16px, 1.4vw, 21px);
+  cursor: pointer;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  content: '+';
+  color: var(--accent);
+  font: 400 1.25em var(--mono);
+}
+details[open] summary::after {
+  content: '−';
+}
+summary:hover {
+  color: #c7421e;
+}
+details p {
+  padding: 0 1.8em 1.4em 0;
+}
+.social span {
+  font: 400 13px var(--mono);
+}
+@media (min-width: 741px) {
+  details:first-child summary,
+  .social a:first-child {
+    padding-top: 0.25em;
+  }
+}
+@media (max-width: 930px) {
+  .section {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .reply {
+    max-width: none;
+    margin-top: 0.75em;
+  }
+}
+@media (max-width: 600px) {
+  form {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  #submitBtn {
+    width: 100%;
+  }
+}
