@@ -25,25 +25,12 @@
     />
     <meta name="twitter:image" content="https://nemototea.github.io/assets/images/og-default.png" />
     <link rel="canonical" href="https://nemototea.github.io/" />
-    <link
-      rel="preload"
-      href="assets/fonts/zen-kaku-gothic-new-400.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="assets/fonts/zen-kaku-gothic-new-700.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
     <link rel="stylesheet" href="assets/css/main.css?v=3" />
     <link rel="icon" href="assets/studio/duck.svg" />
-    <link rel="stylesheet" href="assets/studio/style.css" />
+    <link rel="stylesheet" href="assets/studio/style.css?v=4" />
+    <link rel="stylesheet" href="assets/studio/reader.css" />
     <script defer src="assets/js/page-links.js"></script>
-    <script defer src="assets/studio/portfolio.js"></script>
+    <script defer src="assets/studio/portfolio.js?v=4"></script>
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -57,7 +44,7 @@
           ><img src="assets/studio/duck.svg" alt="" width="50" height="40"
         /></a>
         <nav aria-label="ナビゲーション">
-          <a href="#works">Works</a>
+          <a href="works/index.html">Works</a>
           <a href="profile/index.html">About</a>
           <a href="contact/index.html">Contact</a>
         </nav>
@@ -107,30 +94,6 @@
             <span id="loading" role="status"></span>
           </button>
         </section>
-        <section id="works" aria-labelledby="work-title">
-          <div class="heading">
-            <h2 id="work-title">Selected Work</h2>
-            <a href="works/index.html">All works</a>
-          </div>
-          <a class="project" href="works/apps/harbor/index.html">
-            <div class="work-art">
-              <img
-                src="assets/images/works/harbor.png"
-                loading="lazy"
-                alt="ブックマークと作業タブを整理するHarborのサイドパネル"
-                width="1100"
-                height="679"
-              />
-            </div>
-            <div class="details">
-              <small>Chrome Extension</small>
-              <h3>Harbor</h3>
-              <p>
-                開きっぱなしのタブに、帰る場所を。ブックマークと作業中のタブを分けて管理する、Chromeのサイドパネル拡張です。
-              </p>
-            </div>
-          </a>
-        </section>
       </main>
       <footer>
         <span>© nemotea</span><a href="https://github.com/nemototea">GitHub</a><a href="podcast/index.html">Podcast</a>
@@ -147,9 +110,11 @@
           <svg><use href="#arrow" /></svg><span>サイトに戻る</span>
         </button>
         <div id="points" role="group" aria-label="部屋の中のもの">
-          <button id="computer">Harbor を開く</button>
+          <button id="computer">パソコンを開く</button>
+          <button id="radio">日本茶冒険ラジオを選局する</button>
+          <button id="pedal">自作エフェクターを調べる</button>
           <button id="light" aria-pressed="false">照明を切り替える</button>
-          <button id="tea" aria-pressed="false">湯のみを調べる</button>
+          <button id="tea" aria-pressed="false">茶箱と湯のみを調べる</button>
           <button id="bass">WOODLINE ASH4 を手に取る</button>
           <button id="disc" aria-pressed="false">レコードを回す</button>
           <button id="drawer" aria-pressed="false">机の引き出し</button>
@@ -179,13 +144,12 @@
         <p id="hint" role="status">ドラッグで回転</p>
       </div>
     </div>
-    <dialog id="reader" aria-label="Harbor の紹介">
-      <div class="bar">
-        <button id="resume">
-          <svg><use href="#arrow" /></svg>部屋に戻る
-        </button>
-        <a href="works/apps/harbor/index.html" target="_blank" rel="noopener">Harbor</a>
-      </div>
+    <dialog id="reader">
+      <button class="back" id="resume">
+        <svg aria-hidden="true"><use href="#arrow" /></svg><span>部屋に戻る</span>
+      </button>
+      <div id="monitor" hidden></div>
+      <div id="notes" hidden></div>
     </dialog>
     <script type="application/ld+json">
       {

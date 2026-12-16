@@ -181,30 +181,8 @@ function buildContact(kit) {
   }
 }
 
-// Each preset selects a real listening destination, and a time of day in the tea fields.
-function buildPodcast(kit) {
-  const {
-    root,
-    group,
-    box,
-    orb,
-    cylinder,
-    ring,
-    wire,
-    artwork,
-    print,
-    shade,
-    sprout,
-    ink,
-    cream,
-    ivory,
-    teal,
-    clay,
-  } = kit
-  const pine = 0x15463f,
-    gold = 0xf1b954,
-    rust = 0xb84420
-  const items = [
+function podcastChannels() {
+  return [
     {
       title: 'Spotify',
       body: '番組の最新回をこのページでも聴けます。',
@@ -236,6 +214,32 @@ function buildPodcast(kit) {
       link: '文字起こしを読む',
     },
   ]
+}
+
+// Each preset selects a real listening destination, and a time of day in the tea fields.
+function buildPodcast(kit) {
+  const {
+    root,
+    group,
+    box,
+    orb,
+    cylinder,
+    ring,
+    wire,
+    artwork,
+    print,
+    shade,
+    sprout,
+    ink,
+    cream,
+    ivory,
+    teal,
+    clay,
+  } = kit
+  const pine = 0x15463f,
+    gold = 0xf1b954,
+    rust = 0xb84420
+  const items = podcastChannels()
   shade(root, 0, 0, 0, 4.22, 2.24)
   shade(root, 0, 0.003, 0, 3.75, 1.62)
   for (const side of [-1, 1]) box(root, ink, side * 1.1, 0.12, 0, 0.48, 0.24, 0.74, 0.09)

@@ -7,6 +7,17 @@
     enter = $('enter')
   const points = [...$('points').children]
   const states = {}
+  const pcApps = ['harbor', 'oneline', 'musicalc', 'lab']
+  const objectPages = ['tea', 'podcast', 'effects']
+  const pages = new Set(['computer', ...pcApps, ...objectPages])
+  const roomPage = () => {
+    const id = location.hash.slice('#room/'.length)
+    return location.hash.startsWith('#room/') && pages.has(id) ? id : ''
+  }
+  const subject = () => (pcApps.includes(roomPage()) ? 'computer' : roomPage())
+  let views,
+    closeup = '',
+    frameKey = ''
   const exam = {}
   let inspecting = false,
     hover = '',
@@ -38,11 +49,13 @@
     rect,
     timer
   let approach = 0
+  let lastFrame
   const initial = { angle: 0.53, pitch: 0.47, zoom: 1, x: 0, z: 0, y: 2.34 }
   const goal = { ...initial },
     eye = { ...initial }
   const pointers = new Map()
-  const inRoom = () => ['#room', '#room/night', '#room/harbor', '#room/woodline'].includes(location.hash)
+  const inRoom = () =>
+    !!roomPage() || ['#room', '#room/night', '#room/harbor', '#room/woodline'].includes(location.hash)
 
   function hint(text, duration = 4800) {
     clearTimeout(timer)
@@ -60,10 +73,21 @@
     })
   }
   async function prepare() {
+    await Promise.all([load('reader.js'), load('objects/communication.js?v=4')])
+    views = createRoomReader({ reader, states, go, back, desktop, load })
+    await prepareScene().catch(fallback)
+  }
+  async function prepareScene() {
     if (!window.WebGL2RenderingContext || !canvas.getContext('webgl2', { alpha: true, antialias: true })) {
       throw Error('WebGL2 unavailable')
     }
-    await Promise.all([load('vendor/three.js'), load('stage.js'), load('woodline.js'), load('model.js')])
+    await Promise.all([
+      load('vendor/three.js'),
+      load('stage.js'),
+      load('woodline.js'),
+      load('props.js'),
+      load('model.js?v=4'),
+    ])
     model = makeStudio(THREE, canvas)
     model.update({ reveal: 0, egg: 0, time: 0, dark: false })
     model.render(160, 120)
@@ -72,12 +96,20 @@
     console.warn('Using illustrated room', error)
     lite = true
     const img = new Image()
-    img.src = new URL('room.webp', assetBase).href
+    img.src = new URL('room.webp?v=4', assetBase).href
     img.alt = '作業部屋の全景'
     img.id = 'still'
     studio.prepend(img)
     studio.classList.add('lite')
-    $('computer').hidden = $('tea').hidden = false
+    for (const [id, title] of Object.entries({
+      computer: 'パソコン',
+      tea: '茶箱',
+      radio: 'ラジオ',
+      pedal: '自作ペダル',
+    })) {
+      $(id).hidden = false
+      $(id).textContent = title
+    }
     canvas.hidden = true
     img.onload = layoutStill
     night = false
@@ -90,7 +122,9 @@
   function layoutStill() {
     const r = $('still').getBoundingClientRect()
     pin($('computer'), r.x + r.width * 0.51, r.y + r.height * 0.4)
-    pin($('tea'), r.x + r.width * 0.598, r.y + r.height * 0.675)
+    pin($('tea'), r.x + r.width * 0.6, r.y + r.height * 0.72)
+    pin($('radio'), r.x + r.width * 0.73, r.y + r.height * 0.28)
+    pin($('pedal'), r.x + r.width * 0.351, r.y + r.height * 0.78)
   }
   function finishReveal() {
     studio.classList.add('ready')
@@ -111,8 +145,18 @@
     enter.classList.add('busy')
     enter.setAttribute('aria-busy', 'true')
     $('loading').textContent = 'Loading…'
-    pending ||= prepare().catch(fallback)
-    await pending
+    try {
+      pending ||= prepare()
+      await pending
+    } catch (error) {
+      console.warn('Could not load room controls', error)
+      pending = null
+      active = false
+      enter.classList.remove('busy')
+      enter.removeAttribute('aria-busy')
+      $('loading').textContent = '読み込めませんでした。もう一度お試しください。'
+      return
+    }
     enter.classList.remove('busy')
     enter.removeAttribute('aria-busy')
     $('loading').textContent = ''
@@ -134,7 +178,7 @@
       if (location.hash === '#room/night') start -= 1450
       tick(last)
     }
-    if (lite && location.hash === '#room/harbor') openProject()
+    if (lite && roomPage()) showStillDetails()
   }
   function bringVisitorHome() {
     const bird = $('visitor')
@@ -159,6 +203,7 @@
     bringVisitorHome()
     active = ready = false
     approach = 0
+    closeup = ''
     studio.classList.remove('approaching')
     pointers.clear()
     $('hint').classList.add('faded')
@@ -169,25 +214,53 @@
     document.documentElement.classList.remove('exploring')
     enter.focus({ preventScroll: true })
   }
-  function openProject() {
-    if (reader.open) return
-    const iframe = document.createElement('iframe')
-    iframe.title = 'Harbor — ブックマークを錨にするChrome拡張'
-    iframe.src = reader.querySelector('a').href
-    // Leave the reader when following site navigation, rather than nesting the home page.
-    iframe.onload = () => {
-      const article = iframe.contentDocument
-      if (!article) return
-      for (const link of article.querySelectorAll('a[href]:not([target])')) link.target = '_top'
-      article.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !article.querySelector('dialog[open]')) {
-          e.preventDefault()
-          back()
-        }
-      })
+  function showStillDetails() {
+    framing(subject(), studio.clientWidth, studio.clientHeight)
+    views.show(roomPage(), true)
+  }
+  // Keep the actual screen plane under the interactive desktop, even on rotation.
+  function framing(name, w, h) {
+    if (lastFrame?.name === name && lastFrame.w === w && lastFrame.h === h) return lastFrame.position
+    const pc = name === 'computer'
+    const stacked = (w < 740 && h > w) || h > w * 1.05
+    const props = {
+      tea: [2.67, 1.51, 1.49, 0.33, 0.39, 3.35, 3.94],
+      podcast: [2.34, 4.27, -2.91, 0.24, 0.21, 1.6, 1.36],
+      effects: [-2.04, 0.22, 1.97, 0.46, 1.12, 1.46, 1.57],
+      computer: [-0.66, 2.7276, -0.5048, 0, 0.164, 1.957 * 0.68, 1.447 * 0.68],
     }
-    reader.append(iframe)
-    reader.showModal()
+    const [x, y, z, angle, pitch, width, height] = props[name]
+    const paperH = Math.min(h * 0.44, 355)
+    const space = stacked ? h - paperH - 76 : h - 74
+    const units = pc
+      ? Math.min(0.755 * w, 0.94 * h, 900) / width
+      : Math.min((w * (stacked ? 0.95 : 0.49)) / width, (space * 0.93) / height)
+    const cx = w * (pc || stacked ? 0.5 : 0.285)
+    const cy = pc ? h * (h < 450 ? 0.5 : 0.465) : stacked ? (h - paperH + 35) / 2 : h * 0.525
+    const dx = (w / 2 - cx) / units,
+      dy = (cy - h / 2) / units
+    const cos = Math.cos(angle),
+      sin = Math.sin(angle)
+    for (const [key, value] of Object.entries({
+      cx,
+      cy,
+      viewW: width * units,
+      viewH: height * units * (pc ? Math.cos(pitch) : 1),
+      paperH,
+    })) {
+      reader.style.setProperty('--' + key, value + 'px')
+    }
+    reader.classList.toggle('stacked', stacked)
+    const position = {
+      x: x + dx * cos - dy * sin * Math.sin(pitch),
+      y: y + dy * Math.cos(pitch),
+      z: z - dx * sin - dy * cos * Math.sin(pitch),
+      angle,
+      pitch,
+      size: h / units,
+    }
+    lastFrame = { name, w, h, position }
+    return position
   }
   function setInspection() {
     const next = location.hash === '#room/woodline' && !lite
@@ -212,44 +285,49 @@
     Object.assign(exam, { angle: -0.08, pitch: 0.07, x: 0, y: 0, zoom: 1 })
   }
   function sync() {
+    const next = subject()
+    if (reader.open) {
+      if (next && (lite || closeup === next)) views.show(roomPage(), lite)
+      else views.close()
+    }
+    states.radio = next === 'podcast'
+    states.pedal = next === 'effects'
     if (active) setInspection()
     if (active && !lite && location.hash === '#room/night') setNight(true)
-    if (reader.open && location.hash !== '#room/harbor') {
-      reader.close()
-      reader.querySelector('iframe').remove()
-    }
     if (!inRoom()) {
       if (active) closeRoom()
     } else if (!active) openRoom()
-    else if (lite && location.hash === '#room/harbor') openProject()
+    else if (lite && next) showStillDetails()
+    if (!next && lite) $('leave').focus({ preventScroll: true })
   }
   function go(url) {
-    history.pushState({ fromStudio: true }, '', url)
+    highlight()
+    const fromDesktop = roomPage() === 'computer'
+    const roomDepth = fromDesktop ? (history.state?.roomDepth ? 2 : 0) : 1
+    history.pushState({ fromStudio: true, fromDesktop, roomDepth }, '', url)
     sync()
+  }
+  function replace(url) {
+    history.replaceState(null, '', url)
+    sync()
+  }
+  function desktop() {
+    if (history.state?.fromDesktop) history.back()
+    else replace('#room/computer')
   }
   function back() {
     if (history.state?.fromStudio) history.back()
-    else {
-      history.replaceState(
-        null,
-        '',
-        ['#room/harbor', '#room/woodline'].includes(location.hash)
-          ? '#room'
-          : location.pathname + location.search,
-      )
-      sync()
-    }
+    else if (pcApps.includes(roomPage())) desktop()
+    else if (roomPage() || location.hash === '#room/woodline') replace('#room')
+    else replace(location.pathname + location.search)
   }
   enter.onclick = () => {
     if (!active) go('#room')
   }
-  $('resume').onclick = $('leave').onclick = back
-  reader.oncancel = (e) => {
-    e.preventDefault()
-    back()
-  }
-  reader.onclick = (e) => {
-    if (e.target === reader) back()
+  $('leave').onclick = back
+  $('resume').onclick = () => {
+    if (history.state?.roomDepth) history.go(-history.state.roomDepth)
+    else replace('#room')
   }
   window.addEventListener('popstate', sync)
   window.addEventListener('hashchange', sync)
@@ -279,17 +357,26 @@
   function tick(now) {
     if (!active || lite) return
     frame = requestAnimationFrame(tick)
-    if (reader.open || document.hidden) {
+    if (document.hidden) {
       last = now
       return
     }
-    const dt = Math.min((now - last) / 1000, 0.12)
+    const dt = clamp((now - last) / 1000, 0, 0.12)
     // Keep full frame rate during camera motion, throttle the small idle animation.
-    const reading = location.hash === '#room/harbor'
+    const reading = subject()
     const w = canvas.clientWidth,
       h = canvas.clientHeight
     if (!w || !h) return
     const dpr = Math.min(devicePixelRatio, 2, Math.sqrt(2500000 / (w * h)))
+    const viewKey = [w, h, reading].join('/')
+    const redraw = frameKey !== viewKey || !reader.open
+    if (reader.open && !redraw) {
+      if (reading === 'computer') {
+        last = now
+        return
+      }
+      if (dt < 0.034) return
+    }
     if (inspecting) {
       if (!ready) {
         // A direct link to the bass skips the room's opening camera move.
@@ -335,21 +422,22 @@
     const end = { ...eye, size: size / eye.zoom }
     const pos = progress === 1 ? end : coverView(w, h)
     if (progress < 1) for (const k in pos) pos[k] += (end[k] - pos[k]) * t
-    // Approach the CRT without disturbing the saved orbit or the user's zoom level.
+    // Each object has its own close-up. Leave the visitor's orbit and zoom untouched.
     if (progress === 1) {
-      approach = instant ? Number(reading) : clamp(approach + ((reading ? 1 : -1) * dt) / 0.52, 0, 1)
+      if (!ready) finishReveal()
+      if (!approach) closeup = reading
+      const movingIn = !!reading && closeup === reading
+      const wasNear = approach > 0
+      approach = instant ? Number(movingIn) : clamp(approach + ((movingIn ? 1 : -1) * dt) / 0.76, 0, 1)
       studio.classList.toggle('approaching', approach > 0)
       if (approach) {
-        const focus = {
-          x: -0.66,
-          y: 2.73,
-          z: -0.505,
-          pitch: 0.045,
-          angle: 0.025,
-          size: Math.max(1.22, (1.52 * h) / w),
-        }
+        const focus = framing(closeup, w, h)
         const f = approach * approach * (3 - 2 * approach)
         for (const k in focus) pos[k] += (focus[k] - pos[k]) * f
+      } else if (wasNear) {
+        const target = $({ podcast: 'radio', effects: 'pedal' }[closeup] || closeup)
+        if (!reading && !target?.hidden) target?.focus({ preventScroll: true })
+        closeup = ''
       }
     }
     if (!instant) elapsed += dt
@@ -366,9 +454,12 @@
     })
 
     model.render(Math.round(w * dpr), Math.round(h * dpr), pos)
-    if (approach === 1 && reading) openProject()
+    if (approach === 1 && reading && redraw) {
+      views.show(roomPage(), false)
+      if (reading === 'podcast' || reading === 'effects') views.align(model.controls(reading), w, h)
+      frameKey = viewKey
+    }
     if (progress < 1 || approach > 0) return
-    if (!ready) finishReveal()
     for (const el of points) {
       const pos = model.targets[el.id]
       placeKeyboardTarget(el, pos.x, pos.y + (el.id === 'tea' ? egg : 0), pos.z)
@@ -445,10 +536,9 @@
         )
     }
   }
-  $('computer').onclick = () => {
-    highlight()
-    go('#room/harbor')
-  }
+  $('computer').onclick = () => go('#room/computer')
+  $('radio').onclick = () => go('#room/podcast')
+  $('pedal').onclick = () => go('#room/effects')
   function setNight(on) {
     night = on
     studio.classList.toggle('dark', night)
@@ -460,6 +550,7 @@
     $('tea').setAttribute('aria-pressed', String(found))
     hint(found ? 'アヒルが湯のみから飛び出した！' : 'お茶のおかわりを待っています。', 3300)
     if (lite) studio.classList.toggle('duck-out', found)
+    go('#room/tea')
   }
 
   function pick(x, y, touch = false) {
@@ -561,7 +652,10 @@
   })
   window.addEventListener('resize', () => {
     lastChange = performance.now()
-    if (lite) layoutStill()
+    if (lite) {
+      layoutStill()
+      if (reader.open) showStillDetails()
+    }
   })
   canvas.addEventListener('webglcontextlost', () => {
     if (!lite) {

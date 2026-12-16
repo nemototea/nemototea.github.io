@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <meta name="description" content="OneLine - 1日1行の記録アプリ。シンプルで継続しやすい日記アプリ" />
+    <meta name="description" content="OneLine - 自分用に作ったAndroidの1行日記アプリ。ソースコードをGitHubで公開しています。" />
     <meta name="keywords" content="日記アプリ, ジャーナリング, 1行日記, 習慣化, シンプル" />
 
     <meta property="og:type" content="website" />
@@ -11,14 +11,14 @@
     <meta property="og:locale" content="ja_JP" />
     <meta property="og:url" content="https://nemototea.github.io/works/apps/oneline/" />
     <meta property="og:title" content="OneLine - 1日1行記録アプリ" />
-    <meta property="og:description" content="1日1行の記録アプリ。シンプルで継続しやすい日記アプリ。" />
+    <meta property="og:description" content="自分用に作ったAndroidの1行日記アプリ。ソースコードをGitHubで公開しています。" />
     <meta property="og:image" content="https://nemototea.github.io/assets/images/og-default.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="nemotea - Tea-Driven Development" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="OneLine - 1日1行記録アプリ" />
-    <meta name="twitter:description" content="1日1行の記録アプリ。シンプルで継続しやすい日記アプリ。" />
+    <meta name="twitter:description" content="自分用に作ったAndroidの1行日記アプリ。ソースコードをGitHubで公開しています。" />
     <meta name="twitter:image" content="https://nemototea.github.io/assets/images/og-default.png" />
     <title>OneLine - 1日1行記録アプリ | nemotea</title>
     <link rel="canonical" href="https://nemototea.github.io/works/apps/oneline/" />
@@ -26,7 +26,7 @@
     <link rel="stylesheet" href="../../../assets/css/main.css?v=3" />
     <link rel="stylesheet" href="../../../assets/css/works.css" />
     <script defer src="../../../assets/js/page-links.js"></script>
-    <script defer src="../../../assets/studio/explore.js"></script>
+    <script defer src="../../../assets/studio/explore.js?v=4"></script>
   </head>
   <body>
     <div class="site">
@@ -46,7 +46,7 @@
             <small class="eyebrow">Android App</small>
             <h1>OneLine<span>.</span></h1>
             <p>
-              今日のことを、1日1行。<br />ホーム画面からさっと書き込める、毎日の小さな変化を残すための日記アプリです。
+              今日のことを、1日1行。<br />自分用に作った、Androidの日記アプリです。ソースコードをGitHubで公開しています。
             </p>
             <div class="app-links">
               <a
@@ -54,9 +54,8 @@
                 href="https://github.com/nemototea/OneLine"
                 target="_blank"
                 rel="noopener noreferrer"
-                >GitHub</a
+                >GitHubでコードを見る</a
               >
-              <span>Google Playでの公開は準備中です。</span>
             </div>
           </div>
           <img
@@ -92,8 +91,7 @@
               「1日1行だけ」と決めたら、もっと気軽に書けて、記録が少しずつたまっていくのを楽しめそう。そう思ってOneLineを作りました。
             </p>
             <p>
-              現在はKotlinで開発したAndroid版のみです。今後はKotlin Multiplatform（KMP）とCompose
-              Multiplatform（CMP）でiOSにも対応する予定です。
+              Kotlinで開発し、今も自分の日記に使っています。Google Playでは配信していません。iOS版の開発予定もありません。
             </p>
           </div>
         </section>
@@ -125,20 +123,16 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
+        "@type": ["SoftwareApplication", "SoftwareSourceCode"],
+        "codeRepository": "https://github.com/nemototea/OneLine",
         "name": "OneLine",
-        "description": "1日1行の記録で継続しやすい日記アプリ",
+        "description": "自分用に開発し、GitHubで公開している1行日記アプリ",
         "url": "https://nemototea.github.io/works/apps/oneline/",
         "applicationCategory": "Lifestyle",
         "operatingSystem": "Android",
         "creator": {
           "@type": "Person",
           "name": "nemotea"
-        },
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "JPY"
         }
       }
     </script>

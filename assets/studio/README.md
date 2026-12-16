@@ -2,8 +2,8 @@
 
 リポジトリのルートで `python3 -m http.server 4177 --bind 127.0.0.1` を実行し、[トップページ](http://127.0.0.1:4177/) を開く。ビルド不要。既存の作品画像や記事を相対パスで参照するため、単体で別の場所に移す場合は注意。
 
-- ルートの `index.html` と `style.css` は通常ページと部屋の操作画面。Harborの本文は既存ページをそのまま利用。
-- `portfolio.js` は画面遷移と入力。トップでは部屋に入ったときに `stage.js`、`model.js`、`woodline.js`、`vendor/three.js` を読み込む。WebGL 2 がない場合は静止画とリンクに切り替える。
+- ルートの `index.html` と `style.css` は通常ページと部屋の操作画面。トップの Works から作品一覧へ直接移動できる。
+- `portfolio.js` は画面遷移と入力。トップでは部屋に入ったときに Three.js と模型を読み込む。WebGL 2 がない場合も静止画からパソコンや小物を操作できる。
 - `model.js` に部屋の形状・色・画面のドット絵を定義。画面遷移時の最初の構図を変えたら、下記の静止画も更新する。
 
 ## 操作の確認
@@ -12,7 +12,11 @@
 
 部屋では当たり判定を物の動きから分離している。近づけたポインターやTabで小物が反応し、クリック・タップ・Enterで操作できる。レコードは回転のみ。ベースを選ぶと同じ形状を取り出して回転・拡大できる。形状は[Bacchus WOOD LINE ASH4 NA/OIL](https://www.bacchusdo.com/product/08wla4na.htm)のメイプル指板の個体を参考にした概形。実物のスキャンではない。
 
-確認する流れは、通常ページ → 部屋 → 視点を変更 → Harbor → 部屋 → 通常ページ。通常ページ下部の作品リンクと共有用の `/works/apps/harbor/` は部屋を経由しない。
+### 部屋の中で作品を開く
+
+- `#room/computer` から Harbor、OneLine、Musicalc、Sound Lab を開く。紹介とデモはモニターの枠内に収まる。各作品には `#room/harbor`、`#room/oneline`、`#room/musicalc`、`#room/lab` でも入れる。×でデスクトップ、「部屋に戻る」で元の視点に戻る。OneLine の試し書きはメモリ上だけに残り、デモを閉じると消える。
+- 茶箱は `#room/tea`、棚のラジオは `#room/podcast`、足元のエフェクターは `#room/effects`。ラジオのキーとペダルのつまみは3Dモデルの位置を画面に投影している。
+- `reader.js` と `reader.css` は画面と手帖、`props.js` はラジオとペダル、`desktop/` は壁紙とアイコン、`demos.js` と `demos.css` は4作品の小さなデモを担当する。アプリ紹介の共有には通常の URL も使用できる。
 
 ## 下層ページ
 

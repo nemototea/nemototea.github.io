@@ -62,7 +62,7 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     }
   }
   // Pixel art on the phosphor screen, drawn at its native resolution.
-  function monitorPicture(harbor) {
+  function monitorPicture() {
     return artwork(
       134,
       96,
@@ -82,62 +82,40 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
         glow.addColorStop(0, '#367964')
         glow.addColorStop(1, '#102f30')
         rect(glow, 0, 0, w, h)
-        if (harbor) {
-          c.strokeStyle = white
-          c.lineWidth = 3
-          c.beginPath()
-          c.arc(67, 23, 5, 0, Math.PI * 2)
-          c.stroke()
-          c.beginPath()
-          c.moveTo(67, 29)
-          c.lineTo(67, 54)
-          c.moveTo(56, 34)
-          c.lineTo(78, 34)
-          c.moveTo(48, 39)
-          c.quadraticCurveTo(67, 72, 86, 39)
-          c.stroke()
-          rect(white, 47, 39, 7, 3)
-          rect(white, 80, 39, 7, 3)
-          c.font = 'bold 23px monospace'
-          c.fillStyle = white
-          c.textAlign = 'center'
-          c.fillText('Harbor', 67, 80)
-        } else {
-          const bird = [
-            '           #####   ',
-            '         ##wwwww#  ',
-            '        #wwwwwwww# ',
-            '        #wwwwwwbw# ',
-            '        #wwwwwwwwoo',
-            ' #      #wwwwwwwooo',
-            ' #w#####wwwwwwww#  ',
-            ' #wwwwwwwwwwwwww#  ',
-            '  #wwwssswwwwwww#  ',
-            '  #wwwwwwwwwwww#   ',
-            '   #wwwwwwwwww#    ',
-            '    ##########     ',
-          ]
-          bird.forEach((row, i) =>
-            [...row].forEach((k, j) => {
-              if (k !== ' ')
-                rect(
-                  { '#': black, w: white, b: '#14241d', s: '#d2dab6', o: '#ff963c' }[k],
-                  27 + j * 4,
-                  23 + i * 4,
-                  4,
-                  4,
-                )
-            }),
-          )
-          ;[
-            [21, 69, 13],
-            [39, 73, 38],
-            [80, 72, 16],
-            [102, 68, 9],
-            [57, 79, 14],
-            [85, 77, 6],
-          ].forEach(([x, y, w]) => rect(t, x, y, w, 2))
-        }
+        const bird = [
+          '           #####   ',
+          '         ##wwwww#  ',
+          '        #wwwwwwww# ',
+          '        #wwwwwwbw# ',
+          '        #wwwwwwwwoo',
+          ' #      #wwwwwwwooo',
+          ' #w#####wwwwwwww#  ',
+          ' #wwwwwwwwwwwwww#  ',
+          '  #wwwssswwwwwww#  ',
+          '  #wwwwwwwwwwww#   ',
+          '   #wwwwwwwwww#    ',
+          '    ##########     ',
+        ]
+        bird.forEach((row, i) =>
+          [...row].forEach((k, j) => {
+            if (k !== ' ')
+              rect(
+                { '#': black, w: white, b: '#14241d', s: '#d2dab6', o: '#ff963c' }[k],
+                27 + j * 4,
+                23 + i * 4,
+                4,
+                4,
+              )
+          }),
+        )
+        ;[
+          [21, 69, 13],
+          [39, 73, 38],
+          [80, 72, 16],
+          [102, 68, 9],
+          [57, 79, 14],
+          [85, 77, 6],
+        ].forEach(([x, y, w]) => rect(t, x, y, w, 2))
         for (const [x, y, r] of [
           [27, 28, 4],
           [104, 48, 3],
@@ -166,9 +144,7 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
   box(machine, 0xd4be99, 0, 1.564, 1, 2.255, 1.754, 0.13, 0.065)
   box(machine, 0x595749, 0, 1.569, 1.063, 2.101, 1.606, 0.1, 0.045)
   box(machine, ink, 0, 1.57, 1.11, 2.009, 1.516, 0.055, 0.026)
-  const birdScreen = monitorPicture(false)
-  const anchorScreen = monitorPicture(true)
-  const display = print(machine, birdScreen, 0, 1.57, 1.14, 1.957, 1.447)
+  const display = print(machine, monitorPicture(), 0, 1.57, 1.14, 1.957, 1.447)
   // Vents, drive, tactile switches and indicator.
   for (let i = 0; i < 10; i++)
     box(machine, 0x736650, 1.226, 1.96, -0.68 + i * 0.108, 0.021, 0.68, 0.053, 0.01)
@@ -403,8 +379,8 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
   ])
   box(arm, clay, -0.27, 0.061, 0.55, 0.128, 0.064, 0.081, 0.02)
   box(room, pine, 2.15, 3.77, -2.961, 2.98, 0.119, 0.501, 0.02)
-  stack(room, 1.035, 3.84, -2.921, 7)
-  const topPlant = plant(room, 3.13, 3.839, -2.934, 0.612)
+  stack(room, 1.035, 3.84, -2.921, 5)
+  const topPlant = plant(room, 3.33, 3.839, -2.934, 0.612)
   // Framed print
   function printArt(p, x, y, z, w, h, title, sky, num) {
     box(p, walnut, x, y, z, w, h, 0.091, 0.03)
@@ -609,6 +585,29 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     cylinder(chest, butter, x, 1.09 + h, z, 0.194, 0.073)
     box(chest, cream, x, 1.09 + h / 2, z + 0.18, 0.137, h * 0.55, 0.01)
   }
+  const props = buildRoomProps({
+    room,
+    articulated,
+    moving,
+    group,
+    mesh,
+    box,
+    orb,
+    cylinder,
+    ring,
+    wire,
+    artwork,
+    print,
+    shade,
+    sprout,
+    ink,
+    cream,
+    ivory,
+    clay,
+    teal,
+    wood,
+    T,
+  })
   // Large teacup, with a tiny visitor just visible over the rim.
   const bath = moving(chest, -0.234, 1.09, 0.077)
   shade(bath, 0, 0, 0, 1.44, 1.34)
@@ -719,7 +718,6 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     room.visible = reveal > 0
     room.position.y = -6 * (1 - reveal) ** 3
     room.scale.setScalar(0.82 + 0.18 * reveal)
-    display.material = reveal > 0.57 ? anchorScreen : birdScreen
     lighting(dark)
     const japanMinutes = Math.floor(Date.now() / 60000) + 9 * 60
     minutes.rotation.z = (-Math.PI * 2 * (japanMinutes % 60)) / 60
@@ -771,6 +769,9 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
   zone('light', 1.32, 2.23, -1.35, 0.46, 1.34, 0.45)
   zone('light', 1.28, 1.76, -1.35, 0.73, 0.19, 0.71)
   zone('tea', 2.46, 1.62, 1.52, 1, 1.14, 1)
+  zone('tea', 2.72, 0.87, 1.47, 1.62, 1.69, 1.4, -0.17)
+  zone('radio', 2.34, 4.18, -2.91, 1.12, 0.72, 0.53, 0.06)
+  zone('pedal', -2.04, 0.22, 1.97, 0.64, 0.39, 1.03, 0.29)
   const birdZone = zone('tea', 2.44, 1.79, 1.53, 0.48, 0.47, 0.48)
   zone('bass', -3.39, 0.72, 0.77, 0.97, 1.42, 0.27, 0.97, -0.168, -0.09)
   zone('bass', -3.54, 2.32, 0.49, 0.31, 2.59, 0.34, 0.97, -0.168, -0.09)
@@ -783,7 +784,7 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
   const chairZone = zone('seat', -0.77, 0.77, 1.59, 1.18, 1.17, 1.16)
   zone('plant', -3.35, 0.9, 2.64, 1.38, 1.88, 1.22)
   zone('foliage', -2.52, 2.38, -1.86, 0.93, 1.48, 0.92)
-  zone('succulent', 3.13, 4.4, -2.92, 0.77, 1.14, 0.68)
+  zone('succulent', 3.33, 4.4, -2.92, 0.77, 1.14, 0.68)
   zone('', -0.65, 1.53, -1.16, 4.94, 0.194, 3.01)
   const ray = new T.Raycaster()
   function pick(x, y, pad) {
@@ -798,6 +799,8 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
   }
   const reactions = {
     computer: [machine, keyboard, mouse],
+    radio: [props.radio],
+    pedal: [props.pedal],
     tea: [bath, duck],
     light: [lamp],
     bass: [bass],
@@ -834,7 +837,10 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
       on[id] = (on[id] || 0) * (1 - ease) + Number(!!states[id]) * ease
       for (const m of tints[id]) m.emissive.setRGB(0.16 * over[id], 0.095 * over[id], 0.028 * over[id])
     }
+    props.update(over, states, time, motion)
     const pose = [
+      states.radio,
+      states.pedal,
       states.seat,
       states.drawer,
       states.plant,
@@ -895,5 +901,14 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     })
   }
 
-  return { render, update, project, closeup, renderer, pick, targets }
+  return {
+    render,
+    update,
+    project,
+    closeup,
+    renderer,
+    pick,
+    targets,
+    controls: (name) => props.controls(name, camera),
+  }
 }

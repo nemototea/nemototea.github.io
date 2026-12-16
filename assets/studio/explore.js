@@ -137,7 +137,7 @@
     if (dialog.open) chapter()
   }
   async function prepare() {
-    await Promise.all([load('vendor/three.js'), load('stage.js'), load('objects/' + file + '.js')])
+    await Promise.all([load('vendor/three.js'), load('stage.js'), load('objects/' + file + '.js?v=4')])
     stage = makeStage(THREE, canvas, false, true)
     front = stage.group(stage.scene)
     object = builder(name)({ ...stage, root: front })
@@ -148,7 +148,7 @@
     ray = new THREE.Raycaster()
     // An unavailable neighbour should never prevent opening the main object.
     const scripts = [load('underside.js')]
-    if (!builder(peer)) scripts.push(load('objects/' + catalog[peer][0] + '.js'))
+    if (!builder(peer)) scripts.push(load('objects/' + catalog[peer][0] + '.js?v=4'))
     Promise.all(scripts)
       .then(() => {
         if (flat) return
@@ -164,7 +164,12 @@
     if (!reverse || moon.hasAttribute('aria-busy')) return
     moon.setAttribute('aria-busy', 'true')
     try {
-      roomReady ||= Promise.all([load('model.js'), load('woodline.js')]).then(() => deck.installRoom())
+      roomReady ||= Promise.all([
+        load('model.js?v=4'),
+        load('woodline.js'),
+        load('props.js'),
+        ...(window.buildPodcast ? [] : [load('objects/communication.js?v=4')]),
+      ]).then(() => deck.installRoom())
       await roomReady
       if (!reverse || !dialog.open) return
       showRoom = !showRoom
