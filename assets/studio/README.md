@@ -18,6 +18,27 @@
 - 茶箱は `#room/tea`、棚のラジオは `#room/podcast`、足元のエフェクターは `#room/effects`。ラジオのキーとペダルのつまみは3Dモデルの位置を画面に投影している。
 - `reader.js` と `reader.css` は画面と手帖、`props.js` はラジオとペダル、`desktop/` は壁紙とアイコン、`demos.js` と `demos.css` は4作品の小さなデモを担当する。アプリ紹介の共有には通常の URL も使用できる。
 
+### 部屋とページを行き来する仕掛け
+
+- `../js/world.js` と `../css/world.css` はページ間の状態とトランジションを共有する。各 HTML の先頭で View Transitions を有効にし、通常のリンクと履歴を使って移動する。HTTP で同じタブ内を移動すると、`sessionStorage` の `nemotea:room:1` に保存した変化が引き継がれる。タブを閉じて別の新しいタブで開くと初期状態から遊べる。
+- `family.js` が家族の姿勢と動作、`magic.js` が敷物や机に届く紙、`window.js` が窓の天気と風景、`secrets.js` が地下と舞台裏を担当する。人物の配置を変えるときは `model.js` 内の当たり判定も合わせる。
+- じゅうたんの端をめくってはしごを押すと `#room/basement` へ降りられる。宝箱の封書が `underfloor/` への入口。読書中の人物からは About に移動できる。
+
+<details>
+<summary>隠し要素の動作確認（ネタバレ）</summary>
+
+- 名前のピリオドを落とし、部屋の赤い玉を転がす。茶箱のあひるが出ている間にもう一度玉に触れて帰る。
+- 湯気をかき混ぜるかタップする。部屋の窓に雨が降り、約30秒後に虹が出る。
+- 雨のあとは床の鉢植えを揺らし、現れた鍵で舞台裏に入る。看板の傾きは表のページに反映される。図面にはトップでの直近のポインターの軌跡が残る。この座標は保存・送信しない。
+- 右下の角をめくると、そのページの紙が部屋の右側の机に届く。紙を選ぶと元のページへ戻る。
+- Works の写真の角をはがし「部屋へ持ち帰る」を選ぶ。写真を窓へ飛ばすと作品ごとに景色が変わる。
+- 机のライトを切り替え、トップと下層の昼夜が連動することを確認する。
+- PC の OneLine のデモに「雪」「旅行」「あひる」「夢」「お茶」などを記録して部屋へ戻る。入力文は保存・送信しない。
+- PC のあひるを押して Web を開く。小さなトップページの PC を押すたびに、外側のモニターの中で次の PC に近づく。画面下の左矢印か Esc で一つ前の画面へ。「この部屋へ」でその階層を探索できる。
+  `screen.js` が外枠を保持し、同じ WebGL キャンバスで内側を描く。`#room/browser` が入口、`#room/browser/1` 〜 `#room/browser/5` が各階層への直通 URL。
+
+</details>
+
 ## 下層ページ
 
 `explore.js` がページ冒頭の WebP をボタンに変え、操作時に `stage.js` と `objects/` の該当モデルを読む。通常の URL で本文、末尾の `#explore-1` から番号順に模型の各場面が開く。例えば [急須で一煎目を仕上げる場面](http://127.0.0.1:4177/profile/nbc-2026/#explore-3) からは解説の該当章へ移動できる。
@@ -30,9 +51,10 @@
 work=$(mktemp -d)
 npm install --prefix "$work" --ignore-scripts playwright-core@1.64.1
 NODE_PATH="$work/node_modules" node scripts/render-objects.cjs
+NODE_PATH="$work/node_modules" node scripts/render-room.cjs
 ```
 
-一部だけ生成する場合は、スクリプト名の後に `works harbor oneline about nbc contact podcast lab` から対象の名前を指定する。初期位置を変える場合は `explore.js` のカメラと描き出しスクリプトの両方を合わせる。
+`render-room.cjs` は部屋の静止画と床下写真館の4枚を更新する。下層の模型を一部だけ生成する場合は、`render-objects.cjs` の後に `works harbor oneline about nbc contact podcast lab` から対象の名前を指定する。初期位置を変える場合は `explore.js` のカメラと描き出しスクリプトの両方を合わせる。
 
 ## 素材
 
@@ -47,7 +69,7 @@ function exportImage(cover) {
   if (cover) m.render(1560, 1200)
   else {
     m.update({ reveal: 1, egg: 0, time: 0, dark: false })
-    m.render(1520, 1060, { x: 0, y: 2.34, z: 0, angle: .53, pitch: .47, size: 10.45 })
+    m.render(1520, 1060, { x: 1, y: 2.28, z: .98, angle: .53, pitch: .47, size: 12.05 })
   }
   const a = document.createElement('a')
   a.href = c.toDataURL('image/webp', .93)

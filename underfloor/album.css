@@ -1,0 +1,149 @@
+:root,
+html.world-night {
+  --ink: #fff1d8;
+  --edge: #ffdcac47;
+  --paper: #382921;
+  --accent: #ff9051;
+}
+body[data-vault] {
+  background:
+    radial-gradient(ellipse at 47% 50%, #edb27942, transparent 80%),
+    repeating-linear-gradient(177deg, transparent 0 5px, #ffe3c804 6px 7px, transparent 9px 11px),
+    repeating-linear-gradient(0deg, #180d0733 0 2px, #683a1d21 3px 127px, #fad4820d 129px 130px), var(--paper);
+}
+.site {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+}
+main {
+  margin: auto 0;
+  padding: 5vh 0 9vh;
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: 5%;
+  margin-bottom: clamp(55px, 6vw, 92px);
+}
+h1 {
+  font-size: clamp(40px, 5.2vw, 75px);
+  letter-spacing: -0.05em;
+}
+h1 span {
+  color: var(--accent);
+}
+p {
+  line-height: 2;
+  font-size: clamp(14px, 1.16vw, 18px);
+}
+.prints {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2.3%;
+}
+.prints button {
+  position: relative;
+  perspective: 1000px;
+  rotate: var(--angle);
+  transition:
+    translate 0.3s,
+    rotate 0.3s;
+}
+.prints button:nth-child(1) {
+  --angle: -6deg;
+}
+.prints button:nth-child(2) {
+  --angle: 4deg;
+  top: 13%;
+}
+.prints button:nth-child(3) {
+  --angle: -3deg;
+  top: -4%;
+}
+.prints button:nth-child(4) {
+  --angle: 7deg;
+  top: 9%;
+}
+.prints span {
+  display: block;
+  box-shadow:
+    0 6px 11px #150c0766,
+    0 1px 1px #180a07;
+  background: #fff7e7;
+  color: #3a2b23;
+  backface-visibility: hidden;
+  transition: transform 0.6s;
+}
+.front {
+  padding: 5% 5% 8%;
+  font-size: clamp(13px, 1.2vw, 18px);
+  font-weight: 500;
+  transform: rotateY(0);
+}
+.front img {
+  width: 100%;
+  margin-bottom: 8%;
+}
+.prints .reverse {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  line-height: 2;
+  text-align: left;
+  font-size: clamp(12px, 1.05vw, 16px);
+  padding-inline: 8%;
+  transform: rotateY(-180deg);
+  background: repeating-linear-gradient(#f7efdc 0 calc(2em - 1px), #c7cdba calc(2em - 1px) 2em) center/100%
+    2em;
+}
+.prints button[aria-pressed='true'] .front {
+  transform: rotateY(180deg);
+}
+.prints button[aria-pressed='true'] .reverse {
+  transform: rotateY(0);
+}
+.prints button:is(:hover, :focus-visible) {
+  translate: 0 -8px;
+  rotate: 0deg;
+  z-index: 1;
+}
+.site a:hover {
+  color: var(--accent);
+}
+@media (max-width: 1020px) {
+  .prints {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px 5%;
+    max-width: 650px;
+    margin: auto;
+  }
+  .prints .reverse {
+    font-size: clamp(12px, 1.7vw, 16px);
+  }
+  .title {
+    display: grid;
+    gap: 22px;
+  }
+}
+@media (max-width: 640px) {
+  .prints {
+    grid-template-columns: 1fr;
+    max-width: 315px;
+    gap: 33px;
+    width: 89%;
+  }
+  .prints button:nth-child(n) {
+    top: auto;
+  }
+  .prints .reverse {
+    font-size: clamp(12px, 3.9vw, 16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prints button,
+  .prints span {
+    transition: none;
+  }
+}

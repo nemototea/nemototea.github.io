@@ -509,3 +509,134 @@ body:has(#reader[open]) #studio.lite .controls {
   width: max(38px, calc(0.128 * var(--viewW)));
   height: max(38px, calc(0.128 * var(--viewW)));
 }
+
+/* The Web icon opens a page whose illustration is the next working computer. */
+.outer-computer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#studio.inside-screen #scene {
+  position: absolute;
+  left: var(--cx);
+  top: var(--cy);
+  width: var(--viewW);
+  height: var(--viewH);
+  transform: translate(-50%, -50%);
+  border-radius: 7% / 9%;
+}
+#reader[data-view='browser']:not(.inside-screen) #monitor {
+  background: var(--crt) url('./desktop/wallpaper.svg') center/100% 100% no-repeat;
+}
+#reader.inside-screen #monitor {
+  background: transparent;
+}
+#monitor .mini-home {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+  font: 700 9.5cqw/1.3 var(--sans);
+  letter-spacing: -0.08em;
+  color: #222821;
+  cursor: zoom-in;
+  touch-action: manipulation;
+}
+.screen-page,
+.screen-type {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  align-items: center;
+  padding: 6cqw;
+  background: #faf9f3;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.screen-page img {
+  width: 100%;
+  height: auto;
+}
+.screen-type {
+  display: none;
+  background: none;
+}
+.passing .screen-type {
+  display: grid;
+  opacity: var(--type-opacity);
+  translate: var(--type-offset) 0;
+}
+.mini-home b {
+  color: #fa572c;
+}
+.mini-home small {
+  display: block;
+  font: 400 2.4cqw var(--mono);
+  letter-spacing: 0;
+}
+#reader:not(.inside-screen) .mini-home:is(:hover, :focus-visible) img {
+  filter: drop-shadow(0 0.9cqw 1cqw #52392730);
+}
+#reader.inside-screen .screen-page {
+  border-radius: 6% / 8%;
+  overflow: hidden;
+}
+#reader.inside-screen .mini-home:is(:hover, :focus-visible) .screen-page {
+  box-shadow: 0 0 5cqw #ffdc8baa;
+}
+.screen-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  background: var(--milk);
+  border-top: 1px solid var(--crt);
+  padding: 0 5cqw 0 2cqw;
+  font: 500 clamp(11px, 3.25cqw, 19px) var(--sans);
+}
+.screen-bar button {
+  min-height: clamp(32px, 11.5cqh, 52px);
+  padding-inline: 2cqw;
+}
+.screen-bar button:hover {
+  background: var(--crt);
+  color: var(--milk);
+}
+.screen-back {
+  width: max(35px, 11cqw);
+}
+.screen-back svg {
+  rotate: 180deg;
+}
+.screen-explore {
+  margin-left: auto;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+#reader.flat.inside-screen #monitor {
+  background: #faf9f3 url(./hero.webp) 50% 30% / 85% auto no-repeat;
+}
+#reader.flat.inside-screen .screen-page {
+  transform: matrix(0.244, 0.041, 0, 0.26, 0, 0);
+  left: 35%;
+  top: 30.5%;
+  width: 100%;
+  height: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .screen-bar {
+    animation: bar-in 0.26s both;
+  }
+  @keyframes bar-in {
+    from {
+      translate: 0 100%;
+    }
+  }
+}

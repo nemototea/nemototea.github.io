@@ -6,16 +6,50 @@
     reader = $('reader'),
     enter = $('enter')
   const points = [...$('points').children]
-  const states = {}
+  const world = siteWorld.data
+  const states = {
+    world,
+    trail: siteWorld.trail,
+    mug: world.tea,
+    rug: world.rug,
+    treasure: world.treasure,
+    sign: world.sign,
+    boards: world.boards,
+    depth: 0,
+    kick: 0,
+  }
+  const html = document.documentElement
+  let returning = 0,
+    lastView,
+    returnView,
+    passage = 0,
+    area = '',
+    fromPaper = false
+  const secret = () =>
+    location.hash === '#room/basement' ? 'basement' : location.hash === '#room/backstage' ? 'backstage' : ''
+  const smooth = (t) => t * t * (3 - 2 * t)
+  const normalSize = (w, h) => Math.max(12.05, (14.55 * h) / w)
+  const areaEye = { zoom: 1, angle: 0, pitch: 0, x: 0, y: 0, z: 0 }
+  const resetArea = () => Object.assign(areaEye, { zoom: 1, angle: 0, pitch: 0, x: 0, y: 0, z: 0 })
   const pcApps = ['harbor', 'oneline', 'musicalc', 'lab']
   const objectPages = ['tea', 'podcast', 'effects']
-  const pages = new Set(['computer', ...pcApps, ...objectPages])
+  const pages = new Set(['computer', 'browser', 'terminal', ...pcApps, ...objectPages])
   const roomPage = () => {
+    if (screenLevel()) return 'browser'
     const id = location.hash.slice('#room/'.length)
     return location.hash.startsWith('#room/') && pages.has(id) ? id : ''
   }
-  const subject = () => (pcApps.includes(roomPage()) ? 'computer' : roomPage())
-  let views,
+  const subject = () =>
+    pcApps.includes(roomPage()) || ['browser', 'terminal'].includes(roomPage()) ? 'computer' : roomPage()
+  const screenLevel = () => Number(/^#room\/browser\/([1-5])$/.exec(location.hash)?.[1] || 0)
+  const display = {
+    center: { x: -0.66, y: 2.7276, z: -0.5048 },
+    width: 1.957 * 0.68,
+    height: 1.447 * 0.68,
+    pitch: 0.164,
+  }
+  let screens,
+    views,
     closeup = '',
     frameKey = ''
   const exam = {}
@@ -42,20 +76,22 @@
     frame,
     last,
     start
-  let night = false,
-    found = false,
+  let night = world.night,
+    found = world.visitor,
     egg = 0,
     elapsed = 0,
     rect,
     timer
   let approach = 0
   let lastFrame
-  const initial = { angle: 0.53, pitch: 0.47, zoom: 1, x: 0, z: 0, y: 2.34 }
+  const initial = { angle: 0.53, pitch: 0.47, zoom: 1, x: 1, z: 0.98, y: 2.28 }
   const goal = { ...initial },
     eye = { ...initial }
   const pointers = new Map()
   const inRoom = () =>
-    !!roomPage() || ['#room', '#room/night', '#room/harbor', '#room/woodline'].includes(location.hash)
+    !!roomPage() ||
+    !!secret() ||
+    ['#room', '#room/paper', '#room/night', '#room/harbor', '#room/woodline'].includes(location.hash)
 
   function hint(text, duration = 4800) {
     clearTimeout(timer)
@@ -73,8 +109,30 @@
     })
   }
   async function prepare() {
-    await Promise.all([load('reader.js'), load('objects/communication.js?v=4')])
-    views = createRoomReader({ reader, states, go, back, desktop, load })
+    await Promise.all([load('reader.js?v=6'), load('screen.js'), load('objects/communication.js?v=4')])
+    screens = createInnerScreen({
+      studio,
+      reader,
+      canvas,
+      back,
+      deeper,
+      explore: enterInnerRoom,
+      terminal: showTerminal,
+      cameraForImage,
+      display,
+    })
+    views = createRoomReader({
+      reader,
+      states,
+      go,
+      back,
+      desktop,
+      load,
+      screens,
+      screenLevel,
+      finishDream,
+      onEntry,
+    })
     await prepareScene().catch(fallback)
   }
   async function prepareScene() {
@@ -83,10 +141,14 @@
     }
     await Promise.all([
       load('vendor/three.js'),
-      load('stage.js'),
+      load('stage.js?v=5'),
       load('woodline.js'),
       load('props.js'),
-      load('model.js?v=4'),
+      load('model.js?v=6'),
+      load('window.js'),
+      load('family.js'),
+      load('magic.js'),
+      load('secrets.js'),
     ])
     model = makeStudio(THREE, canvas)
     model.update({ reveal: 0, egg: 0, time: 0, dark: false })
@@ -95,8 +157,9 @@
   function fallback(error) {
     console.warn('Using illustrated room', error)
     lite = true
+    screens?.close()
     const img = new Image()
-    img.src = new URL('room.webp?v=4', assetBase).href
+    img.src = new URL('room.webp?v=5', assetBase).href
     img.alt = '作業部屋の全景'
     img.id = 'still'
     studio.prepend(img)
@@ -121,10 +184,15 @@
   }
   function layoutStill() {
     const r = $('still').getBoundingClientRect()
-    pin($('computer'), r.x + r.width * 0.51, r.y + r.height * 0.4)
-    pin($('tea'), r.x + r.width * 0.6, r.y + r.height * 0.72)
-    pin($('radio'), r.x + r.width * 0.73, r.y + r.height * 0.28)
-    pin($('pedal'), r.x + r.width * 0.351, r.y + r.height * 0.78)
+    pin($('computer'), r.x + r.width * 0.47, r.y + r.height * 0.4)
+    pin($('tea'), r.x + r.width * 0.56, r.y + r.height * 0.61)
+    pin($('radio'), r.x + r.width * 0.69, r.y + r.height * 0.24)
+    pin($('pedal'), r.x + r.width * 0.31, r.y + r.height * 0.63)
+  }
+  function labelExit() {
+    $('leave').querySelector('span').textContent =
+      inspecting || secret() ? '部屋に戻る' : states.depth ? '元の部屋へ' : 'サイトに戻る'
+    studio.classList.toggle('void', roomPage() === 'terminal')
   }
   function finishReveal() {
     studio.classList.add('ready')
@@ -138,6 +206,14 @@
             ? 'ドラッグで回転 · 気になるものにカーソルを合わせる'
             : 'ドラッグで回転 · 気になるものに触れる',
     )
+    labelExit()
+    if (lite) return $('leave').focus({ preventScroll: true })
+    if (secret() === 'basement')
+      hint(states.treasure ? '封筒が一通。宛名は、ここを見つけた人へ。' : '木箱の間に、古い宝箱。')
+    else if (secret() === 'backstage') hint('ここは、ページの裏側。')
+    else if (world.photo) hint('右の机に写真が届いた。窓に重ねてみよう。')
+    else if (fromPaper) hint('今いたページが、右の机の上に。')
+    else if (world.garden && !world.key) hint('雨が降ったあと、床の鉢植えで何かが光った。')
     if (!reader.open) $('leave').focus({ preventScroll: true })
   }
   async function openRoom() {
@@ -152,6 +228,7 @@
       console.warn('Could not load room controls', error)
       pending = null
       active = false
+      html.classList.remove('unfolding', 'peeling')
       enter.classList.remove('busy')
       enter.removeAttribute('aria-busy')
       $('loading').textContent = '読み込めませんでした。もう一度お試しください。'
@@ -161,7 +238,19 @@
     enter.removeAttribute('aria-busy')
     $('loading').textContent = ''
     if (!active || !inRoom() || !studio.hidden) return
-    if (!lite && location.hash === '#room/night') setNight(true)
+    if (states.treasure) $('treasure').textContent = '封筒を開ける'
+    if (!lite) setNight(location.hash === '#room/night' || world.night)
+    fromPaper = location.hash === '#room/paper'
+    html.classList.remove('unfolding')
+    studio.classList.toggle('falling', fromPaper)
+    if (fromPaper) Object.assign(eye, initial)
+    if (secret()) {
+      area = secret()
+      passage = 1
+      if (area === 'basement') states.rug = true
+    }
+    $('tea').setAttribute('aria-pressed', String(found))
+    $('mug').setAttribute('aria-pressed', String(!!states.mug))
     rect = $('enter').getBoundingClientRect()
     setInspection()
     studio.hidden = false
@@ -175,7 +264,7 @@
     } else {
       start = last = performance.now()
       // Enter from the miniature room without replaying the desktop cover animation.
-      if (location.hash === '#room/night') start -= 1450
+      if (location.hash === '#room/night' || secret()) start -= 1450
       tick(last)
     }
     if (lite && roomPage()) showStillDetails()
@@ -198,9 +287,36 @@
       { duration: 850, easing: 'cubic-bezier(.3,0,.5,1)' },
     )
   }
+  function beginExit() {
+    if (returning) return
+    if (lite || !ready || !lastView || reduced.matches || document.hidden) {
+      closeRoom()
+      return
+    }
+    highlight()
+    returning = performance.now()
+    returnView = { ...lastView }
+    rect = enter.getBoundingClientRect()
+    studio.classList.add('returning')
+    $('leave').focus({ preventScroll: true })
+    pointers.clear()
+  }
   function closeRoom() {
     highlight()
-    bringVisitorHome()
+    if (ready) bringVisitorHome()
+    siteWorld.set({ visitor: found, lost: world.lost && !states.caught })
+    states.caught = false
+    states.kick = 0
+    if (!inRoom()) html.classList.remove('unfolding', 'peeling')
+    states.depth = 0
+    passage = returning = 0
+    area = ''
+    lastView = null
+    Object.assign(goal, initial)
+    Object.assign(eye, initial)
+    studio.classList.remove('returning', 'underground', 'behind', 'void', 'travelling')
+    studio.style.removeProperty('--room-alpha')
+    html.style.removeProperty('--site-alpha')
     active = ready = false
     approach = 0
     closeup = ''
@@ -227,7 +343,15 @@
       tea: [2.67, 1.51, 1.49, 0.33, 0.39, 3.35, 3.94],
       podcast: [2.34, 4.27, -2.91, 0.24, 0.21, 1.6, 1.36],
       effects: [-2.04, 0.22, 1.97, 0.46, 1.12, 1.46, 1.57],
-      computer: [-0.66, 2.7276, -0.5048, 0, 0.164, 1.957 * 0.68, 1.447 * 0.68],
+      computer: [
+        display.center.x,
+        display.center.y,
+        display.center.z,
+        0,
+        display.pitch,
+        display.width,
+        display.height,
+      ],
     }
     const [x, y, z, angle, pitch, width, height] = props[name]
     const paperH = Math.min(h * 0.44, 355)
@@ -249,6 +373,7 @@
       paperH,
     })) {
       reader.style.setProperty('--' + key, value + 'px')
+      if (pc) studio.style.setProperty('--' + key, value + 'px')
     }
     reader.classList.toggle('stacked', stacked)
     const position = {
@@ -271,7 +396,7 @@
     studio.classList.toggle('dark', !next && night)
     $('points').hidden = next
     $('instrument').hidden = !next
-    $('leave').querySelector('span').textContent = next ? '部屋に戻る' : 'サイトに戻る'
+    labelExit()
     if (next) {
       resetExam()
       lastChange = performance.now()
@@ -292,10 +417,20 @@
     }
     states.radio = next === 'podcast'
     states.pedal = next === 'effects'
+    if (inRoom() && returning) {
+      start = performance.now() - 1450 * (1 - clamp((performance.now() - returning) / 1080, 0, 1))
+      for (const key in initial) eye[key] = returnView[key] ?? initial[key]
+      returning = 0
+      studio.classList.remove('returning')
+    }
     if (active) setInspection()
-    if (active && !lite && location.hash === '#room/night') setNight(true)
+    if (secret() === 'basement') states.rug = true
+    $('rug').setAttribute('aria-pressed', String(!!states.rug))
+    labelExit()
+
     if (!inRoom()) {
-      if (active) closeRoom()
+      html.classList.remove('unfolding')
+      if (active) beginExit()
     } else if (!active) openRoom()
     else if (lite && next) showStillDetails()
     if (!next && lite) $('leave').focus({ preventScroll: true })
@@ -303,8 +438,10 @@
   function go(url) {
     highlight()
     const fromDesktop = roomPage() === 'computer'
-    const roomDepth = fromDesktop ? (history.state?.roomDepth ? 2 : 0) : 1
-    history.pushState({ fromStudio: true, fromDesktop, roomDepth }, '', url)
+    const withinComputer = subject() === 'computer'
+    const roomDepth = withinComputer ? (history.state?.roomDepth ? history.state.roomDepth + 1 : 0) : 1
+    const homeDepth = !inRoom() ? 1 : history.state?.homeDepth ? history.state.homeDepth + 1 : 0
+    history.pushState({ fromStudio: true, fromDesktop, roomDepth, homeDepth }, '', url)
     sync()
   }
   function replace(url) {
@@ -316,9 +453,21 @@
     else replace('#room/computer')
   }
   function back() {
+    if (roomPage() === 'terminal') {
+      finishDream()
+      return
+    }
+    if (!roomPage() && !secret() && !inspecting && states.depth) {
+      states.depth = 0
+      labelExit()
+      hint('おかえりなさい。')
+      return
+    }
     if (history.state?.fromStudio) history.back()
-    else if (pcApps.includes(roomPage())) desktop()
-    else if (roomPage() || location.hash === '#room/woodline') replace('#room')
+    else if (screenLevel())
+      replace(screenLevel() > 1 ? '#room/browser/' + (screenLevel() - 1) : '#room/browser')
+    else if (pcApps.includes(roomPage()) || roomPage() === 'browser') desktop()
+    else if (roomPage() || secret() || location.hash === '#room/woodline') replace('#room')
     else replace(location.pathname + location.search)
   }
   enter.onclick = () => {
@@ -326,14 +475,76 @@
   }
   $('leave').onclick = back
   $('resume').onclick = () => {
+    if (roomPage() === 'terminal') {
+      finishDream()
+      return
+    }
     if (history.state?.roomDepth) history.go(-history.state.roomDepth)
     else replace('#room')
   }
+  function deeper(level) {
+    const next = (level || states.depth) + 1
+    if (next >= 6) showTerminal()
+    else go('#room/browser/' + next)
+  }
+  function enterInnerRoom(level) {
+    states.depth = level
+    labelExit()
+    $('resume').click()
+  }
+  function showTerminal() {
+    frameKey = ''
+    history.replaceState(history.state, '', '#room/terminal')
+    sync()
+  }
+  function finishDream() {
+    found = true
+    siteWorld.set({ visitor: true, bonus: true })
+    if (history.state?.homeDepth) {
+      history.go(-history.state.homeDepth)
+      return
+    }
+    replace(location.pathname + location.search)
+  }
+  function onEntry(text) {
+    const patch = {}
+    if (/雨|rain/i.test(text)) Object.assign(patch, { weather: 'rain', since: Date.now(), garden: true })
+    else if (/雪|snow/i.test(text)) patch.weather = 'snow'
+    else if (/晴|sunny/i.test(text)) patch.weather = 'clear'
+    if (/夜|星|night/i.test(text)) patch.night = true
+    else if (/朝|昼|morning/i.test(text)) patch.night = false
+    if (/旅|旅行|trip/i.test(text)) patch.trip = true
+    if (/あひる|アヒル|duck/i.test(text)) patch.ducks = (world.ducks % 4) + 1
+    if (/夢|dream/i.test(text)) patch.dream = true
+    if (/起き|目覚/.test(text)) patch.dream = false
+    if (/花|flower/i.test(text)) patch.garden = true
+    if (/お茶|緑茶|tea/i.test(text)) patch.tea = true
+    if (!Object.keys(patch).length) return
+    siteWorld.set(patch)
+    if ('night' in patch) setNight(patch.night)
+    if (patch.tea) {
+      states.mug = true
+      $('mug').setAttribute('aria-pressed', 'true')
+    }
+    return '部屋に変化が…'
+  }
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return
+    found = world.visitor
+    states.sign = world.sign
+    states.boards = world.boards
+    states.rug = world.rug
+    states.treasure = world.treasure
+    states.owner = false
+    if (active) setNight(world.night)
+    sync()
+  })
+  window.addEventListener('roomrequest', sync)
   window.addEventListener('popstate', sync)
   window.addEventListener('hashchange', sync)
 
   // Offset the orthographic camera to land exactly on the 2D cover, even after scrolling.
-  function coverView(w, h) {
+  function cameraForImage(w, h, rect) {
     const v = model.closeup,
       unit = v.size / rect.height
     const dx = (w / 2 - rect.x - rect.width / 2) * unit,
@@ -364,18 +575,25 @@
     const dt = clamp((now - last) / 1000, 0, 0.12)
     // Keep full frame rate during camera motion, throttle the small idle animation.
     const reading = subject()
-    const w = canvas.clientWidth,
-      h = canvas.clientHeight
+    const w = studio.clientWidth,
+      h = studio.clientHeight
     if (!w || !h) return
     const dpr = Math.min(devicePixelRatio, 2, Math.sqrt(2500000 / (w * h)))
-    const viewKey = [w, h, reading].join('/')
-    const redraw = frameKey !== viewKey || !reader.open
-    if (reader.open && !redraw) {
+    const viewKey = [w, h, reading, screens.active].join('/')
+    let redraw = frameKey !== viewKey || !reader.open
+    if (!returning && reader.open && !redraw) {
       if (reading === 'computer') {
         last = now
-        return
-      }
-      if (dt < 0.034) return
+        if (!screens.active) return
+        const time = reduced.matches ? elapsed : elapsed + dt
+        screens.draw(model, now, dpr, { egg, time, dark: night, states, motion: !reduced.matches })
+        if (screens.active) {
+          elapsed = time
+          return
+        }
+        // Restore the outer WebGL frame before the browser paints the unmasked canvas.
+        redraw = true
+      } else if (dt < 0.034) return
     }
     if (inspecting) {
       if (!ready) {
@@ -400,6 +618,8 @@
       return
     }
     if (
+      !returning &&
+      passage === Number(!!secret()) &&
       now - lastChange > 520 &&
       (!states.disc || reduced.matches) &&
       !reading &&
@@ -414,16 +634,64 @@
     last = now
     const instant = reduced.matches
     const ease = instant ? 1 : 1 - Math.exp(-dt * 10)
-    const progress = instant ? 1 : clamp((now - start) / 1450, 0, 1)
+    const progress = returning
+      ? instant
+        ? 0
+        : clamp(1 - (now - returning) / 1080, 0, 1)
+      : instant
+        ? 1
+        : clamp((now - start) / 1450, 0, 1)
+    if (returning && !progress) {
+      closeRoom()
+      return
+    }
     const t = progress * progress * (3 - 2 * progress)
 
-    const size = Math.max(10.6, (11.5 * h) / w)
+    const paperEntry = fromPaper && !returning
+    studio.style.setProperty('--room-alpha', String(paperEntry ? 1 : t))
+    html.style.setProperty('--site-alpha', String(paperEntry ? 0 : 1 - smooth(Math.min(1, t * 2.4))))
+    const size = normalSize(w, h)
     for (const k in eye) eye[k] += (goal[k] - eye[k]) * ease
-    const end = { ...eye, size: size / eye.zoom }
-    const pos = progress === 1 ? end : coverView(w, h)
+    const end = returning ? returnView : { ...eye, size: size / eye.zoom }
+    const pos =
+      progress === 1
+        ? { ...end }
+        : fromPaper && !returning
+          ? { x: 4.98, y: 1.09, z: 1.5, angle: 0, pitch: 1.41, size: Math.max(2.8, (3.4 * h) / w) }
+          : cameraForImage(w, h, rect)
     if (progress < 1) for (const k in pos) pos[k] += (end[k] - pos[k]) * t
     // Each object has its own close-up. Leave the visitor's orbit and zoom untouched.
-    if (progress === 1) {
+    const destination = secret()
+    if (!passage && destination) {
+      area = destination
+      resetArea()
+      highlight()
+    }
+    const next = destination && area === destination ? 1 : 0
+    const prev = passage
+    passage = instant ? next : clamp(passage + ((next ? 1 : -1) * dt) / 0.98, 0, 1)
+    const f = smooth(passage)
+    if (!passage) area = ''
+    studio.classList.toggle('travelling', passage !== next)
+    studio.classList.toggle('underground', area === 'basement' && next === 1)
+    studio.classList.toggle('behind', area === 'backstage' && next === 1)
+    if (passage && !returning) {
+      const basement = area === 'basement'
+      const focus = {
+        x: areaEye.x,
+        y: 2.2 + areaEye.y,
+        z: areaEye.z,
+        angle: (basement ? 0.45 : 0.28) + areaEye.angle,
+        pitch: (basement ? 0.42 : 0.3) + areaEye.pitch,
+        size: (basement ? Math.max(9.2, (11.8 * h) / w) : Math.max(8.45, (10.8 * h) / w)) / areaEye.zoom,
+      }
+      for (const k in focus) pos[k] += (focus[k] - pos[k]) * f
+      if (basement) pos.pitch += 0.29 * Math.sin(Math.PI * f)
+      if (passage === 1 && prev < 1) hint(basement ? '木箱の間に、古い宝箱。' : 'ここは、ページの裏側。')
+    }
+    states.passage = f
+    states.area = area
+    if (progress === 1 && !returning) {
       if (!ready) finishReveal()
       if (!approach) closeup = reading
       const movingIn = !!reading && closeup === reading
@@ -442,13 +710,18 @@
     }
     if (!instant) elapsed += dt
     egg += (Number(found) - egg) * ease
+    states.weather = siteWorld.weather()
+    states.paperEntry = paperEntry ? progress : null
+    states.focus = closeup
+    states.near = approach
+    lastView = pos
     model.update({
-      reveal: clamp((t - 0.14) / 0.86, 0, 1),
+      reveal: paperEntry ? 1 : clamp((t - 0.14) / 0.86, 0, 1),
       egg,
       time: elapsed,
       dark: night,
       hover: approach ? null : hover,
-      states,
+      states: roomPage() === 'terminal' ? { ...states, depth: 6 } : states,
       dt,
       motion: !instant,
     })
@@ -456,12 +729,20 @@
     model.render(Math.round(w * dpr), Math.round(h * dpr), pos)
     if (approach === 1 && reading && redraw) {
       views.show(roomPage(), false)
+      if (screens.active) {
+        screens.capture()
+        screens.draw(model, now, dpr, { egg, time: elapsed, dark: night, states, motion: !instant })
+      }
       if (reading === 'podcast' || reading === 'effects') views.align(model.controls(reading), w, h)
-      frameKey = viewKey
+      frameKey = [w, h, reading, screens.active].join('/')
     }
-    if (progress < 1 || approach > 0) return
+    if (progress < 1 || approach > 0 || passage !== next || returning) return
     for (const el of points) {
       const pos = model.targets[el.id]
+      if (!pos || !model.enabled(el.id)) {
+        el.hidden = true
+        continue
+      }
       placeKeyboardTarget(el, pos.x, pos.y + (el.id === 'tea' ? egg : 0), pos.z)
     }
   }
@@ -485,8 +766,12 @@
       lastChange = performance.now()
       return
     }
+    if (area) {
+      areaEye.zoom = clamp(areaEye.zoom * factor, 0.88, 2.55)
+      return
+    }
     goal.zoom = clamp(goal.zoom * factor, 0.85, 2.65)
-    if (goal.zoom <= 1) Object.assign(goal, { x: 0, y: initial.y, z: 0 })
+    if (goal.zoom <= 1) Object.assign(goal, { x: initial.x, y: initial.y, z: initial.z })
   }
   function orbit(dx, dy) {
     if (inspecting) {
@@ -495,7 +780,17 @@
       lastChange = performance.now()
       return
     }
-    goal.angle = clamp(goal.angle + dx, 0.025, 1.32)
+    if (area) {
+      areaEye.angle = clamp(areaEye.angle + dx, -0.84, 0.73)
+      areaEye.pitch = clamp(areaEye.pitch + dy, -0.21, 0.59)
+      return
+    }
+    if (world.key && goal.angle + dx > 1.49) {
+      goal.angle = 1.22
+      go('#room/backstage')
+      return
+    }
+    goal.angle = clamp(goal.angle + dx, 0.025, world.key ? 1.49 : 1.32)
     goal.pitch = clamp(goal.pitch + dy, 0.19, 1.05)
   }
   function pan(dx, dy) {
@@ -505,10 +800,15 @@
       lastChange = performance.now()
       return
     }
+    if (area) {
+      areaEye.x = clamp(areaEye.x - dx, -3.3, 3.3)
+      areaEye.y = clamp(areaEye.y + dy, -1.7, 2)
+      return
+    }
     const c = Math.cos(goal.angle),
       s = Math.sin(goal.angle)
-    goal.x = clamp(goal.x - dx * c, -3.5, 3.5)
-    goal.z = clamp(goal.z + dx * s, -2.7, 2.7)
+    goal.x = clamp(goal.x - dx * c, -3.5, 5.6)
+    goal.z = clamp(goal.z + dx * s, -3.1, 4.4)
     goal.y = clamp(goal.y + dy, 0.4, 4.4)
   }
   $('less').onclick = () => zoom(0.8)
@@ -517,12 +817,21 @@
     if (inspecting) {
       resetExam()
       lastChange = performance.now()
-    } else Object.assign(goal, initial)
+    } else if (area) resetArea()
+    else Object.assign(goal, initial)
   }
   $('bass').onclick = () => go('#room/woodline')
   for (const id of ['disc', 'drawer', 'seat', 'plant', 'foliage', 'succulent', 'mug', 'clock', 'art']) {
     $(id).onclick = () => {
       lastChange = performance.now()
+      if (id === 'plant' && world.key) {
+        go('#room/backstage')
+        return
+      }
+      if (id === 'plant' && world.garden) {
+        states.keyShown = true
+        hint('葉っぱの下から、真鍮の鍵。')
+      }
       states[id] = id === 'art' ? ((states.art || 0) + 1) % 3 : !states[id]
       if ($(id).hasAttribute('aria-pressed')) $(id).setAttribute('aria-pressed', String(states[id]))
       if (id === 'clock')
@@ -536,17 +845,116 @@
         )
     }
   }
-  $('computer').onclick = () => go('#room/computer')
+  for (const id of ['wife', 'toddler', 'baby'])
+    $(id).onclick = () => {
+      lastChange = performance.now()
+      states[id] = !states[id]
+      $(id).setAttribute('aria-pressed', String(states[id]))
+    }
+  $('owner').onclick = () => {
+    if (states.owner) return
+    states.owner = true
+    lastChange = performance.now()
+    const here = location.href
+    setTimeout(
+      () => {
+        if (location.href === here && !returning) location.assign(siteWorld.url('profile/'))
+        states.owner = false
+      },
+      reduced.matches ? 0 : 680,
+    )
+  }
+  $('rug').onclick = () => {
+    lastChange = performance.now()
+    states.rug = !states.rug
+    siteWorld.set({ rug: states.rug })
+    $('rug').setAttribute('aria-pressed', String(states.rug))
+    hint(states.rug ? '床板の下に、はしごが続いている。' : 'じゅうたんを元に戻した。')
+  }
+  $('hatch').onclick = () => go('#room/basement')
+  $('treasure').onclick = () => {
+    if (states.treasure) {
+      location.assign(siteWorld.url('underfloor/'))
+      return
+    }
+    lastChange = performance.now()
+    states.treasure = true
+    siteWorld.set({ treasure: true, rug: true })
+    $('treasure').textContent = '封筒を開ける'
+    hint('封筒が一通。宛名は、ここを見つけた人へ。')
+  }
+  $('key').onclick = () => {
+    siteWorld.set({ key: true })
+    go('#room/backstage')
+  }
+  for (const id of ['sign', 'boards', 'worker'])
+    $(id).onclick = () => {
+      states[id] = !states[id]
+      lastChange = performance.now()
+      if (id !== 'worker') {
+        siteWorld.set({ [id]: states[id] })
+        hint('表の看板も動いたみたい。')
+      } else hint('図面の赤い線は、さっきページをなぞった跡。')
+    }
+  $('ball').onclick = () => {
+    if (found && states.kick) {
+      states.caught = true
+      hint('あひるが拾ってくれた。いっしょに帰ろう。')
+    } else {
+      states.kick++
+      hint(found ? 'あひるが、こっちを見ている。' : 'お茶の中から、視線を感じる。')
+    }
+    lastChange = performance.now()
+  }
+  $('paper').onclick = () => {
+    const path = world.paper
+    if (!/^\/(?:[\w-]+\/)*$/.test(path)) return
+    siteWorld.set({ paper: '', paperName: '' })
+    if (path === '/') back()
+    else location.assign(siteWorld.url(path.slice(1)))
+  }
+  function viewWindow() {
+    Object.assign(goal, { x: -1.67, y: 3.65, z: -3.1, angle: 0.075, pitch: 0.12, zoom: 2.55 })
+  }
+  $('postcard').onclick = () => {
+    if (states.flying || !world.photo) return
+    states.flying = true
+    lastChange = performance.now()
+    setTimeout(
+      () => {
+        siteWorld.set({ view: world.photo, photo: '' })
+        states.flying = false
+        if (active && !returning && !subject() && !area) {
+          viewWindow()
+          hint('窓をもう一度押すと、元の景色に。')
+        }
+      },
+      reduced.matches ? 0 : 810,
+    )
+  }
+  $('pane').onclick = () => {
+    if (world.photo) {
+      $('postcard').click()
+      return
+    }
+    if (goal.zoom > 2 && goal.z === -3.1) {
+      if (world.view) siteWorld.set({ view: '' })
+      Object.assign(goal, initial)
+    } else viewWindow()
+  }
+  $('computer').onclick = () => go(states.depth ? '#room/browser' : '#room/computer')
   $('radio').onclick = () => go('#room/podcast')
   $('pedal').onclick = () => go('#room/effects')
   function setNight(on) {
     night = on
+    if (world.night !== night) siteWorld.set({ night })
     studio.classList.toggle('dark', night)
     $('light').setAttribute('aria-pressed', String(night))
   }
   $('light').onclick = () => setNight(!night)
   $('tea').onclick = () => {
     found = !found
+    siteWorld.set({ visitor: found })
     $('tea').setAttribute('aria-pressed', String(found))
     hint(found ? 'アヒルが湯のみから飛び出した！' : 'お茶のおかわりを待っています。', 3300)
     if (lite) studio.classList.toggle('duck-out', found)
@@ -554,23 +962,24 @@
   }
 
   function pick(x, y, touch = false) {
-    if (!ready || lite || approach || inspecting) return
+    if (!ready || lite || approach || inspecting || returning || (passage > 0 && passage < 1)) return
     const id = model.pick(x, y, touch ? 9 : 5)
     return id ? $(id) : null
   }
-  let click, distance
+  let click, distance, pulling
   function pinch() {
     const [a, b] = pointers.values()
     return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y))
   }
   canvas.onpointerleave = () => highlight()
   canvas.onpointerdown = (e) => {
-    if (!ready || approach || e.button !== 0) return
+    if (!ready || returning || approach || e.button !== 0) return
     canvas.setPointerCapture(e.pointerId)
     const pt = { x: e.clientX, y: e.clientY }
     highlight(pick(pt.x, pt.y, e.pointerType === 'touch')?.id)
     pointers.set(e.pointerId, pt)
     click = pointers.size === 1 ? pt : null
+    pulling = click && ['rug', 'postcard'].includes(hover) ? hover : ''
     if (pointers.size > 1) distance = pinch()
   }
   canvas.onpointermove = (e) => {
@@ -583,6 +992,13 @@
       return
     }
     if (click && Math.hypot(x - click.x, y - click.y) < 5) return
+    if (pulling) {
+      if (click && Math.hypot(x - click.x, y - click.y) > 17) {
+        $(pulling).click()
+        click = null
+      }
+      return
+    }
     click = null
     pointers.set(e.pointerId, { x, y })
     highlight()
@@ -597,22 +1013,26 @@
     if (
       pointers.size >= 2 ||
       e.shiftKey ||
-      ((inspecting ? exam.zoom : eye.zoom) > 1.35 && e.pointerType === 'touch')
+      ((inspecting ? exam.zoom : area ? areaEye.zoom : eye.zoom) > 1.35 && e.pointerType === 'touch')
     ) {
-      const unit = Math.max(10.6 / canvas.clientHeight, 11.5 / canvas.clientWidth) / eye.zoom / pointers.size
+      const unit =
+        normalSize(canvas.clientWidth, canvas.clientHeight) / canvas.clientHeight / eye.zoom / pointers.size
       const scale = inspecting ? examSize() / canvas.clientHeight / pointers.size : unit
       pan(dx * scale, dy * scale)
     } else orbit(-dx * 0.005, dy * 0.004)
     $('hint').classList.add('faded')
   }
   canvas.onpointerup = (e) => {
-    if (click && pointers.has(e.pointerId)) pick(e.clientX, e.clientY, e.pointerType === 'touch')?.click()
+    if (click && pointers.has(e.pointerId))
+      (pulling ? $(pulling) : pick(e.clientX, e.clientY, e.pointerType === 'touch'))?.click()
+    pulling = ''
     pointers.delete(e.pointerId)
     if (e.pointerType === 'touch' || inspecting || !click) highlight()
     click = null
     canvas.style.cursor = hover ? 'pointer' : ''
   }
   canvas.onpointercancel = (e) => {
+    pulling = ''
     highlight()
     pointers.delete(e.pointerId)
     click = null

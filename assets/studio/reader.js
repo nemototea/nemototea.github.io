@@ -1,5 +1,16 @@
 // The desktop and the paper guides sit over the live room. Nothing inside replaces the page.
-function createRoomReader({ reader, states, go, back, desktop, load }) {
+function createRoomReader({
+  reader,
+  states,
+  go,
+  back,
+  desktop,
+  load,
+  screens,
+  screenLevel,
+  finishDream,
+  onEntry,
+}) {
   const monitor = reader.querySelector('#monitor')
   const notes = reader.querySelector('#notes')
   const resume = reader.querySelector('#resume')
@@ -133,7 +144,8 @@ function createRoomReader({ reader, states, go, back, desktop, load }) {
       <div class="desk-files">${Object.entries(apps)
         .map(([id, app]) => `<button data-open="${id}">${icon(id)}<span>${app.name}</span></button>`)
         .join('')}</div>
-      <button class="desk-duck" aria-label="あひるに触れる"></button>`
+      <button class="desk-duck" aria-label="あひるに触れる"></button>
+      <button class="nest-icon" hidden>${icon('browser')}Web</button>`
     const time = monitor.querySelector('time')
     const tick = () => {
       time.textContent = clock.format(new Date())
@@ -144,7 +156,13 @@ function createRoomReader({ reader, states, go, back, desktop, load }) {
       .querySelectorAll('[data-open]')
       .forEach((button) => (button.onclick = () => go('#room/' + button.dataset.open)))
     const duck = monitor.querySelector('.desk-duck')
-    duck.onclick = () => duck.setAttribute('aria-pressed', String(duck.classList.toggle('quack')))
+    const browser = monitor.querySelector('.nest-icon')
+    duck.onclick = () => {
+      const open = duck.classList.toggle('quack')
+      duck.setAttribute('aria-pressed', String(open))
+      browser.hidden = !open
+    }
+    browser.onclick = () => go('#room/browser')
     monitor.querySelector(`[data-open="${previous}"]`)?.focus({ preventScroll: true })
   }
   function showApp(key) {
@@ -173,11 +191,11 @@ function createRoomReader({ reader, states, go, back, desktop, load }) {
     async function demo() {
       action.disabled = true
       try {
-        demos ||= load('demos.js')
+        demos ||= load('demos.js?v=5')
         await demos
         if (!body.isConnected) return
         body.innerHTML = '<div class="demo"></div>'
-        mountDemo(body.firstChild, key)
+        mountDemo(body.firstChild, key, onEntry)
         if (key === 'musicalc') {
           const board = body.querySelector('.keypad')
           board.tabIndex = -1
@@ -275,15 +293,23 @@ function createRoomReader({ reader, states, go, back, desktop, load }) {
     notes.querySelector('.inspect-prop').onclick = () => select((states[guide.key] + 1) % guide.pages.length)
   }
   function show(key, lite) {
-    if (current === key && reader.open) return
+    if (current === key && reader.open) {
+      if (key === 'browser') screens.show(screenLevel(), lite)
+      return
+    }
+    if (current === 'browser') screens.close()
     clearInterval(clockTimer)
     physical = []
     const old = current
     current = key
     const guide = guides[key]
     reader.dataset.view = key
+    resume.querySelector('span').textContent = key === 'terminal' ? 'サイトに戻る' : '部屋に戻る'
     reader.classList.toggle('flat', lite)
-    reader.setAttribute('aria-label', guide?.label || apps[key]?.name || 'デスクトップ')
+    reader.setAttribute(
+      'aria-label',
+      guide?.label || apps[key]?.name || (key === 'browser' ? 'ブラウザ' : 'デスクトップ'),
+    )
     monitor.hidden = !!guide
     notes.hidden = !guide
     if (!reader.open) {
@@ -292,9 +318,14 @@ function createRoomReader({ reader, states, go, back, desktop, load }) {
     }
     if (guide) showGuide(key)
     else if (key === 'computer') showDesktop(old)
-    else showApp(key)
+    else if (key === 'browser') screens.show(screenLevel(), lite)
+    else if (key === 'terminal') {
+      monitor.innerHTML = '<button class="terminal">まだ見てるんですか。</button>'
+      monitor.querySelector('button').onclick = finishDream
+    } else showApp(key)
   }
   function close() {
+    if (current === 'browser') screens.close()
     current = null
     physical = []
     states.control = -1

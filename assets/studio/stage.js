@@ -18,7 +18,7 @@ function makeStage(T, canvas, coverOnly = false, objectScene = false) {
   const sun = new T.DirectionalLight(0xfff0d4, 2.25)
   sun.position.set(5, 9, 4)
   sun.castShadow = true
-  const span = coverOnly || objectScene ? 2.8 : 6.4
+  const span = coverOnly || objectScene ? 2.8 : 7.8
   Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: 0.1, far: 24 })
   sun.shadow.mapSize.set(2048, 2048)
   sun.shadow.normalBias = 0.015

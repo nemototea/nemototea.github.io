@@ -1,0 +1,506 @@
+/* Keep the header in place as the paper and the illustration change underneath it. */
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.exploring):not(:has(dialog[open])) .site > header {
+    view-transition-name: masthead;
+  }
+  html:not(.exploring):not(:has(dialog[open])) :is(.entry-art, .reveal-object) {
+    view-transition-name: keepsake;
+  }
+  ::view-transition {
+    background: var(--paper);
+  }
+  ::view-transition-group(*) {
+    animation-duration: 0.5s;
+    animation-timing-function: cubic-bezier(0.2, 0.72, 0.22, 1);
+  }
+  ::view-transition-old(root) {
+    animation: leave-paper 0.21s ease-out both;
+  }
+  ::view-transition-new(root) {
+    animation: enter-paper 0.38s 0.17s both;
+  }
+  ::view-transition-old(keepsake) {
+    animation: put-down 0.28s ease-in both;
+  }
+  ::view-transition-new(keepsake) {
+    animation: pick-up 0.42s 0.15s both;
+  }
+  .departing .site {
+    animation: leave-paper 0.22s ease-in both;
+  }
+  .plain-navigation:not(.exploring, .peeling, .departing, .unfolding) .site {
+    animation: enter-paper 0.35s backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+@keyframes leave-paper {
+  to {
+    opacity: 0;
+    translate: 0 -18px;
+  }
+}
+@keyframes enter-paper {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+}
+@keyframes put-down {
+  to {
+    opacity: 0;
+    rotate: -7deg;
+    scale: 0.86;
+  }
+}
+@keyframes pick-up {
+  from {
+    opacity: 0;
+    rotate: 6deg;
+    scale: 0.82;
+  }
+  70% {
+    scale: 1.025;
+  }
+}
+html {
+  transition: background 0.8s;
+}
+body {
+  transition:
+    background-color 0.85s,
+    color 0.7s;
+}
+html.world-night {
+  --paper: #192638;
+  --ink: #fff2da;
+  --edge: #c0cddb42;
+  --accent: #ff9266;
+  background: var(--paper);
+  color-scheme: dark;
+}
+.world-night body {
+  background: radial-gradient(ellipse at 69% 32%, #27455b, transparent 46%) no-repeat var(--paper);
+  background-size: 100% 100svh;
+}
+.world-night .site a:hover {
+  color: #ffaf7f;
+}
+.world-night .site .brand img {
+  filter: drop-shadow(0 0 5px #ffe99e44) brightness(2);
+}
+.world-night .site .scribble {
+  filter: invert(0.92);
+}
+.world-night #cover,
+.world-night .reveal-object img:first-child {
+  filter: drop-shadow(0 16px 36px #fff1b729) brightness(0.87) saturate(0.91);
+}
+.world-night #period {
+  text-shadow: 0 0 0.18em #ff9948;
+}
+.world-night #visitor {
+  rotate: -15deg;
+  animation: none;
+  filter: brightness(0.75);
+}
+.world-night
+  .site
+  :is(
+    .details p,
+    .book-version,
+    .reply,
+    .stack,
+    .eyebrow,
+    .social span,
+    .faq p,
+    .enc-cents,
+    .enc-ratio,
+    .platforms span,
+    #charCount
+  ) {
+  color: #d4dfde;
+}
+.world-night :is(.object-world, .module-panel, .wave-type-card, .enc-card, form, select, input, textarea) {
+  color-scheme: light;
+}
+.world-night .object-world:not(.night),
+.world-night .module-panel {
+  --ink: #222821;
+  --paper: #faf9f3;
+  --edge: #242c2c33;
+  color: var(--ink);
+}
+.world-night :is(form input, form textarea, form select, .piano-controls select) {
+  color: #1d3029;
+  background: #fff6de;
+}
+.world-night #submitBtn {
+  background: #ffd699;
+  color: #192638;
+}
+.world-night
+  :is(.wave-type-card.active, .enc-card.playing, .wave-type-card:hover, .enc-card:hover, .sec-num) {
+  color: #ff996d;
+}
+.world-night .wave-preview {
+  filter: brightness(2.5);
+}
+.world-night .module-panel .btn-play {
+  color: var(--paper);
+}
+.world-sign .bio h1 {
+  rotate: -5deg;
+  transform: perspective(840px) rotateY(10deg);
+  text-shadow: -0.02em 0.03em #b0805333;
+}
+.world-boards .site > footer a {
+  rotate: 7deg;
+}
+.world-boards .site > footer a:last-child {
+  rotate: -10deg;
+}
+.entry-art {
+  position: relative;
+}
+#period {
+  position: relative;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  transform-origin: 50% 80%;
+  transition:
+    rotate 0.3s,
+    scale 0.3s;
+}
+#period::after {
+  content: '';
+  position: absolute;
+  inset: 0 -0.09em;
+}
+#period:is(:hover, :focus-visible) {
+  animation: wobble 0.44s infinite alternate;
+  scale: 1.15;
+}
+@keyframes wobble {
+  from {
+    rotate: -10deg;
+    translate: -1px;
+  }
+  to {
+    rotate: 11deg;
+    translate: 2px;
+  }
+}
+.world-lost #period {
+  visibility: hidden;
+}
+.runaway {
+  position: fixed;
+  z-index: 8;
+  border-radius: 50%;
+  background: #fa572c;
+  pointer-events: none;
+}
+.world-bonus .brand::after {
+  content: '';
+  position: absolute;
+  left: 70%;
+  top: 22%;
+  width: 76%;
+  height: 88%;
+  background: url(../studio/duck.svg) center/contain no-repeat;
+  transform: scaleX(-1);
+}
+.brand {
+  position: relative;
+}
+#cloud {
+  position: absolute;
+  left: 9%;
+  width: 17%;
+  top: 41%;
+  height: 27%;
+  border-radius: 44%;
+  cursor: grab;
+}
+.entry-art:has(#cloud:hover) .steam {
+  rotate: 18deg;
+  stroke: #bb6645;
+  transform: scale(1.25);
+}
+#cloud.gathered::after {
+  content: '';
+  position: absolute;
+  inset: 18% 11%;
+  border-radius: 50%;
+  background: #d8e2db;
+  box-shadow:
+    -0.8em 0.5em #bfcfcf,
+    1em 0.6em #c6d5d4;
+  animation: cloud-up 2.25s both;
+}
+@keyframes cloud-up {
+  0% {
+    scale: 0;
+  }
+  45% {
+    scale: 0.9;
+    translate: 8% -35%;
+  }
+  100% {
+    translate: 130% -360%;
+    opacity: 0;
+  }
+}
+#page-corner,
+.print-tab {
+  --pull: 0px;
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  z-index: 6;
+  touch-action: none;
+  width: calc(var(--pull) + 47px);
+  height: calc(var(--pull) + 47px);
+  overflow: hidden;
+  cursor: grab;
+}
+#page-corner::after,
+.print-tab::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 72%;
+  height: 72%;
+  background: linear-gradient(
+    135deg,
+    transparent 45%,
+    #33251936 48%,
+    #fffef4 51%,
+    #ded9c5 72%,
+    #95623c 73%,
+    #284e41 79%
+  );
+  transition:
+    width 0.32s,
+    height 0.32s;
+}
+#page-corner:is(:focus-visible, :hover, :active)::after,
+.print-tab:is(:hover, :focus-visible)::after {
+  width: 100%;
+  height: 100%;
+}
+.print-tab {
+  position: absolute;
+  inset: auto;
+  transform: scaleY(-1);
+  z-index: 2;
+}
+.print-tab::after {
+  background: linear-gradient(
+    135deg,
+    transparent 43%,
+    #161e1577 46%,
+    #f9f2c9 50%,
+    #fff9df 72%,
+    #d47f3c 73%,
+    #7b4b25 100%
+  );
+}
+#carry,
+#world-note {
+  position: fixed;
+  bottom: max(29px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff6dc;
+  color: #192f28;
+  box-shadow: 0 6px 24px #1b140d25;
+  z-index: 8;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 14px;
+  width: max-content;
+  max-width: 90vw;
+}
+#carry img {
+  width: 62px;
+  height: 43px;
+  object-fit: cover;
+  rotate: -6deg;
+}
+#carry a {
+  text-decoration: underline;
+  text-underline-offset: 0.32em;
+}
+#carry button {
+  font-size: 23px;
+  width: 38px;
+}
+html:is(.exploring, :has(dialog[open])) :is(#page-corner, .print-tab, #carry, #world-note),
+.peeling #page-corner {
+  display: none;
+}
+.peeling .site {
+  animation: peel-page 0.65s ease-in both;
+  transform-origin: 0 0;
+}
+html:is(.peeling, .unfolding):not(.exploring) body {
+  background: #f7ecd5 url(../studio/room.webp) center/contain no-repeat fixed;
+}
+.unfolding:not(.exploring) .site {
+  opacity: 0;
+  pointer-events: none;
+}
+.peeling.exploring .site {
+  z-index: 1;
+  position: relative;
+  background: var(--paper);
+}
+.peeling.exploring #studio {
+  z-index: 0;
+}
+#studio.falling #scene {
+  animation: arrive 0.37s both;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes peel-page {
+  to {
+    transform: perspective(1100px) rotateX(49deg) rotateY(-29deg) scale(0.25);
+    opacity: 0;
+  }
+}
+#studio .controls {
+  transition: opacity 0.35s;
+}
+.exploring .site {
+  opacity: var(--site-alpha, 0);
+  transition: none;
+}
+.exploring #cover {
+  visibility: hidden;
+}
+.exploring #cloud {
+  visibility: hidden;
+}
+#studio.open::before {
+  opacity: var(--room-alpha, 1);
+  transition: none;
+}
+#studio.returning .controls {
+  opacity: 0;
+  visibility: hidden;
+}
+
+#studio.void::before {
+  background: #fff;
+}
+#studio #hint {
+  max-width: 94vw;
+  white-space: normal;
+  width: max-content;
+  text-align: center;
+}
+#studio:not(.lite) #points button:focus-visible {
+  max-width: 40vw;
+}
+#studio.dark .controls {
+  color: var(--hud-ink);
+}
+#reader .nest-icon {
+  position: absolute;
+  right: 8%;
+  top: 21%;
+  color: #fffad9;
+  text-shadow: 0 1px 3px #111;
+  font: 400 clamp(11px, 3.8cqw, 21px) var(--mono);
+  animation: pick-up 0.45s;
+}
+.nest-icon img {
+  width: clamp(26px, 15cqh, 83px);
+  image-rendering: pixelated;
+  margin: auto;
+}
+#monitor .terminal {
+  width: 100%;
+  height: 100%;
+  background: #102f30;
+  color: #fff5d8;
+  font: 500 clamp(14px, 5cqw, 31px) var(--mono);
+}
+#monitor .terminal:after {
+  content: '_';
+  animation: blink 0.75s infinite alternate;
+}
+@keyframes blink {
+  to {
+    opacity: 0.1;
+  }
+}
+#studio.travelling #points {
+  visibility: hidden;
+}
+#studio.underground .controls {
+  --hud: #493126;
+  --hud-ink: #ffefcf;
+}
+.exploring .entry-art :is(.note, .steam) {
+  visibility: hidden;
+}
+#reader .nest-icon {
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .peeling .site,
+  #period:is(:hover, :focus-visible),
+  #cloud.gathered::after,
+  #reader .nest-icon,
+  #monitor .terminal::after {
+    animation: none;
+  }
+}
+
+#studio::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.64s ease;
+  background: var(--passage-bg);
+}
+#studio.underground::after,
+#studio.behind::after {
+  opacity: 1;
+}
+#studio.underground {
+  --passage-bg: radial-gradient(ellipse, #815235, #231d21 80%);
+}
+#studio.behind {
+  --passage-bg: radial-gradient(ellipse, #f0c682, #967557);
+}
+#studio.returning::after {
+  opacity: 0;
+}
+.world-night #responseMsg {
+  color: #97d9b7;
+}
+.world-night #responseMsg.error,
+.world-night .site #charCount.danger {
+  color: #ffa98b;
+}

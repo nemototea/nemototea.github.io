@@ -137,7 +137,7 @@
     if (dialog.open) chapter()
   }
   async function prepare() {
-    await Promise.all([load('vendor/three.js'), load('stage.js'), load('objects/' + file + '.js?v=4')])
+    await Promise.all([load('vendor/three.js'), load('stage.js?v=5'), load('objects/' + file + '.js?v=4')])
     stage = makeStage(THREE, canvas, false, true)
     front = stage.group(stage.scene)
     object = builder(name)({ ...stage, root: front })
@@ -147,7 +147,7 @@
     }
     ray = new THREE.Raycaster()
     // An unavailable neighbour should never prevent opening the main object.
-    const scripts = [load('underside.js')]
+    const scripts = [load('underside.js?v=5')]
     if (!builder(peer)) scripts.push(load('objects/' + catalog[peer][0] + '.js?v=4'))
     Promise.all(scripts)
       .then(() => {
@@ -165,7 +165,10 @@
     moon.setAttribute('aria-busy', 'true')
     try {
       roomReady ||= Promise.all([
-        load('model.js?v=4'),
+        load('model.js?v=5'),
+        load('window.js'),
+        load('family.js'),
+        load('magic.js'),
         load('woodline.js'),
         load('props.js'),
         ...(window.buildPodcast ? [] : [load('objects/communication.js?v=4')]),

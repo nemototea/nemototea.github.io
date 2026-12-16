@@ -86,8 +86,8 @@ function makeUnderside(kit, build) {
           room.visible = opened > 0.36
           if (room.visible) {
             const t = (opened - 0.36) / 0.64
-            room.scale.setScalar(0.32 * t * (2 - t))
-            room.position.y = 0.18 * t
+            room.scale.setScalar(0.26 * t * (2 - t))
+            room.position.set(-0.26 * t, 0.18 * t, -0.26 * t)
             room.rotation.y = (1 - t) * 1.6
             model.update({ reveal: 1, time, motion, dark: true, egg: 0, dt: delta })
           }

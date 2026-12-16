@@ -132,7 +132,8 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
       true,
     )
   }
-  const deck = group(scene, -0.66, 1.66, -1.28)
+  const island = group(scene)
+  const deck = group(island, -0.66, 1.66, -1.28)
   deck.scale.setScalar(0.68)
   const machine = moving(deck)
   shade(machine, -0.32, 0, -0.02, 4.85, 3.55)
@@ -211,8 +212,8 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
   batch(keyboard)
   batch(mouse)
   batch(machine)
-  const room = group(scene)
-  const roomLight = place(scene, new T.PointLight(0xffac4b, 0, 5, 2), 1.03, 2.87, -1.17)
+  const room = group(island)
+  const roomLight = place(island, new T.PointLight(0xffac4b, 0, 5, 2), 1.03, 2.87, -1.17)
   const closeup = { x: -0.68, y: 2.55, z: -0.84, angle: 0.46, pitch: 0.348, size: 3.19 }
   if (coverOnly) sun.target = deck
   const render = (w, h, position = closeup) => draw(w, h, position)
@@ -227,73 +228,32 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
   function poster(w, h, draw) {
     return artwork(w, h, draw)
   }
-  function hills(night = false) {
-    return poster(720, 520, (c, w, h) => {
-      const gradient = c.createLinearGradient(0, 0, 0, h)
-      gradient.addColorStop(0, night ? '#192954' : '#5bc0e8')
-      gradient.addColorStop(1, night ? '#827ca6' : '#fff8c0')
-      c.fillStyle = gradient
-      c.fillRect(0, 0, w, h)
-      c.fillStyle = night ? '#fff6ca' : '#fffccb'
-      c.beginPath()
-      c.arc(510, 141, 66, 0, Math.PI * 2)
-      c.fill()
-      if (night) {
-        for (let i = 0; i < 36; i++)
-          c.fillRect(720 * ((i * 0.617) % 1), 16 + Math.sin(i * 53) ** 2 * 198, 4, 4)
-      } else {
-        for (const [x, y] of [
-          [160, 155],
-          [262, 99],
-          [540, 225],
-        ]) {
-          c.beginPath()
-          c.roundRect(x - 75, y, 150, 20, 12)
-          c.fill()
-          c.beginPath()
-          c.arc(x - 18, y, 27, 0, Math.PI * 2)
-          c.arc(x + 10, y, 18, 0, Math.PI * 2)
-          c.fill()
-        }
-      }
-      ;(night ? ['#544e81', '#434c72', '#183952'] : ['#7aaea1', '#58a388', '#23755c']).forEach((color, i) => {
-        c.fillStyle = color
-        c.beginPath()
-        c.moveTo(0, h)
-        for (let x = 0; x <= w; x += 2)
-          c.lineTo(x, 269 + i * 76 + Math.sin(x * 0.012 + 2 * i) * 47 + Math.cos(x * 0.009 + 3 * i) * 18)
-        c.lineTo(w, h)
-        c.fill()
-      })
-    })
-  }
-  const day = hills(),
-    night = hills(true)
-  box(room, walnut, 0, -0.285, 0, 8.6, 0.52, 6.9, 0.14)
-  for (let j = 0; j < 14; j++) {
-    const z = 3.17 - j * 0.49
-    box(room, [0xe4a66d, 0xeab481, 0xe8a970, 0xe9b17b][j % 4], 0, -0.05, z, 8.52, 0.1, 0.48, 0.024)
+  box(room, walnut, 1, -0.285, 0.975, 10.6, 0.52, 8.85, 0.14)
+  for (let j = 0; j < 18; j++) {
+    const z = 5.14 - j * 0.49
+    box(room, [0xe4a66d, 0xeab481, 0xe8a970, 0xe9b17b][j % 4], 1, -0.05, z, 10.52, 0.1, 0.48, 0.024)
     const split = ((j % 3) - 1) * 2.24
     box(room, 0xc18754, split, 0, z, 0.013, 0.005, 0.465)
   }
-  box(room, wall, 0, 2.55, -3.35, 8.54, 5.15, 0.23, 0.04)
-  box(room, 0x8ab2a2, -4.15, 2.55, 0, 0.23, 5.15, 6.9, 0.04)
+  box(room, wall, 1, 2.55, -3.35, 10.54, 5.15, 0.23, 0.04)
+  box(room, 0x8ab2a2, -4.15, 2.55, 0.975, 0.23, 5.15, 8.85, 0.04)
   for (const y of [0.16, 5.14]) {
-    box(room, pine, 0, y, -3.33, 8.61, 0.22, 0.34, 0.037)
-    box(room, pine, -4.15, y, 0, 0.34, 0.22, 6.93, 0.037)
+    box(room, pine, 1, y, -3.33, 10.61, 0.22, 0.34, 0.037)
+    box(room, pine, -4.15, y, 0.975, 0.34, 0.22, 8.88, 0.037)
   }
   for (const [x, z] of [
-    [4.16, -3.33],
-    [-4.15, 3.3],
+    [6.16, -3.33],
+    [-4.15, 5.25],
     [-4.04, -3.24],
   ])
     box(room, pine, x, 2.56, z, 0.26, 5.15, 0.29, 0.042)
   // Recessed window
   box(room, walnut, -1.67, 3.41, -3.2, 3.96, 2.75, 0.21, 0.05)
-  const windowPane = print(room, day, -1.67, 3.41, -3.08, 3.76, 2.58)
+  const windowPane = print(room, ivory, -1.67, 3.41, -3.08, 3.76, 2.58)
   for (const x of [-3.58, -1.67, 0.24]) box(room, cream, x, 3.41, -3.04, 0.085, 2.69, 0.12, 0.018)
   for (const y of [2.1, 4, 4.72]) box(room, cream, -1.67, y, -3.04, 3.92, 0.085, 0.12, 0.016)
   box(room, wood, -1.67, 2.08, -2.99, 4.2, 0.13, 0.51, 0.033)
+  const outside = buildWindow({ artwork, windowPane })
   // Low bookcase, wall shelves, and vinyl sleeves
   function book(p, x, y, z, h, c, w = 0.14, d = 0.42) {
     box(p, c, x, y + h / 2, z, w, h, d, 0.018)
@@ -505,14 +465,6 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
   cylinder(dome, 0xffc766, 0, -0.166, 0, 0.317, 0.015)
   const bulb = new T.MeshBasicMaterial({ color: 0xfff1bb })
   orb(dome, bulb, 0, -0.183, 0, 0.122)
-  // Striped woven rug and round stool
-  const rug = group(room, -0.566, 0.021, 1.485)
-  box(rug, teal, 0, 0, 0, 4.657, 0.034, 2.786, 0.015)
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 3; i++)
-      box(rug, i === 1 ? butter : cream, side * (2.145 - i * 0.109), 0.019, 0, 0.045, 0.01, 2.782)
-    for (let i = 0; i < 29; i++) box(rug, cream, side * 2.389, 0, i * 0.096 - 1.34, 0.174, 0.021, 0.043)
-  }
   const stool = moving(room, -0.77, 0.045, 1.591)
   shade(stool, 0, 0, 0, 2.044, 1.91)
   for (let i = 0; i < 4; i++) {
@@ -650,13 +602,91 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     }
     return crown
   })
+  // A crayon portrait pinned above the little writing table.
+  const picture = poster(410, 310, (c) => {
+    c.fillStyle = '#fff8e3'
+    c.fillRect(0, 0, 410, 310)
+    c.lineCap = 'round'
+    c.lineWidth = 7
+    for (let i = 0; i < 4; i++) {
+      const x = 67 + i * 94,
+        y = [87, 97, 147, 172][i]
+      c.strokeStyle = ['#336966', '#db6233', '#efae20', '#3783ab'][i]
+      c.beginPath()
+      c.arc(x, y, 33, 0, Math.PI * 2)
+      c.moveTo(x, y + 34)
+      c.lineTo(x, 242)
+      c.lineTo(x - 21, 272)
+      c.moveTo(x, 242)
+      c.lineTo(x + 21, 269)
+      c.moveTo(x - 42, y + 38)
+      c.lineTo(x, y + 51)
+      c.lineTo(x + 41, y + 37)
+      c.stroke()
+      c.fillStyle = '#55392e'
+      for (const dx of [-12, 10]) c.fillRect(x + dx, y - 7, 6, 10)
+      c.beginPath()
+      c.arc(x, y + 5, 11, 0.28, 2.9)
+      c.stroke()
+    }
+  })
+  print(room, picture, 4.98, 3.62, -3.193, 1.64, 1.24).rotation.z = -0.08
+  box(room, clay, 5.05, 4.21, -3.18, 0.39, 0.135, 0.012).rotation.z = 0.12
+  plant(room, 5.46, 0.014, -2.38, 1.15)
+  const kit = {
+    T,
+    scene,
+    room,
+    moving,
+    group,
+    mesh,
+    box,
+    orb,
+    cylinder,
+    ring,
+    wire,
+    artwork,
+    print,
+    shade,
+    sprout,
+    cup,
+    ink,
+    cream,
+    ivory,
+    clay,
+    teal,
+    wood,
+    articulated,
+    batch,
+  }
+  const family = buildFamily(kit)
   batch(room)
   for (const pivot of articulated) if (pivot !== machine && pivot !== bass) batch(pivot)
+  for (const person of Object.values(family.people)) person.traverse((m) => (m.castShadow = false))
+  const magic = buildRoomMagic(kit)
+  let secrets,
+    activeArea = '',
+    visibility = {},
+    shadowArea = ''
+  const locations = { treasure: 'basement', sign: 'backstage', boards: 'backstage', worker: 'backstage' }
+  function enabled(id) {
+    if ((locations[id] || '') !== activeArea) return false
+    return visibility[id] ?? true
+  }
   // The dial keeps Japan time, even when the room is in night mode.
+  // In the second computer, the same dial also appears in the window above the desk.
+  const dial = clock.clone()
+  room.add(dial)
+  dial.position.set(-2.01, 3.32, -2.88)
+  dial.rotation.y = -0.13
+  dial.scale.setScalar(0.79)
+  dial.visible = false
   const hours = group(clock),
     minutes = group(clock)
   box(hours, ink, 0, 0.115, 0.135, 0.047, 0.269, 0.023, 0.01)
   box(minutes, ink, 0, 0.159, 0.146, 0.033, 0.36, 0.017, 0.008)
+  const fastHands = [hours.clone(), minutes.clone()]
+  dial.add(...fastHands)
   const vapor = group(mug, 0, 0.7, 0)
   const wisps = [-1, 1].map((side) => {
     const mist = new T.MeshBasicMaterial({ color: 0xfff6dc, transparent: true, depthWrite: false })
@@ -667,7 +697,7 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
       [0, 0.456, 0],
     ])
   })
-  const duck = group(scene, 2.443, 1.687, 1.504)
+  const duck = group(island, 2.443, 1.687, 1.504)
   const body = group(duck)
   orb(body, ivory, 0, 0.224, 0, 0.441, 0.294, 0.48)
   orb(body, ivory, 0, 0.637, 0.153, 0.36, 0.36, 0.346)
@@ -679,7 +709,7 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
   }
   sprout(body, 0, 0.978, 0.14, 0.383)
   batch(body)
-  const sparkles = group(scene)
+  const sparkles = group(island)
   for (let i = 0; i < 20; i++) {
     const a = i * 2.4
     const dot = group(sparkles, 2.44 + 1.28 * Math.cos(a), 2 + Math.sin(i * 23), 1.5 + Math.sin(a))
@@ -691,10 +721,10 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     if (lit === dark) return
     lit = dark
     roomLight.intensity = dark ? 4.5 : 0
-    windowPane.material = lit ? night : day
+
     if (miniature) {
       // The miniature shares daylight with the stage. Keep its lamp local to the desk.
-      roomLight.intensity *= 0.32 ** 2
+      roomLight.intensity *= 0.26 ** 2
       roomLight.distance = 1.6
       return
     }
@@ -708,26 +738,97 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     if (showcase.visible !== !!inspect) renderer.shadowMap.needsUpdate = true
     renderer.shadowMap.enabled = !inspect
     showcase.visible = !!inspect
+    const { world = {}, depth = 0, area = '', passage = 0 } = states
+    const descent = area === 'basement' ? passage : 0
+    const behind = area === 'backstage' ? passage : 0
+    activeArea = passage > 0.98 ? area : ''
+    island.position.set(-13.5 * behind, 11.4 * descent, 0)
+    island.rotation.y = -Math.PI * behind
+    island.visible = !inspect && passage < 0.999
     deck.visible = !inspect
+    if (area && !secrets) secrets = buildSecrets(kit)
+    const key = [
+      passage === 1 ? area : passage ? 'moving' : '',
+      states.treasure,
+      !!states.inScreen,
+      depth,
+      states.rug,
+      world.trip,
+      states.keyShown,
+      world.key,
+    ].join('/')
+    if (key !== shadowArea) {
+      shadowArea = key
+      renderer.shadowMap.needsUpdate = true
+    }
+    if (secrets) {
+      const { basement, backstage } = secrets
+      basement.visible = !inspect && descent > 0
+      backstage.visible = !inspect && behind > 0
+      basement.position.y = (descent - 1) * 11.4
+      backstage.position.x = (1 - behind) * 13.5
+      backstage.rotation.y = Math.PI * (1 - behind)
+      if (passage) secrets.update({ time, dt, motion, hover, states })
+    }
+    if (!island.visible && !inspect) {
+      lighting(false)
+      return
+    }
     if (inspect) {
       room.visible = duck.visible = sparkles.visible = false
       lighting(false)
       showcase.rotation.set(inspect.pitch, inspect.angle, inspect.portrait ? 0 : -Math.PI / 2, 'YXZ')
       return
     }
-    room.visible = reveal > 0
+    room.visible = reveal > 0 && depth < 6
     room.position.y = -6 * (1 - reveal) ** 3
     room.scale.setScalar(0.82 + 0.18 * reveal)
     lighting(dark)
+    outside({ time, motion, dark, weather: states.weather, photo: world.view, dot: !!world.lost })
+    windowPane.rotation.z = depth >= 3 ? Math.PI : 0
+
+    family.update({ time, dt, motion, hover, states })
+    family.people.owner.visible = !(states.focus === 'computer' && states.near > 0.35)
+    magic.update({ time, dt, motion, hover, states, egg })
+    if (states.rug) {
+      rugZone.position.set(0.32, 0.29, 1.94)
+      rugZone.scale.set(0.66, 0.49, 0.55)
+    } else {
+      rugZone.position.set(1.46, 0.19, 2.66)
+      rugZone.scale.set(1.07, 0.46, 0.86)
+    }
+    rugZone.updateMatrixWorld()
+    visibility = {
+      hatch: !!states.rug,
+      ball: !!world.lost && !states.caught,
+      key: magic.key.visible,
+      postcard: !!world.photo && !states.flying,
+      paper: !!world.paper && !world.photo && !states.flying,
+    }
+    for (const [id, node] of [
+      ['baby', family.people.baby],
+      ['ball', magic.ball],
+      ['key', magic.key],
+    ]) {
+      tracked[id].position.copy(node.position)
+      if (id === 'baby') tracked[id].position.y += 0.41
+      tracked[id].updateMatrixWorld()
+    }
     const japanMinutes = Math.floor(Date.now() / 60000) + 9 * 60
     minutes.rotation.z = (-Math.PI * 2 * (japanMinutes % 60)) / 60
     hours.rotation.z = (-Math.PI * 2 * (japanMinutes % 720)) / 720
+    if (depth >= 2) minutes.rotation.z = time * 1.7
+    dial.visible = depth === 2 && !!states.inScreen
+    if (dial.visible) {
+      fastHands[0].rotation.z = hours.rotation.z
+      fastHands[1].rotation.z = minutes.rotation.z
+    }
     wisps.forEach((line, i) => {
       const t = (0.18 + i * 0.47 + time * 0.48) % 1
       line.position.set(i * 0.16 - 0.08, t * 0.38, 0)
       line.material.opacity = 0.66 * Math.sin(t * Math.PI)
     })
-    duck.visible = reveal > 0.99
+    duck.visible = reveal > 0.99 && depth < 6
     duck.scale.setScalar(0.41 + egg * 0.82)
     duck.rotation.y = -0.22 + 0.15 * Math.sin(time * 1.7)
     duck.position.y = 1.635 + egg * 0.47 + egg * 0.1 * Math.sin(time * 2.9)
@@ -737,6 +838,20 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
       dot.scale.setScalar(0.05 + egg * (0.63 + 0.4 * Math.sin(time * 2 + i))),
     )
     react(hover, states, time, motion, dt)
+    const floating = depth >= 4 || world.dream
+    const lift = floating ? 0.53 + 0.2 * Math.sin(time * 1.6) : 0
+    mug.position.y += lift
+    stool.position.y = 0.045 + lift
+    bass.position.y += lift
+    chairZone.position.y = 0.77 + lift
+    chairZone.updateMatrixWorld()
+    duck.position.x = 2.443
+    duck.position.z = 1.504
+    if (depth === 5) {
+      duck.position.set(stool.position.x, stool.position.y + 1.19, stool.position.z)
+      duck.scale.setScalar(1.35)
+      sparkles.visible = false
+    }
     if (reveal < 1) room.userData.ready = false
     if (reveal === 1 && !room.userData.ready) {
       room.userData.ready = true
@@ -786,6 +901,23 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
   zone('foliage', -2.52, 2.38, -1.86, 0.93, 1.48, 0.92)
   zone('succulent', 3.33, 4.4, -2.92, 0.77, 1.14, 0.68)
   zone('', -0.65, 1.53, -1.16, 4.94, 0.194, 3.01)
+  zone('owner', 0.48, 1.02, 1.04, 0.98, 2.06, 1.04, 0.85)
+  zone('wife', 4.98, 1.07, -0.05, 0.98, 2.16, 1.05, -0.08)
+  zone('toddler', 4.99, 0.63, 2.97, 1.04, 1.27, 0.84, 0.1)
+  const rugZone = zone('rug', 1.46, 0.19, 2.66, 1.07, 0.46, 0.86)
+  zone('hatch', 1.195, 0.09, 2.41, 1.16, 0.38, 1.03)
+  for (const name of ['paper', 'postcard']) zone(name, 5.18, 1.1, 1.5, 1.48, 0.26, 0.98)
+  zone('pane', -1.67, 3.41, -3.1, 3.9, 2.61, 0.14)
+  targets.pane = new T.Vector3(-2.37, 4.26, -3.1)
+  zone('treasure', 0.36, 1.21, 0.96, 2.5, 2.42, 1.55, 0.24)
+  zone('sign', 0, 3.86, -1.9, 5.9, 1.34, 0.25)
+  zone('boards', 0, 2.36, -1.75, 5.3, 1.06, 0.32)
+  zone('worker', 0.4, 1.23, 1.02, 1.75, 2.25, 1.68)
+  const tracked = {
+    baby: zone('baby', 1.6, 0.41, 3.94, 1.12, 0.8, 0.8),
+    ball: zone('ball', 0, 0, 0, 0.58, 0.58, 0.58),
+    key: zone('key', 0, 0, 0, 0.62, 0.81, 0.4),
+  }
   const ray = new T.Raycaster()
   function pick(x, y, pad) {
     function cast(dx, dy) {
@@ -793,7 +925,7 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
         { x: (2 * (x + dx)) / canvas.clientWidth - 1, y: 1 - (2 * (y + dy)) / canvas.clientHeight },
         camera,
       )
-      return ray.intersectObjects(zones, false)[0]?.object.name
+      return ray.intersectObjects(zones, false).find((hit) => enabled(hit.object.name))?.object.name
     }
     return cast(0, 0) || cast(pad, 0) || cast(-pad, 0) || cast(0, pad) || cast(0, -pad)
   }
@@ -883,8 +1015,8 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     chairZone.updateMatrixWorld()
     clock.rotation.z = 0.102 * over.clock * move
     minutes.rotation.z += on.clock * Math.PI * 2
-    prints.forEach((f, i) => (f.visible = i === (states.art || 0)))
-    wallArt.rotation.z = -0.083 * over.art * move
+    prints.forEach((f, i) => (f.visible = i === ((states.art || 0) + Number(states.depth > 0)) % 3))
+    wallArt.rotation.z = -0.083 * over.art * move + (states.depth ? Math.PI : 0)
     wallArt.position.z = -3.178 + 0.102 * over.art * move
     mug.position.y = 0.14 * over.mug * move
     mug.rotation.z = -0.092 * over.mug * move
@@ -896,8 +1028,9 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     ;[floorPlant, deskPlant, topPlant].forEach((pot, i) => {
       const id = ['plant', 'foliage', 'succulent'][i]
       pot.rotation.z = over[id] * move * (0.098 + 0.038 * Math.sin(time * 8))
-      blooms[i].visible = on[id] > 0.015
-      blooms[i].scale.setScalar(Math.max(0.01, on[id]))
+      const size = states.world?.garden ? 1 : on[id]
+      blooms[i].visible = size > 0.015
+      blooms[i].scale.setScalar(Math.max(0.01, size))
     })
   }
 
@@ -909,6 +1042,7 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     renderer,
     pick,
     targets,
+    enabled,
     controls: (name) => props.controls(name, camera),
   }
 }

@@ -32,7 +32,7 @@ h1 {
   font-weight: 700;
   margin-left: -0.052em;
 }
-h1 span {
+h1 #period {
   color: var(--accent);
   margin-left: 0.022em;
 }
@@ -116,7 +116,7 @@ small {
     font-size: 14px;
     margin-top: 11px;
   }
-  #enter {
+  .entry-art {
     width: min(100%, 445px);
     justify-self: center;
   }

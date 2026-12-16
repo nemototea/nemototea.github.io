@@ -1,5 +1,5 @@
 // Each demo owns its DOM and listeners. Closing its window drops all of its state.
-function mountDemo(host, id) {
+function mountDemo(host, id, onEntry) {
   const board = document.createElement('div')
   board.className = 'demo-board demo-' + id
   host.replaceChildren(board)
@@ -86,6 +86,8 @@ function mountDemo(host, id) {
       save.textContent = line.readOnly ? '書き直す' : '記録する'
       find('[role=status]').textContent = line.readOnly ? '記入済' : ''
       if (line.readOnly) {
+        const response = onEntry?.(line.value)
+        if (response) find('[role=status]').textContent = response
         line.blur()
         line.scrollLeft = 0
       } else line.focus()
