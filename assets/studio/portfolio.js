@@ -496,7 +496,7 @@
     else replace(location.pathname + location.search)
   }
   enter.onclick = () => {
-    if (!active) go('#room')
+    if (!active) go('#room/study')
   }
   $('leave').onclick = back
   $('resume').onclick = () => {
