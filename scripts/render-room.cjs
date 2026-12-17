@@ -16,12 +16,38 @@ async function main() {
       'props',
       'woodline',
       'family',
+      'house',
+      'atelier',
+      'fiat',
       'window',
       'magic',
       'secrets',
       'model',
     ])
       await p.addScriptTag({ path: 'assets/studio/' + src + '.js' })
+    if (process.argv.includes('--desk')) {
+      const images = await p.evaluate(() => {
+        const canvas = document.createElement('canvas')
+        const scene = makeStudio(THREE, canvas, true)
+        const out = {}
+        for (const [name, lightOnly, dark] of [
+          ['lamp', true, false],
+          ['lamp-night', true, true],
+          ['hero-night', false, true],
+        ]) {
+          scene.renderPart(lightOnly, dark)
+          const data = canvas.toDataURL('image/webp', 0.94)
+          if (!data.startsWith('data:image/webp;')) throw Error('WebP rendering failed for ' + name)
+          out[name] = data.split(',')[1]
+        }
+        scene.renderer.dispose()
+        return out
+      })
+      for (const [name, data] of Object.entries(images)) {
+        fs.writeFileSync('assets/studio/' + name + '.webp', Buffer.from(data, 'base64'))
+      }
+      return
+    }
     const shots = await p.evaluate(() => {
       const c = document.createElement('canvas'),
         app = makeStudio(THREE, c)
@@ -36,8 +62,8 @@ async function main() {
         if (!image.startsWith('data:image/webp;')) throw Error('WebP rendering failed for ' + id)
         out[id] = image.split(',')[1]
       }
-      photo('room', 1, 2.28, 0.98, 0.53, 0.47, 12.05)
-      photo('blocks', 3.04, 1.06, 3.53, -0.18, 0.26, 4.07, { toddler: true, baby: true, wife: true })
+      photo('room', 7.025, 2.24, 2.18, 0.32, 0.48, 18.5)
+      photo('blocks', 8.4, 0.69, 2.2, 0.14, 0.42, 2.75, { toddler: true, baby: true, wife: true })
       photo('visitor', 2.42, 2.08, 1.53, 0.41, 0.22, 2.65, { world: { lost: true }, caught: true }, false, 1)
       photo('night', -0.025, 1.48, 1.05, 0.21, 0.15, 3.41, { mug: true, owner: true, weather: 'rain' }, true)
       photo('workshop', 0.38, 1.14, 1.04, 0.13, 0.11, 2.97, { area: 'backstage', passage: 1, worker: true })

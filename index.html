@@ -32,12 +32,12 @@
     <link rel="canonical" href="https://nemototea.github.io/" />
     <link rel="stylesheet" href="assets/css/main.css?v=3" />
     <link rel="icon" href="assets/studio/duck.svg" />
-    <link rel="stylesheet" href="assets/studio/style.css?v=5" />
+    <link rel="stylesheet" href="assets/studio/style.css?v=8" />
     <link rel="stylesheet" href="assets/studio/reader.css?v=6" />
     <script defer src="assets/js/page-links.js"></script>
-    <link rel="stylesheet" href="assets/css/world.css?v=6" />
-    <script defer src="assets/js/world.js"></script>
-    <script defer src="assets/studio/portfolio.js?v=6"></script>
+    <link rel="stylesheet" href="assets/css/world.css?v=7" />
+    <script defer src="assets/js/world.js?v=7"></script>
+    <script defer src="assets/studio/portfolio.js?v=8"></script>
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -80,6 +80,14 @@
                 src="assets/studio/hero.webp"
                 fetchpriority="high"
               />
+              <img
+                id="cover-night"
+                width="1560"
+                height="1200"
+                alt=""
+                src="assets/studio/hero-night.webp"
+                fetchpriority="low"
+              />
               <svg class="steam" viewBox="0 0 72 66" aria-hidden="true">
                 <path d="M20 63C46 40 4 35 31 11" />
                 <path d="M38 56C58 36 28 28 50 3" />
@@ -104,6 +112,15 @@
               </svg>
               <span id="loading" role="status"></span>
             </button>
+            <button
+              id="desk-light"
+              type="button"
+              aria-label="デスクライト（ダークモード）"
+              aria-pressed="false"
+            >
+              <img width="562" height="912" alt="" src="assets/studio/lamp.webp" />
+              <img width="562" height="912" alt="" src="assets/studio/lamp-night.webp" fetchpriority="low" />
+            </button>
             <button id="cloud" aria-label="湯気をかき混ぜる"></button>
           </div>
         </section>
@@ -113,7 +130,7 @@
         ><a href="podcast/index.html">Podcast</a>
       </footer>
     </div>
-    <div id="studio" aria-label="nemotea の作業部屋" role="region" hidden>
+    <div id="studio" aria-label="nemotea の家" role="region" hidden>
       <canvas
         id="scene"
         aria-label="ドラッグまたは矢印キーで視点を変更。ホイールで拡大縮小。"
@@ -123,9 +140,37 @@
         <button class="back" id="leave">
           <svg><use href="#arrow" /></svg><span>サイトに戻る</span>
         </button>
+        <div id="rooms" role="group" aria-label="家の中の視点">
+          <button data-place="all">全景</button>
+          <button data-place="study">書斎</button>
+          <button data-place="living">居間</button>
+          <button data-place="atelier">アトリエ</button>
+          <button
+            id="ride"
+            aria-label="フィアットでドライブ"
+            aria-pressed="false"
+            title="フィアットでドライブ"
+          >
+            <svg viewBox="0 0 42 27" aria-hidden="true">
+              <path
+                d="M3 20H1V14Q1 10 6 9L11 4Q14 1 23 2Q27 2 33 10Q40 10 41 16V20H38M26 20H16M19 3V10M8 10H32"
+              />
+              <circle cx="10" cy="20" r="4.6" />
+              <circle cx="32" cy="20" r="4.6" />
+            </svg>
+          </button>
+        </div>
         <div id="points" role="group" aria-label="部屋の中のもの">
+          <button id="fiat">フィアットを追いかける</button>
+          <button id="sketch">絵本の原稿をめくる</button>
+          <button id="books">本棚から一冊選ぶ</button>
+          <button id="cake">いちごのショートケーキ</button>
+          <button id="television">テレビのチャンネルを替える</button>
+          <button id="story">絵本を読んでもらう</button>
+          <button id="garage">ミニカーの車庫を開ける</button>
+          <button id="fruit">みかんのある丸テーブル</button>
           <button id="owner">ねもとに話しかける</button>
-          <button id="wife">お茶の時間</button>
+          <button id="wife">アトリエでひと休み</button>
           <button id="toddler">積み木で遊ぶ</button>
           <button id="baby">赤ちゃんに手を振る</button>
           <button id="rug" aria-pressed="false">じゅうたんをめくる</button>

@@ -282,9 +282,9 @@ function buildRoomMagic(kit) {
       key.visible = !!states.keyShown && !w.key
       key.rotation.set(-0.32, 0.52, -0.39 + (motion ? 0.12 * Math.sin(time * 3) : 0))
       key.position.y = 0.78 + (motion ? 0.082 * Math.sin(time * 2.8) : 0)
-      bag.visible = !!w.trip
+      bag.visible = !!states.entry?.trip
       friends.forEach((a, i) => {
-        a.visible = i < (w.ducks || 0)
+        a.visible = i < (states.entry?.ducks || 0)
         a.rotation.y = 1.45 + (motion ? 0.23 * Math.sin(time * 2 + i) : 0)
         a.rotation.z = motion ? 0.085 * Math.sin(time * 4 + i) : 0
       })

@@ -55,30 +55,128 @@ h1 #period {
   width: 100%;
   display: block;
   isolation: isolate;
+  left: -8%;
   outline-offset: 6px;
   border-radius: 5%;
 }
-#cover {
+#cover,
+#cover-night {
   width: 100%;
-  transition: transform 0.48s cubic-bezier(0.21, 1.6, 0.4, 1);
+  transition:
+    transform 0.48s cubic-bezier(0.21, 1.6, 0.4, 1),
+    opacity 0.52s;
+}
+#cover-night {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.world-night #cover {
+  opacity: 0;
+}
+.world-night #cover-night {
+  opacity: 1;
+}
+.world-night .steam {
+  stroke: #ffedbd;
+}
+/* The lamp is a separate crop of the same tabletop as the cover. */
+#desk-light {
+  position: absolute;
+  top: 12%;
+  left: 68%;
+  width: 36%;
+  height: 76%;
+  pointer-events: none;
+  transform-origin: 60% 88%;
+  transition: transform 0.33s cubic-bezier(0.22, 1.65, 0.46, 1);
+}
+#desk-light img {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 0.42s;
+}
+#desk-light img + img {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.world-night #desk-light img:first-child {
+  opacity: 0;
+}
+.world-night #desk-light img + img {
+  opacity: 1;
+}
+#desk-light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  clip-path: polygon(
+    1% 11%,
+    48% 9%,
+    90% 44%,
+    81% 74%,
+    93% 98%,
+    28% 98%,
+    33% 77%,
+    45% 73%,
+    48% 48%,
+    39% 44%,
+    2% 37%
+  );
+}
+#desk-light::before {
+  content: '';
+  position: absolute;
+  left: 4%;
+  top: 28%;
+  width: 50%;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, #fff6adce, #ffb13451 54%, transparent);
+  transform: translate(-28%, -22%);
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+.world-night #desk-light::before {
+  opacity: 1;
+}
+@media (hover: hover) {
+  #desk-light:hover {
+    transform: rotate(-4deg);
+  }
+  #desk-light:hover::before {
+    opacity: 0.88;
+  }
+}
+#desk-light:focus-visible {
+  outline-offset: -5px;
+  border-radius: 24%;
+}
+#desk-light:active {
+  transform: rotate(-7deg) scale(0.96);
+}
+.exploring :is(#desk-light, #cover-night) {
+  visibility: hidden;
 }
 .note {
   width: 16.7%;
   height: auto;
   position: absolute;
   right: 1.4%;
-  top: 2.5%;
+  top: -1.5%;
   rotate: 6deg;
   transition: color 0.2s;
   animation: float 3.8s ease-in-out infinite;
 }
-#enter:is(:hover, :focus-visible) #cover {
+#enter:is(:hover, :focus-visible) :is(#cover, #cover-night) {
   transform: translateY(-1.5%) rotate(-1.8deg) scale(1.04);
 }
 #enter:is(:hover, :focus-visible) .note {
   color: #db461d;
 }
-#enter.busy #cover {
+#enter.busy :is(#cover, #cover-night) {
   transform: none;
 }
 #loading {
@@ -303,8 +401,17 @@ html.exploring {
   top: 50%;
   left: 50%;
   translate: -50% -50%;
-  width: min(133vw, 137dvh);
+  width: min(100vw, 137dvh);
   max-width: none;
+}
+@media (max-width: 520px) and (orientation: portrait) {
+  #still {
+    width: 145vw;
+    translate: -37% -50%;
+  }
+  .lite #points button {
+    padding: 8px;
+  }
 }
 @media (max-width: 760px) {
   .dock {
@@ -317,7 +424,7 @@ html.exploring {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #enter:is(:hover, :focus-visible) #cover {
+  #enter:is(:hover, :focus-visible) :is(#cover, #cover-night) {
     transform: none;
   }
 }
@@ -407,4 +514,82 @@ html.exploring {
 }
 .approaching canvas {
   cursor: default;
+}
+
+/* Jump between rooms without losing the visitor's place in the house. */
+#rooms {
+  position: absolute;
+  top: max(18px, env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 30px;
+  color: var(--hud-ink);
+  background: var(--hud);
+  box-shadow: 0 3px 15px #46240812;
+  border: 1px solid #3c260e17;
+  white-space: nowrap;
+}
+#rooms button {
+  font-weight: 500;
+  font-size: 14px;
+  min-height: 44px;
+  min-width: 45px;
+  padding: 0 13px;
+  border-radius: 24px;
+  transition:
+    background-color 0.23s,
+    color 0.23s;
+}
+#rooms button[aria-pressed='true'] {
+  background: var(--hud-ink);
+  color: var(--hud);
+}
+@media (hover: hover) {
+  #rooms button:not([aria-pressed='true']):hover {
+    color: #ea6837;
+  }
+}
+#rooms #ride {
+  display: grid;
+  place-items: center;
+  padding: 0 10px;
+}
+#ride svg {
+  width: 29px;
+  height: 21px;
+  stroke-width: 2;
+  stroke: currentColor;
+  fill: none;
+}
+#studio:is(.lite, .inspecting, .travelling, .underground, .behind) #rooms {
+  display: none;
+}
+@media (max-width: 840px) and (orientation: portrait) {
+  #rooms {
+    top: calc(80px + env(safe-area-inset-top));
+  }
+  #rooms button {
+    font-size: 13px;
+    padding: 0 10px;
+  }
+}
+@media (max-width: 840px) and (orientation: landscape) {
+  #rooms {
+    left: auto;
+    right: 12px;
+    translate: none;
+    top: 12px;
+  }
+  #rooms button {
+    font-size: 13px;
+    padding: 0 8px;
+  }
+}
+@media (max-width: 620px) and (orientation: landscape) {
+  #rooms {
+    top: 70px;
+  }
 }

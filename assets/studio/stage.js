@@ -18,8 +18,21 @@ function makeStage(T, canvas, coverOnly = false, objectScene = false) {
   const sun = new T.DirectionalLight(0xfff0d4, 2.25)
   sun.position.set(5, 9, 4)
   sun.castShadow = true
-  const span = coverOnly || objectScene ? 2.8 : 7.8
-  Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: 0.1, far: 24 })
+  const home = !coverOnly && !objectScene
+  if (home) {
+    sun.target.position.set(6.95, 0, 2)
+    scene.add(sun.target)
+    sun.position.set(16.95, 18, 10)
+  }
+  const span = home ? 14.5 : 2.8
+  Object.assign(sun.shadow.camera, {
+    left: -span,
+    right: span,
+    top: span,
+    bottom: -span,
+    near: 0.1,
+    far: home ? 48 : 24,
+  })
   sun.shadow.mapSize.set(2048, 2048)
   sun.shadow.normalBias = 0.015
   sun.shadow.bias = -0.00019
@@ -144,9 +157,9 @@ function makeStage(T, canvas, coverOnly = false, objectScene = false) {
     camera.left = (-size * aspect) / 2
     camera.right = -camera.left
     camera.position.set(
-      x + 20 * Math.sin(angle) * Math.cos(pitch),
-      y + 20 * Math.sin(pitch),
-      z + 20 * Math.cos(angle) * Math.cos(pitch),
+      x + 32 * Math.sin(angle) * Math.cos(pitch),
+      y + 32 * Math.sin(pitch),
+      z + 32 * Math.cos(angle) * Math.cos(pitch),
     )
     camera.lookAt(x, y, z)
     camera.updateProjectionMatrix()

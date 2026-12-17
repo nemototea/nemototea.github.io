@@ -1,4 +1,4 @@
-// Only the consequences travel between pages. Journal text and pointer positions stay in memory.
+// Only deliberate, shared changes travel between pages. Journal effects live in the room.
 const siteWorld = (() => {
   const root = new URL('../../', document.currentScript.src)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -18,25 +18,33 @@ const siteWorld = (() => {
     boards: false,
     key: false,
     paper: '',
-    trip: false,
-    ducks: 0,
-    dream: false,
     rug: false,
     treasure: false,
-    tea: false,
     paperName: '',
   }
   const data = { ...defaults }
   const trail = []
   function read() {
     try {
-      Object.assign(data, defaults, JSON.parse(sessionStorage.getItem(key) || '{}'))
+      const stored = JSON.parse(sessionStorage.getItem(key) || '{}')
+      // In older sessions even the lighting and weather could have come from the journal.
+      const legacy = Object.hasOwn(stored, 'dream')
+      if (legacy) {
+        for (const field of ['night', 'weather', 'since', 'garden']) delete stored[field]
+      }
+      for (const field in defaults) data[field] = stored[field] ?? defaults[field]
+      if (legacy) sessionStorage.setItem(key, JSON.stringify(data))
     } catch {}
     paint()
   }
   function paint() {
     for (const flag of ['night', 'lost', 'sign', 'boards', 'bonus'])
       html.classList.toggle('world-' + flag, !!data[flag])
+    const lamp = document.getElementById('desk-light')
+    if (lamp) {
+      lamp.setAttribute('aria-pressed', String(data.night))
+      lamp.title = data.night ? 'ライトモードに切り替える' : 'ダークモードに切り替える'
+    }
     const bird = document.getElementById('visitor')
     if (bird) bird.hidden = !data.visitor
   }
@@ -47,10 +55,10 @@ const siteWorld = (() => {
     } catch {}
     paint()
   }
-  function weather() {
-    const elapsed = Date.now() - data.since
-    if (data.weather === 'rain' && elapsed > 30000) return elapsed < 85000 ? 'rainbow' : 'clear'
-    return data.weather
+  function weather(source = data) {
+    const elapsed = Date.now() - source.since
+    if (source.weather === 'rain' && elapsed > 30000) return elapsed < 85000 ? 'rainbow' : 'clear'
+    return source.weather
   }
   function url(path = '') {
     const result = new URL(path || './', root)
@@ -83,6 +91,8 @@ const siteWorld = (() => {
       trail.push([x, y])
       if (trail.length > 44) trail.shift()
     })
+    const lamp = document.getElementById('desk-light')
+    if (lamp) lamp.onclick = () => set({ night: !data.night })
     const dot = document.getElementById('period')
     dot.onclick = () => {
       if (data.lost) return

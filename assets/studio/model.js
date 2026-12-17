@@ -214,39 +214,76 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
   batch(machine)
   const room = group(island)
   const roomLight = place(island, new T.PointLight(0xffac4b, 0, 5, 2), 1.03, 2.87, -1.17)
+  // Articulated table light
+  const lamp = moving(island, 1.283, 1.676, -1.35)
+  shade(lamp, 0, 0, 0, 1, 0.92)
+  cylinder(lamp, clay, 0, 0.059, 0, 0.284, 0.112, 0.337)
+  wire(lamp, ink, 0.039, [
+    [0, 0.11, 0],
+    [0.138, 1.11, 0],
+    [0.151, 1.157, 0],
+    [-0.429, 1.744, 0],
+  ])
+  orb(lamp, clay, 0.144, 1.132, 0, 0.086)
+  const dome = moving(lamp, -0.524, 1.591, 0)
+  dome.rotation.z = -0.537
+  cylinder(dome, clay, 0, 0, 0, 0.106, 0.34, 0.352)
+  orb(dome, clay, 0, 0.131, 0, 0.143)
+  cylinder(dome, 0xffc766, 0, -0.166, 0, 0.317, 0.015)
+  const bulb = new T.MeshBasicMaterial({ color: 0xfff1bb })
+  orb(dome, bulb, 0, -0.183, 0, 0.122)
+  let lit = false
+  function lighting(dark) {
+    if (lit === dark) return
+    lit = dark
+    roomLight.intensity = dark ? 4.5 : 0
+
+    if (miniature) {
+      // The miniature shares daylight with the stage. Keep its lamp local to the desk.
+      roomLight.intensity *= 0.14 ** 2
+      roomLight.distance = 1.6
+      return
+    }
+    sky.color.set(lit ? 0x658bd5 : 0xfff9ee)
+    sky.groundColor.set(lit ? 0xa56765 : 0xf7d5bc)
+    sun.color.set(lit ? 0xffaf70 : 0xfff0d4)
+    sun.intensity = lit ? 1.05 : 2.25
+    fill.color.set(lit ? 0x557ae0 : 0xe8f6ff)
+  }
   const closeup = { x: -0.68, y: 2.55, z: -0.84, angle: 0.46, pitch: 0.348, size: 3.19 }
-  if (coverOnly) sun.target = deck
+
   const render = (w, h, position = closeup) => draw(w, h, position)
-  if (coverOnly) return { render }
+  if (coverOnly) {
+    sun.target = deck
+    lamp.visible = false
+    // Export the lamp separately so it can be operated without loading WebGL on the home page.
+    function renderPart(lampOnly, dark) {
+      lighting(dark)
+      deck.visible = !lampOnly
+      lamp.visible = lampOnly
+      renderer.shadowMap.needsUpdate = true
+      if (!lampOnly) return render(1560, 1200)
+      // Same pixel density as the cover, cropped to x=76..112%, y=12..88%.
+      const right = 0.44 * 1.3 * closeup.size
+      render(562, 912, {
+        ...closeup,
+        x: closeup.x + right * Math.cos(closeup.angle),
+        z: closeup.z - right * Math.sin(closeup.angle),
+        size: closeup.size * 0.76,
+      })
+    }
+    return { render, renderPart, renderer }
+  }
   // Two walls open towards the camera. All signs and patterns are local canvas textures.
   const walnut = 0x834629,
     pine = 0xdb9051,
     butter = 0xffba35,
     forest = 0x245c4f,
     sea = 0x4b9990
-  const wall = 0xffe8c6
   function poster(w, h, draw) {
     return artwork(w, h, draw)
   }
-  box(room, walnut, 1, -0.285, 0.975, 10.6, 0.52, 8.85, 0.14)
-  for (let j = 0; j < 18; j++) {
-    const z = 5.14 - j * 0.49
-    box(room, [0xe4a66d, 0xeab481, 0xe8a970, 0xe9b17b][j % 4], 1, -0.05, z, 10.52, 0.1, 0.48, 0.024)
-    const split = ((j % 3) - 1) * 2.24
-    box(room, 0xc18754, split, 0, z, 0.013, 0.005, 0.465)
-  }
-  box(room, wall, 1, 2.55, -3.35, 10.54, 5.15, 0.23, 0.04)
-  box(room, 0x8ab2a2, -4.15, 2.55, 0.975, 0.23, 5.15, 8.85, 0.04)
-  for (const y of [0.16, 5.14]) {
-    box(room, pine, 1, y, -3.33, 10.61, 0.22, 0.34, 0.037)
-    box(room, pine, -4.15, y, 0.975, 0.34, 0.22, 8.88, 0.037)
-  }
-  for (const [x, z] of [
-    [6.16, -3.33],
-    [-4.15, 5.25],
-    [-4.04, -3.24],
-  ])
-    box(room, pine, x, 2.56, z, 0.26, 5.15, 0.29, 0.042)
+  buildHouseShell({ room, box, wood })
   // Recessed window
   box(room, walnut, -1.67, 3.41, -3.2, 3.96, 2.75, 0.21, 0.05)
   const windowPane = print(room, ivory, -1.67, 3.41, -3.08, 3.76, 2.58)
@@ -447,24 +484,6 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
   for (const x of [-2.72, 1.41]) box(room, wood, x, 0.361, -1.125, 0.122, 0.153, 2.379, 0.024)
   const deskPlant = plant(room, -2.522, 1.671, -1.861, 0.821)
   speaker(room, 0.679, 1.672, -2.05, 0.82)
-  // Articulated table light
-  const lamp = moving(room, 1.283, 1.676, -1.35)
-  shade(lamp, 0, 0, 0, 1, 0.92)
-  cylinder(lamp, clay, 0, 0.059, 0, 0.284, 0.112, 0.337)
-  wire(lamp, ink, 0.039, [
-    [0, 0.11, 0],
-    [0.138, 1.11, 0],
-    [0.151, 1.157, 0],
-    [-0.429, 1.744, 0],
-  ])
-  orb(lamp, clay, 0.144, 1.132, 0, 0.086)
-  const dome = moving(lamp, -0.524, 1.591, 0)
-  dome.rotation.z = -0.537
-  cylinder(dome, clay, 0, 0, 0, 0.106, 0.34, 0.352)
-  orb(dome, clay, 0, 0.131, 0, 0.143)
-  cylinder(dome, 0xffc766, 0, -0.166, 0, 0.317, 0.015)
-  const bulb = new T.MeshBasicMaterial({ color: 0xfff1bb })
-  orb(dome, bulb, 0, -0.183, 0, 0.122)
   const stool = moving(room, -0.77, 0.045, 1.591)
   shade(stool, 0, 0, 0, 2.044, 1.91)
   for (let i = 0; i < 4; i++) {
@@ -573,8 +592,8 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     orb(a, 0xdfe2ab, 0, 0.349, 0.389, 0.062, 0.121, 0.016).rotation.x = 0.395
   }
   // Soft contact shadows for the wall edges and furniture
-  shade(room, 0, 0.006, -3.12, 8.32, 1.22)
-  shade(room, -3.95, 0.006, 0, 1.22, 6.66)
+  shade(room, 7, 0.006, -3.12, 22.1, 1.22)
+  shade(room, -3.95, 0.006, 2.12, 1.22, 10.9)
   print(room, soft, 2.1, 3.67, -3.223, 4.37, 0.537)
   print(room, soft, -1.68, 2, -3.223, 5.65, 0.381)
   print(room, soft, 2.7, 0.85, -3.22, 4.35, 2.6)
@@ -630,8 +649,8 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
       c.stroke()
     }
   })
-  print(room, picture, 4.98, 3.62, -3.193, 1.64, 1.24).rotation.z = -0.08
-  box(room, clay, 5.05, 4.21, -3.18, 0.39, 0.135, 0.012).rotation.z = 0.12
+  print(room, picture, 5.27, 3.58, -3.193, 1.37, 1.05).rotation.z = -0.08
+  box(room, clay, 5.28, 4.08, -3.18, 0.39, 0.135, 0.012).rotation.z = 0.12
   plant(room, 5.46, 0.014, -2.38, 1.15)
   const kit = {
     T,
@@ -659,10 +678,14 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     articulated,
     batch,
   }
-  const family = buildFamily(kit)
+  const atelier = buildAtelier(kit)
+  const living = buildLivingRoom({ ...kit, plant }, atelier)
+  const fiat = buildFiat(kit)
+  const family = buildFamily({ ...kit, fiat })
   batch(room)
   for (const pivot of articulated) if (pivot !== machine && pivot !== bass) batch(pivot)
   for (const person of Object.values(family.people)) person.traverse((m) => (m.castShadow = false))
+  fiat.car.traverse((m) => (m.castShadow = false))
   const magic = buildRoomMagic(kit)
   let secrets,
     activeArea = '',
@@ -716,24 +739,6 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     for (const r of [0, Math.PI / 2]) orb(dot, bulb, 0, 0, 0, 0.024, 0.13, 0.024).rotation.z = r
     dot.rotation.y = a
   }
-  let lit = false
-  function lighting(dark) {
-    if (lit === dark) return
-    lit = dark
-    roomLight.intensity = dark ? 4.5 : 0
-
-    if (miniature) {
-      // The miniature shares daylight with the stage. Keep its lamp local to the desk.
-      roomLight.intensity *= 0.26 ** 2
-      roomLight.distance = 1.6
-      return
-    }
-    sky.color.set(lit ? 0x658bd5 : 0xfff9ee)
-    sky.groundColor.set(lit ? 0xa56765 : 0xf7d5bc)
-    sun.color.set(lit ? 0xffaf70 : 0xfff0d4)
-    sun.intensity = lit ? 1.05 : 2.25
-    fill.color.set(lit ? 0x557ae0 : 0xe8f6ff)
-  }
   function update({ reveal, egg, time, dark, inspect, hover, states = {}, motion = true, dt = 0.1 }) {
     if (showcase.visible !== !!inspect) renderer.shadowMap.needsUpdate = true
     renderer.shadowMap.enabled = !inspect
@@ -742,10 +747,12 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     const descent = area === 'basement' ? passage : 0
     const behind = area === 'backstage' ? passage : 0
     activeArea = passage > 0.98 ? area : ''
-    island.position.set(-13.5 * behind, 11.4 * descent, 0)
+    island.position.set(-18 * behind, 14.3 * descent, 0)
     island.rotation.y = -Math.PI * behind
     island.visible = !inspect && passage < 0.999
     deck.visible = !inspect
+    lamp.visible = !inspect && depth < 6
+    lamp.scale.setScalar(states.inScreen ? Math.max(0.001, reveal) : 1)
     if (area && !secrets) secrets = buildSecrets(kit)
     const key = [
       passage === 1 ? area : passage ? 'moving' : '',
@@ -753,7 +760,7 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
       !!states.inScreen,
       depth,
       states.rug,
-      world.trip,
+      states.entry?.trip,
       states.keyShown,
       world.key,
     ].join('/')
@@ -765,8 +772,8 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
       const { basement, backstage } = secrets
       basement.visible = !inspect && descent > 0
       backstage.visible = !inspect && behind > 0
-      basement.position.y = (descent - 1) * 11.4
-      backstage.position.x = (1 - behind) * 13.5
+      basement.position.y = (descent - 1) * 14.3
+      backstage.position.x = (1 - behind) * 18
       backstage.rotation.y = Math.PI * (1 - behind)
       if (passage) secrets.update({ time, dt, motion, hover, states })
     }
@@ -787,7 +794,10 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     outside({ time, motion, dark, weather: states.weather, photo: world.view, dot: !!world.lost })
     windowPane.rotation.z = depth >= 3 ? Math.PI : 0
 
-    family.update({ time, dt, motion, hover, states })
+    const moment = { time, dt, motion, hover, states, dark }
+    family.update(moment)
+    atelier.update(moment)
+    living.update(moment)
     family.people.owner.visible = !(states.focus === 'computer' && states.near > 0.35)
     magic.update({ time, dt, motion, hover, states, egg })
     if (states.rug) {
@@ -806,12 +816,19 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
       paper: !!world.paper && !world.photo && !states.flying,
     }
     for (const [id, node] of [
-      ['baby', family.people.baby],
+      ...Object.entries(family.people),
+      ['fiat', fiat.car],
       ['ball', magic.ball],
       ['key', magic.key],
     ]) {
       tracked[id].position.copy(node.position)
       if (id === 'baby') tracked[id].position.y += 0.41
+      if (id === 'toddler') tracked[id].position.y += 0.66
+      if (id === 'owner' || id === 'wife') tracked[id].position.y += 1.08
+      if (id === 'fiat') {
+        tracked.fiat.position.y = 0.43
+        tracked.fiat.rotation.y = node.rotation.y
+      }
       tracked[id].updateMatrixWorld()
     }
     const japanMinutes = Math.floor(Date.now() / 60000) + 9 * 60
@@ -838,7 +855,7 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
       dot.scale.setScalar(0.05 + egg * (0.63 + 0.4 * Math.sin(time * 2 + i))),
     )
     react(hover, states, time, motion, dt)
-    const floating = depth >= 4 || world.dream
+    const floating = depth >= 4 || states.entry?.dream
     const lift = floating ? 0.53 + 0.2 * Math.sin(time * 1.6) : 0
     mug.position.y += lift
     stool.position.y = 0.045 + lift
@@ -901,9 +918,7 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
   zone('foliage', -2.52, 2.38, -1.86, 0.93, 1.48, 0.92)
   zone('succulent', 3.33, 4.4, -2.92, 0.77, 1.14, 0.68)
   zone('', -0.65, 1.53, -1.16, 4.94, 0.194, 3.01)
-  zone('owner', 0.48, 1.02, 1.04, 0.98, 2.06, 1.04, 0.85)
-  zone('wife', 4.98, 1.07, -0.05, 0.98, 2.16, 1.05, -0.08)
-  zone('toddler', 4.99, 0.63, 2.97, 1.04, 1.27, 0.84, 0.1)
+  for (const [id, bounds] of Object.entries({ ...atelier.zones, ...living.zones })) zone(id, ...bounds)
   const rugZone = zone('rug', 1.46, 0.19, 2.66, 1.07, 0.46, 0.86)
   zone('hatch', 1.195, 0.09, 2.41, 1.16, 0.38, 1.03)
   for (const name of ['paper', 'postcard']) zone(name, 5.18, 1.1, 1.5, 1.48, 0.26, 0.98)
@@ -914,7 +929,11 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
   zone('boards', 0, 2.36, -1.75, 5.3, 1.06, 0.32)
   zone('worker', 0.4, 1.23, 1.02, 1.75, 2.25, 1.68)
   const tracked = {
-    baby: zone('baby', 1.6, 0.41, 3.94, 1.12, 0.8, 0.8),
+    owner: zone('owner', 0.48, 1.03, 0.98, 0.95, 2.06, 0.99),
+    wife: zone('wife', 13.42, 1.07, 0.42, 0.93, 2.16, 0.97),
+    toddler: zone('toddler', 7.52, 0.63, 2, 0.75, 1.29, 0.75),
+    fiat: zone('fiat', 7.1, 0.43, 6.46, 1.09, 0.88, 1.72, Math.PI / 2),
+    baby: zone('baby', 8.64, 0.41, 2.32, 0.91, 0.8, 0.72),
     ball: zone('ball', 0, 0, 0, 0.58, 0.58, 0.58),
     key: zone('key', 0, 0, 0, 0.62, 0.81, 0.4),
   }
@@ -1028,7 +1047,7 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     ;[floorPlant, deskPlant, topPlant].forEach((pot, i) => {
       const id = ['plant', 'foliage', 'succulent'][i]
       pot.rotation.z = over[id] * move * (0.098 + 0.038 * Math.sin(time * 8))
-      const size = states.world?.garden ? 1 : on[id]
+      const size = states.world?.garden || states.entry?.garden ? 1 : on[id]
       blooms[i].visible = size > 0.015
       blooms[i].scale.setScalar(Math.max(0.01, size))
     })
@@ -1043,6 +1062,8 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     pick,
     targets,
     enabled,
+    drive: family.drive,
+    visit: family.visit,
     controls: (name) => props.controls(name, camera),
   }
 }

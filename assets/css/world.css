@@ -98,7 +98,6 @@ html.world-night {
 .world-night .site .scribble {
   filter: invert(0.92);
 }
-.world-night #cover,
 .world-night .reveal-object img:first-child {
   filter: drop-shadow(0 16px 36px #fff1b729) brightness(0.87) saturate(0.91);
 }
@@ -223,7 +222,7 @@ html.world-night {
 }
 #cloud {
   position: absolute;
-  left: 9%;
+  left: 1%;
   width: 17%;
   top: 41%;
   height: 27%;

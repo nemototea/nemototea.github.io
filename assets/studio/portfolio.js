@@ -10,7 +10,8 @@
   const states = {
     world,
     trail: siteWorld.trail,
-    mug: world.tea,
+    entry: {},
+    mug: false,
     rug: world.rug,
     treasure: world.treasure,
     sign: world.sign,
@@ -28,7 +29,14 @@
   const secret = () =>
     location.hash === '#room/basement' ? 'basement' : location.hash === '#room/backstage' ? 'backstage' : ''
   const smooth = (t) => t * t * (3 - 2 * t)
-  const normalSize = (w, h) => Math.max(12.05, (14.55 * h) / w)
+  const normalSize = (w, h) => Math.max(14.7, (26.65 * h) / w)
+  const locations = [...$('rooms').querySelectorAll('[data-place]')]
+  const placeFromHash = () =>
+    locations.find((el) => '#room/' + el.dataset.place === location.hash)?.dataset.place
+  let place = '',
+    closeView = '',
+    following = false,
+    routeStarted = false
   const areaEye = { zoom: 1, angle: 0, pitch: 0, x: 0, y: 0, z: 0 }
   const resetArea = () => Object.assign(areaEye, { zoom: 1, angle: 0, pitch: 0, x: 0, y: 0, z: 0 })
   const pcApps = ['harbor', 'oneline', 'musicalc', 'lab']
@@ -84,11 +92,12 @@
     timer
   let approach = 0
   let lastFrame
-  const initial = { angle: 0.53, pitch: 0.47, zoom: 1, x: 1, z: 0.98, y: 2.28 }
+  const initial = { angle: 0.32, pitch: 0.48, zoom: 1, x: 7.025, z: 2.18, y: 2.24 }
   const goal = { ...initial },
     eye = { ...initial }
   const pointers = new Map()
   const inRoom = () =>
+    !!placeFromHash() ||
     !!roomPage() ||
     !!secret() ||
     ['#room', '#room/paper', '#room/night', '#room/harbor', '#room/woodline'].includes(location.hash)
@@ -141,13 +150,16 @@
     }
     await Promise.all([
       load('vendor/three.js'),
-      load('stage.js?v=5'),
+      load('stage.js?v=8'),
       load('woodline.js'),
       load('props.js'),
-      load('model.js?v=6'),
+      load('model.js?v=8'),
       load('window.js'),
-      load('family.js'),
-      load('magic.js'),
+      load('family.js?v=8'),
+      load('house.js'),
+      load('fiat.js'),
+      load('atelier.js'),
+      load('magic.js?v=8'),
       load('secrets.js'),
     ])
     model = makeStudio(THREE, canvas)
@@ -159,8 +171,8 @@
     lite = true
     screens?.close()
     const img = new Image()
-    img.src = new URL('room.webp?v=5', assetBase).href
-    img.alt = '作業部屋の全景'
+    img.src = new URL('room.webp?v=8', assetBase).href
+    img.alt = '書斎、居間、アトリエのある家の全景'
     img.id = 'still'
     studio.prepend(img)
     studio.classList.add('lite')
@@ -184,10 +196,11 @@
   }
   function layoutStill() {
     const r = $('still').getBoundingClientRect()
-    pin($('computer'), r.x + r.width * 0.47, r.y + r.height * 0.4)
-    pin($('tea'), r.x + r.width * 0.56, r.y + r.height * 0.61)
-    pin($('radio'), r.x + r.width * 0.69, r.y + r.height * 0.24)
-    pin($('pedal'), r.x + r.width * 0.31, r.y + r.height * 0.63)
+    const compact = r.width < 620
+    pin($('computer'), r.x + r.width * 0.264, r.y + r.height * 0.36)
+    pin($('tea'), r.x + r.width * (compact ? 0.41 : 0.35), r.y + r.height * 0.53)
+    pin($('radio'), r.x + r.width * (compact ? 0.49 : 0.4), r.y + r.height * 0.275)
+    pin($('pedal'), r.x + r.width * (compact ? 0.15 : 0.177), r.y + r.height * 0.53)
   }
   function labelExit() {
     $('leave').querySelector('span').textContent =
@@ -204,15 +217,15 @@
           ? 'ドラッグで回転 · 拡大して細部を見る'
           : matchMedia('(hover:hover)').matches
             ? 'ドラッグで回転 · 気になるものにカーソルを合わせる'
-            : 'ドラッグで回転 · 気になるものに触れる',
+            : '左右にスワイプ · 気になるものに触れる',
     )
     labelExit()
     if (lite) return $('leave').focus({ preventScroll: true })
     if (secret() === 'basement')
       hint(states.treasure ? '封筒が一通。宛名は、ここを見つけた人へ。' : '木箱の間に、古い宝箱。')
     else if (secret() === 'backstage') hint('ここは、ページの裏側。')
-    else if (world.photo) hint('右の机に写真が届いた。窓に重ねてみよう。')
-    else if (fromPaper) hint('今いたページが、右の机の上に。')
+    else if (world.photo) hint('居間の小さな机に写真が届いた。窓に重ねてみよう。')
+    else if (fromPaper) hint('今いたページが、居間の小さな机の上に。')
     else if (world.garden && !world.key) hint('雨が降ったあと、床の鉢植えで何かが光った。')
     if (!reader.open) $('leave').focus({ preventScroll: true })
   }
@@ -243,7 +256,15 @@
     fromPaper = location.hash === '#room/paper'
     html.classList.remove('unfolding')
     studio.classList.toggle('falling', fromPaper)
-    if (fromPaper) Object.assign(eye, initial)
+    const compact = innerWidth < innerHeight
+    const atDesk = world.lost || world.garden || location.hash === '#room/night' || roomPage()
+    selectPlace(
+      placeFromHash() ||
+        (fromPaper || world.photo ? 'living' : compact ? (atDesk ? 'study' : 'living') : 'all'),
+    )
+    if (!placeFromHash() && (fromPaper || world.photo)) goal.x = 6.18
+    Object.assign(eye, goal)
+    $('rooms').hidden = !!secret() || location.hash === '#room/woodline' || lite
     if (secret()) {
       area = secret()
       passage = 1
@@ -289,6 +310,7 @@
   }
   function beginExit() {
     if (returning) return
+    clearEntry()
     if (lite || !ready || !lastView || reduced.matches || document.hidden) {
       closeRoom()
       return
@@ -423,10 +445,13 @@
       returning = 0
       studio.classList.remove('returning')
     }
+    if (active && placeFromHash() && !roomPage() && !reader.open && !approach && placeFromHash() !== place)
+      selectPlace(placeFromHash())
     if (active) setInspection()
     if (secret() === 'basement') states.rug = true
     $('rug').setAttribute('aria-pressed', String(!!states.rug))
     labelExit()
+    $('rooms').hidden = !!secret() || inspecting || lite
 
     if (!inRoom()) {
       html.classList.remove('unfolding')
@@ -506,6 +531,15 @@
     }
     replace(location.pathname + location.search)
   }
+  // No journal input or effects are written to sessionStorage. A new visit starts clean.
+  function clearEntry() {
+    if (states.entry.tea) states.mug = false
+    if (states.entry.garden && !world.garden) states.keyShown = false
+    states.entry = {}
+    $('mug').setAttribute('aria-pressed', String(states.mug))
+    if (active) setNight(world.night)
+    frameKey = ''
+  }
   function onEntry(text) {
     const patch = {}
     if (/雨|rain/i.test(text)) Object.assign(patch, { weather: 'rain', since: Date.now(), garden: true })
@@ -514,14 +548,14 @@
     if (/夜|星|night/i.test(text)) patch.night = true
     else if (/朝|昼|morning/i.test(text)) patch.night = false
     if (/旅|旅行|trip/i.test(text)) patch.trip = true
-    if (/あひる|アヒル|duck/i.test(text)) patch.ducks = (world.ducks % 4) + 1
+    if (/あひる|アヒル|duck/i.test(text)) patch.ducks = ((states.entry.ducks || 0) % 4) + 1
     if (/夢|dream/i.test(text)) patch.dream = true
     if (/起き|目覚/.test(text)) patch.dream = false
     if (/花|flower/i.test(text)) patch.garden = true
-    if (/お茶|緑茶|tea/i.test(text)) patch.tea = true
+    if (/お茶|緑茶|tea/i.test(text) && !states.mug) patch.tea = true
     if (!Object.keys(patch).length) return
-    siteWorld.set(patch)
-    if ('night' in patch) setNight(patch.night)
+    Object.assign(states.entry, patch)
+    if ('night' in patch) setNight(patch.night, false)
     if (patch.tea) {
       states.mug = true
       $('mug').setAttribute('aria-pressed', 'true')
@@ -536,7 +570,7 @@
     states.rug = world.rug
     states.treasure = world.treasure
     states.owner = false
-    if (active) setNight(world.night)
+    clearEntry()
     sync()
   })
   window.addEventListener('roomrequest', sync)
@@ -619,6 +653,7 @@
     }
     if (
       !returning &&
+      (!states.driving || states.drivePaused || reduced.matches) &&
       passage === Number(!!secret()) &&
       now - lastChange > 520 &&
       (!states.disc || reduced.matches) &&
@@ -628,12 +663,12 @@
       !pointers.size &&
       Math.abs(egg - Number(found)) < 0.001 &&
       still() &&
-      dt < (found ? 0.041 : 0.075)
+      dt < (reduced.matches || area ? 0.075 : 0.039)
     )
       return
     last = now
     const instant = reduced.matches
-    const ease = instant ? 1 : 1 - Math.exp(-dt * 10)
+    const ease = instant ? 1 : 1 - Math.exp(-dt * (following ? 7 : 6.5))
     const progress = returning
       ? instant
         ? 0
@@ -651,6 +686,7 @@
     studio.style.setProperty('--room-alpha', String(paperEntry ? 1 : t))
     html.style.setProperty('--site-alpha', String(paperEntry ? 0 : 1 - smooth(Math.min(1, t * 2.4))))
     const size = normalSize(w, h)
+    if (following && !approach && !area && !reading && !returning) followCar()
     for (const k in eye) eye[k] += (goal[k] - eye[k]) * ease
     const end = returning ? returnView : { ...eye, size: size / eye.zoom }
     const pos =
@@ -710,7 +746,7 @@
     }
     if (!instant) elapsed += dt
     egg += (Number(found) - egg) * ease
-    states.weather = siteWorld.weather()
+    states.weather = siteWorld.weather(states.entry.weather ? states.entry : world)
     states.paperEntry = paperEntry ? progress : null
     states.focus = closeup
     states.near = approach
@@ -737,6 +773,24 @@
       frameKey = [w, h, reading, screens.active].join('/')
     }
     if (progress < 1 || approach > 0 || passage !== next || returning) return
+    const rideLabel =
+      reduced.matches && states.driving
+        ? states.lap > 0.99
+          ? '車を降りる'
+          : '次のカーブへ'
+        : states.drivePaused
+          ? 'ドライブを再開'
+          : following && states.driving
+            ? 'ドライブを一時停止'
+            : states.driving
+              ? 'フィアットを追いかける'
+              : 'フィアットでドライブ'
+    if ($('ride').title !== rideLabel) {
+      $('ride').title = rideLabel
+      $('ride').setAttribute('aria-label', rideLabel)
+      $('fiat').textContent = rideLabel
+    }
+    $('ride').setAttribute('aria-pressed', String(following && !states.drivePaused))
     for (const el of points) {
       const pos = model.targets[el.id]
       if (!pos || !model.enabled(el.id)) {
@@ -753,6 +807,119 @@
     const aspect = canvas.clientWidth / canvas.clientHeight
     return (aspect < 1 ? Math.max(4.95, 1.55 / aspect) : Math.max(2.4, 4.17 / aspect)) / exam.zoom
   }
+  function markPlace(name) {
+    place = name
+    for (const el of locations) el.setAttribute('aria-pressed', String(el.dataset.place === place))
+  }
+  function focusOn(x, y, z, angle, pitch, height, width) {
+    const w = studio.clientWidth || innerWidth,
+      h = studio.clientHeight || innerHeight
+    const size = Math.max(height, (width * h) / w)
+    Object.assign(goal, { x, y, z, angle, pitch, zoom: normalSize(w, h) / size })
+  }
+  function releaseView() {
+    following = false
+    closeView = ''
+    markPlace('')
+  }
+  function selectPlace(name) {
+    releaseView()
+    markPlace(name)
+    if (name === 'all') Object.assign(goal, initial)
+    else {
+      const wide = innerWidth > innerHeight * 1.36
+      const x = name === 'study' ? (wide ? 0.73 : 0.05) : name === 'atelier' ? (wide ? 13.75 : 14.73) : 7.96
+      focusOn(x, 2.04, 1.71, name === 'study' ? 0.35 : 0.22, 0.53, 10.9, name === 'study' ? 11.35 : 10.45)
+    }
+  }
+  function navigateHouse(next) {
+    if (!inRoom() || area || returning) return
+    highlight()
+    selectPlace(next)
+    history.replaceState(history.state, '', '#room/' + next)
+    $('hint').classList.add('faded')
+  }
+  for (const el of locations) el.onclick = () => navigateHouse(el.dataset.place)
+  const details = {
+    sketch: [13.76, 1.51, -0.37, 0.94, 0.55, 3.87, 4.95],
+    books: [16.51, 1.96, -1.44, -0.25, 0.31, 5.84, 4.86],
+    cake: [15.91, 1.23, 0.78, 0.13, 0.48, 4.22, 4.73],
+    story: [9.23, 0.94, 1.9, 0.19, 0.6, 4.38, 5.4],
+    television: [8.08, 2.53, -2.63, 0.075, 0.14, 4.58, 5.78],
+    garage: [10.18, 0.71, 5.05, 0.24, 0.53, 4.52, 6.38],
+  }
+  function lookAt(id) {
+    following = false
+    closeView = id
+    markPlace(['books', 'cake', 'sketch'].includes(id) ? 'atelier' : 'living')
+    focusOn(...details[id])
+    lastChange = performance.now()
+  }
+  for (const id of ['sketch', 'cake', 'books', 'story', 'garage', 'television', 'fruit']) {
+    $(id).onclick = () => {
+      const near = closeView === id
+      if (id === 'television') {
+        states.tv = ((states.tv ?? (states.activity === 'story' ? 1 : 0)) + 1) % 3
+        hint(['あひるとドライブ', 'アトリエから届いた絵本', '星空のゲーム'][states.tv], 2200)
+      } else if (id === 'sketch') {
+        states.sketch = ((states.sketch || 0) + 1) % 3
+        states.tv = 1
+        hint(['丘の道', '雨の橋', '星の町'][states.sketch] + '　居間の絵本とテレビにも。', 3100)
+      } else states[id] = !states[id]
+      if (['sketch', 'cake', 'books', 'story'].includes(id)) {
+        resetGesture('wife')
+        model.visit(id)
+      }
+      if (id === 'fruit') {
+        selectPlace('living')
+        return
+      }
+      if (near && !['television', 'sketch'].includes(id)) selectPlace(place)
+      else lookAt(id)
+    }
+  }
+  function followCar() {
+    if (routeStarted && !states.driving && !reduced.matches) {
+      navigateHouse('living')
+      return
+    }
+    if (states.driving) routeStarted = true
+    const car = model.targets.fiat
+    const boarding = !states.riding && !reduced.matches
+    focusOn(
+      car.x,
+      boarding ? 1.21 : 0.89,
+      boarding ? 4.54 : car.z,
+      0.36,
+      boarding ? 0.62 : 0.36,
+      boarding ? 7.05 : 4.2,
+      boarding ? 7.6 : 5.95,
+    )
+  }
+  function takeRide() {
+    if (!model || !active || area) return
+    const start = !following
+    if (start) releaseView()
+    const action =
+      following || !states.driving || states.drivePaused || reduced.matches ? model.drive() : 'follow'
+    following = action !== 'stop'
+    routeStarted = false
+    if (!following) navigateHouse('living')
+    const message =
+      action === 'pause'
+        ? 'もう一度タップで出発'
+        : action === 'stop'
+          ? 'ただいま！'
+          : reduced.matches
+            ? states.lap > 0.74
+              ? 'タップで車を降りる'
+              : 'タップで次のカーブへ'
+            : '水色のチンクで、おうちを一周。'
+    hint(message, 2450)
+    lastChange = performance.now()
+  }
+  $('ride').onclick = takeRide
+  $('fiat').onclick = takeRide
   function zoom(factor, origin) {
     if (inspecting) {
       const before = examSize()
@@ -770,7 +937,18 @@
       areaEye.zoom = clamp(areaEye.zoom * factor, 0.88, 2.55)
       return
     }
-    goal.zoom = clamp(goal.zoom * factor, 0.85, 2.65)
+    releaseView()
+    const before = goal.zoom
+    goal.zoom = clamp(goal.zoom * factor, 0.85, 6.5)
+    if (origin) {
+      const change =
+        (normalSize(canvas.clientWidth, canvas.clientHeight) * (1 / before - 1 / goal.zoom)) /
+        canvas.clientHeight
+      pan(
+        (canvas.clientWidth * 0.5 - origin.clientX) * change,
+        (canvas.clientHeight * 0.5 - origin.clientY) * change,
+      )
+    }
     if (goal.zoom <= 1) Object.assign(goal, { x: initial.x, y: initial.y, z: initial.z })
   }
   function orbit(dx, dy) {
@@ -785,6 +963,7 @@
       areaEye.pitch = clamp(areaEye.pitch + dy, -0.21, 0.59)
       return
     }
+    releaseView()
     if (world.key && goal.angle + dx > 1.49) {
       goal.angle = 1.22
       go('#room/backstage')
@@ -805,10 +984,11 @@
       areaEye.y = clamp(areaEye.y + dy, -1.7, 2)
       return
     }
+    releaseView()
     const c = Math.cos(goal.angle),
       s = Math.sin(goal.angle)
-    goal.x = clamp(goal.x - dx * c, -3.5, 5.6)
-    goal.z = clamp(goal.z + dx * s, -3.1, 4.4)
+    goal.x = clamp(goal.x - dx * c, -3.5, 18)
+    goal.z = clamp(goal.z + dx * s, -3.1, 7.25)
     goal.y = clamp(goal.y + dy, 0.4, 4.4)
   }
   $('less').onclick = () => zoom(0.8)
@@ -818,7 +998,7 @@
       resetExam()
       lastChange = performance.now()
     } else if (area) resetArea()
-    else Object.assign(goal, initial)
+    else navigateHouse('all')
   }
   $('bass').onclick = () => go('#room/woodline')
   for (const id of ['disc', 'drawer', 'seat', 'plant', 'foliage', 'succulent', 'mug', 'clock', 'art']) {
@@ -828,7 +1008,8 @@
         go('#room/backstage')
         return
       }
-      if (id === 'plant' && world.garden) {
+      if (id === 'mug') delete states.entry.tea
+      if (id === 'plant' && (world.garden || states.entry.garden)) {
         states.keyShown = true
         hint('葉っぱの下から、真鍮の鍵。')
       }
@@ -845,11 +1026,20 @@
         )
     }
   }
+  const gestures = {}
+  function resetGesture(id) {
+    clearTimeout(gestures[id])
+    states[id] = false
+    $(id).setAttribute('aria-pressed', 'false')
+  }
   for (const id of ['wife', 'toddler', 'baby'])
     $(id).onclick = () => {
       lastChange = performance.now()
-      states[id] = !states[id]
-      $(id).setAttribute('aria-pressed', String(states[id]))
+      if (id === 'toddler' && states.driving) return takeRide()
+      if (states[id]) return resetGesture(id)
+      states[id] = true
+      $(id).setAttribute('aria-pressed', 'true')
+      if (!reduced.matches) gestures[id] = setTimeout(() => resetGesture(id), 3200)
     }
   $('owner').onclick = () => {
     if (states.owner) return
@@ -914,7 +1104,9 @@
     else location.assign(siteWorld.url(path.slice(1)))
   }
   function viewWindow() {
-    Object.assign(goal, { x: -1.67, y: 3.65, z: -3.1, angle: 0.075, pitch: 0.12, zoom: 2.55 })
+    releaseView()
+    markPlace('study')
+    focusOn(-1.67, 3.65, -3.1, 0.075, 0.12, 4.72, 5.26)
   }
   $('postcard').onclick = () => {
     if (states.flying || !world.photo) return
@@ -939,15 +1131,15 @@
     }
     if (goal.zoom > 2 && goal.z === -3.1) {
       if (world.view) siteWorld.set({ view: '' })
-      Object.assign(goal, initial)
+      selectPlace('study')
     } else viewWindow()
   }
   $('computer').onclick = () => go(states.depth ? '#room/browser' : '#room/computer')
   $('radio').onclick = () => go('#room/podcast')
   $('pedal').onclick = () => go('#room/effects')
-  function setNight(on) {
+  function setNight(on, remember = true) {
     night = on
-    if (world.night !== night) siteWorld.set({ night })
+    if (remember && world.night !== night) siteWorld.set({ night })
     studio.classList.toggle('dark', night)
     $('light').setAttribute('aria-pressed', String(night))
   }
@@ -966,7 +1158,7 @@
     const id = model.pick(x, y, touch ? 9 : 5)
     return id ? $(id) : null
   }
-  let click, distance, pulling
+  let click, distance, pulling, pressed
   function pinch() {
     const [a, b] = pointers.values()
     return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y))
@@ -979,6 +1171,7 @@
     highlight(pick(pt.x, pt.y, e.pointerType === 'touch')?.id)
     pointers.set(e.pointerId, pt)
     click = pointers.size === 1 ? pt : null
+    pressed = click ? hover : ''
     pulling = click && ['rug', 'postcard'].includes(hover) ? hover : ''
     if (pointers.size > 1) distance = pinch()
   }
@@ -1011,6 +1204,21 @@
       distance = next
     }
     if (
+      !inspecting &&
+      !area &&
+      pointers.size === 1 &&
+      e.pointerType === 'touch' &&
+      canvas.clientHeight > canvas.clientWidth &&
+      eye.zoom <= 3.1
+    ) {
+      const unit = normalSize(canvas.clientWidth, canvas.clientHeight) / canvas.clientHeight / eye.zoom
+      releaseView()
+      goal.x = clamp(goal.x - dx * unit, -0.74, 15.4)
+      goal.pitch = clamp(goal.pitch + dy * 0.003, 0.19, 1.05)
+      $('hint').classList.add('faded')
+      return
+    }
+    if (
       pointers.size >= 2 ||
       e.shiftKey ||
       ((inspecting ? exam.zoom : area ? areaEye.zoom : eye.zoom) > 1.35 && e.pointerType === 'touch')
@@ -1024,7 +1232,7 @@
   }
   canvas.onpointerup = (e) => {
     if (click && pointers.has(e.pointerId))
-      (pulling ? $(pulling) : pick(e.clientX, e.clientY, e.pointerType === 'touch'))?.click()
+      (pressed ? $(pressed) : pick(e.clientX, e.clientY, e.pointerType === 'touch'))?.click()
     pulling = ''
     pointers.delete(e.pointerId)
     if (e.pointerType === 'touch' || inspecting || !click) highlight()
@@ -1072,6 +1280,10 @@
   })
   window.addEventListener('resize', () => {
     lastChange = performance.now()
+    if (active && !lite && !following && !area) {
+      if (closeView) lookAt(closeView)
+      else if (place) selectPlace(place)
+    }
     if (lite) {
       layoutStill()
       if (reader.open) showStillDetails()
