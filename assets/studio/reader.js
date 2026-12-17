@@ -15,6 +15,15 @@ function createRoomReader({
   const notes = reader.querySelector('#notes')
   const resume = reader.querySelector('#resume')
   const apps = {
+    chaskey: {
+      name: 'ちゃすきー',
+      kind: 'Web / Misskey',
+      intro: 'お茶好きが集まるSNS',
+      copy: '今日飲んだお茶の感想や、お気に入りの茶器の話を持ち寄れる場所です。2023年からMisskeyを使って運営しています。',
+      image: 'chaskey-image.png',
+      site: 'https://chaskey.net/',
+      links: [['作品一覧', 'works/index.html#chaskey']],
+    },
     harbor: {
       name: 'Harbor',
       kind: 'Chrome Extension',
@@ -57,38 +66,7 @@ function createRoomReader({
   const guides = {
     tea: {
       label: 'お茶の手帖',
-      key: 'infusion',
-      hint: '手帖をめくる',
-      pages: [
-        [
-          '茶葉',
-          'しもきた茶苑大山「拓朗（午）」',
-          '日本茶インストラクターとして、2026年に北海道代表で日本茶の淹れ手の大会へ。本戦で使った茶葉は、ひとつの急須に7gです。',
-          '大会の記録',
-          'profile/nbc-2026/index.html',
-        ],
-        [
-          '一煎目',
-          '二度に分けて、お湯を注ぐ',
-          'まずは50℃のお湯を30mL。60秒待って、今度は90℃のお湯を170mL足します。10秒たったら、湯のみに注ぎます。',
-          '一煎目の設計',
-          'profile/nbc-2026/index.html#chapter-6',
-        ],
-        [
-          '二煎目',
-          '開いた茶葉をもう一度',
-          '二煎目は90℃のお湯を200mL。待つのは10秒です。同じ茶葉で、一煎目とは違う爽やかな味わいを引き出します。',
-          '急須で試す',
-          'profile/nbc-2026/index.html#explore-4',
-        ],
-        [
-          '交流',
-          'お茶のSNS「ちゃすきー」',
-          '飲んだお茶の感想や、お気に入りの茶器の話を持ち寄れる場所。Misskey を使って運営しています。',
-          'ちゃすきーを訪ねる',
-          'https://chaskey.net/',
-        ],
-      ],
+      lines: ['煎茶が大好きで、毎日飲んでいます。', '日本茶インストラクターです。'],
     },
     podcast: {
       label: '日本茶冒険ラジオ',
@@ -171,7 +149,11 @@ function createRoomReader({
       <div class="desk-bar">
         <button class="close-file" aria-label="デスクトップに戻る"><span aria-hidden="true">×</span></button>
         <strong>${app.name}</strong>
-        <button class="launch">試す</button>
+        ${
+          app.site
+            ? `<a class="launch" href="${app.site}" target="_blank" rel="noopener noreferrer">サイトへ</a>`
+            : '<button class="launch">試す</button>'
+        }
       </div>
       <div class="app-content"></div>`
     const body = monitor.querySelector('.app-content')
@@ -185,6 +167,7 @@ function createRoomReader({
         <div class="app-links">${app.links.map(link).join('')}</div>
       </article>`
       body.querySelectorAll('a').forEach(preparePageLink)
+      if (app.site) return
       action.textContent = '試す'
       action.onclick = demo
     }
@@ -216,6 +199,13 @@ function createRoomReader({
   }
   function showGuide(key) {
     const guide = guides[key]
+    if (guide.lines) {
+      notes.innerHTML = `<article class="paper">
+        <header><h2>${guide.label}</h2></header>
+        <div class="detail"><p>${guide.lines.join('<br>')}</p></div>
+      </article>`
+      return
+    }
     const radio = key === 'podcast',
       effects = key === 'effects'
     const tabs = guide.pages

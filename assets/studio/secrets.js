@@ -310,7 +310,7 @@ function buildSecrets({
     box(parent, color, 0, 0, 0.015, w - 0.026, h - 0.026, 0.151, 0.044)
     const text = artwork(1024, Math.round((1024 * h) / w), (ctx, width, height) => {
       ctx.font = '700 190px "Zen Kaku Gothic New", sans-serif'
-      ctx.letterSpacing = title === 'nemotea.' ? '-13px' : '-6px'
+      ctx.letterSpacing = title.endsWith('.') ? '-13px' : '-6px'
       const label = title.replace('.', '')
       const metrics = ctx.measureText(title)
       const scale = Math.min(
@@ -347,7 +347,7 @@ function buildSecrets({
     batch(parent)
   }
   const sign = group(backstage, 0, 3.86, -1.9)
-  placard(sign, 'nemotea.', 5.9, 1.34, ivory, '#222821')
+  placard(sign, 'Tea-Driven Development.', 5.9, 1.34, ivory, '#222821')
   const boards = [-1, 1].map((s) => {
     const piece = group(backstage, s * 1.37, 2.36, -1.75)
     placard(piece, s < 0 ? 'GitHub' : 'Podcast', 2.47, 1.028, s < 0 ? ink : teal, '#fff7de')

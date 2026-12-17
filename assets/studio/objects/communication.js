@@ -1,9 +1,10 @@
 // The receiver pivots at the cord, so the coil stretches without detaching.
-function buildContact(kit) {
+function buildRedPhone(kit) {
   const {
     T,
     root,
     group,
+    moving = group,
     mesh,
     box,
     orb,
@@ -40,7 +41,7 @@ function buildContact(kit) {
 
   const face = group(phone, 0, 0.974, 0.2)
   face.rotation.x = -Math.atan(1 / 0.58)
-  const dial = group(face)
+  const dial = moving(face)
   function disc(parent, color, z, radius, depth) {
     cylinder(parent, color, 0, 0, z, radius, depth, radius, 64).rotation.x = Math.PI / 2
   }
@@ -48,32 +49,44 @@ function buildContact(kit) {
   disc(face, cream, 0.065, 0.725, 0.065)
   disc(dial, ink, 0.115, 0.66, 0.06)
   ring(dial, brass, 0, 0, 0.145, 0.662, 0.021)
+  const numberAngle = (i) => ((1.4 + i) * Math.PI) / 6
   const numbers = artwork(512, 512, (c) => {
     c.font = 'bold 55px monospace'
     c.textAlign = 'center'
     c.textBaseline = 'middle'
     for (let i = 0; i < 10; i++) {
-      const a = ((1.4 + i) * Math.PI) / 6
+      const a = numberAngle(i)
       const x = 256 + 188 * Math.cos(a),
         y = 256 - 188 * Math.sin(a)
       c.fillStyle = '#fff6da'
       c.beginPath()
       c.arc(x, y, 40, 0, Math.PI * 2)
       c.fill()
-      c.fillStyle = '#203835'
+      c.fillStyle = i < 4 ? '#b12c18' : '#203835'
       c.fillText((i + 1) % 10, x, y + 3)
     }
   })
   print(dial, numbers, 0, 0, 0.15, 1.32, 1.32)
   disc(face, ivory, 0.16, 0.327, 0.05)
   ring(face, brass, 0, 0, 0.185, 0.316, 0.024)
-  box(face, teal, 0, 0, 0.195, 0.38, 0.25, 0.04, 0.02)
-  for (const s of [-1, 1]) {
-    box(face, ivory, s * 0.085, 0.035, 0.217, 0.21, 0.025, 0.01).rotation.z = s * 0.6
-  }
+  // The sprouting duck on the home page doubles as the dial's little makers' mark.
+  disc(face, teal, 0.189, 0.265, 0.012)
+  const badge = artwork(240, 190, (c) => {
+    c.scale(10, 10)
+    c.fillStyle = '#fff8df'
+    c.fill(new Path2D('M12 3h6v1h2v2h1v4h-1v2h-1v2h-1v2h-2v1H6v-1H4v-1H3v-2H2v-2H1V7h2v1h2v1h5V5h2Z'))
+    c.fillStyle = '#203835'
+    c.fillRect(16, 7, 2, 2)
+    c.fillRect(7, 12, 5, 1)
+    c.fillStyle = '#ff812a'
+    c.fillRect(19, 9, 4, 2)
+    c.fillStyle = '#badd67'
+    c.fill(new Path2D('M14 4V3h-2V2h-1V0h3v1h1v1h1V1h1V0h3v2h-2v1h-2v1Z'))
+  })
+  print(face, badge, 0, 0, 0.199, 0.43, 0.34)
   box(face, brass, 0.53, -0.265, 0.18, 0.38, 0.07, 0.09, 0.032).rotation.z = -0.3
 
-  const hinge = group(phone, 1.7, 1.52, -0.44)
+  const hinge = moving(phone, 1.7, 1.52, -0.44)
   const receiver = group(hinge, -1.7, 0.34, -0.12)
   const grip = box(receiver, red, 0, 0.07, 0, 2.38, 0.33, 0.44, 0.16).geometry
   const g = grip.attributes.position
@@ -100,7 +113,7 @@ function buildContact(kit) {
     [-0.07, 0.13, -0.07],
     [0, 0, 0],
   ])
-  const coil = group(phone, 1.7, 0.16, -0.44)
+  const coil = moving(phone, 1.7, 0.16, -0.44)
   const turns = Array.from({ length: 181 }, (_, i) => {
     const a = (i * Math.PI) / 6
     return new T.Vector3(0.105 * (1 - Math.cos(a)), (i * 1.36) / 180, 0.105 * Math.sin(a))
@@ -117,7 +130,7 @@ function buildContact(kit) {
   cylinder(phone, ink, 1.21, 0.31, 0.44, 0.085, 0.18).rotation.z = Math.PI / 2
   shade(phone, 1.62, 0, 0.28, 0.9, 1.95)
 
-  const duck = group(phone, 0, 1.38, -0.56)
+  const duck = moving(phone, 0, 1.38, -0.56)
   orb(duck, ivory, 0, 0.16, 0, 0.34, 0.19, 0.29)
   orb(duck, ivory, 0, 0.43, 0.048, 0.24, 0.235, 0.24)
   orb(duck, 0xff9a19, 0, 0.39, 0.287, 0.15, 0.048, 0.115)
@@ -125,58 +138,122 @@ function buildContact(kit) {
     orb(duck, cream, s * 0.28, 0.2, 0, 0.094, 0.1, 0.19)
     orb(duck, ink, s * 0.105, 0.48, 0.256, 0.028)
   }
-  const items = [
-    {
-      title: 'お問い合わせ',
-      body: 'お仕事のご相談やご質問は、フォームからどうぞ。',
-      href: '#contactForm',
-      link: 'フォームへ',
+  return {
+    face,
+    dial,
+    receiver,
+    duck,
+    numberAngle,
+    pose(lift, spin, peek, look) {
+      hinge.position.y = 1.52 + lift
+      hinge.rotation.z = 0.155 * lift
+      hinge.rotation.x = 0.54 * lift
+      coil.scale.y = 1 + lift / 1.36
+      duck.scale.setScalar(peek)
+      duck.rotation.y = look
+      dial.rotation.z = spin
     },
-    {
-      title: 'Instagram',
-      body: 'お急ぎのご連絡はInstagramのDMでも受け付けています。',
-      href: 'https://instagram.com/nemoteacher',
-      link: '@nemoteacher',
-    },
-    {
-      title: 'GitHub',
-      body: '開発しているアプリやツールのコードを公開しています。',
-      href: 'https://github.com/nemototea',
-      link: '@nemototea',
-    },
-    {
-      title: 'X',
-      body: 'Xでは @nemototea で活動しています。',
-      href: 'https://x.com/nemototea',
-      link: '@nemototea',
-    },
-    {
-      title: 'SoundCloud',
-      body: '音楽作品はSoundCloudにまとめています。',
-      href: 'https://soundcloud.com/spcmsc',
-      link: '@spcmsc',
-    },
-  ]
+  }
+}
+
+function buildContact(kit) {
+  const { T, ring } = kit
+  const phone = buildRedPhone(kit)
+  const { face, dial, receiver, duck, numberAngle } = phone
+  // Use the actual links, including when scripts load after the page. Miniatures
+  // and the still-image renderer only need the model.
+  const items = Array.from(document.querySelectorAll('.directory a[data-note]'), (a) => ({
+    title: a.querySelector('strong').textContent,
+    body: a.dataset.note,
+    href: a.href,
+    link: a.querySelector('span').textContent,
+  }))
+  const marker = ring(dial, 0xf16c26, 0, 0, 0.155, 0.115, 0.013)
   let last = 0,
-    changedAt = 0
+    changedAt = 0,
+    twist = 0,
+    held = false,
+    released = null
+
+  // Project the pointer onto the sloping face, even after orbiting the phone.
+  const point = new T.Vector3()
+  const inverse = face.matrixWorld.clone()
+  function angleAt(ray) {
+    inverse.copy(face.matrixWorld).invert()
+    const local = ray.clone().applyMatrix4(inverse)
+    if (Math.abs(local.direction.z) < 0.0001) return null
+    local.at((0.15 - local.origin.z) / local.direction.z, point)
+    if (Math.hypot(point.x, point.y) < 0.12) return null
+    return Math.atan2(point.y, point.x)
+  }
+  function beginDial(ray) {
+    let previous = angleAt(ray)
+    if (previous === null) return
+    const initialSpin = dial.rotation.z
+    const start = previous - initialSpin
+    const slot = Math.round(((start - numberAngle(0)) * 6) / Math.PI)
+    const number = ((slot % 12) + 12) % 12
+    const onNumbers = Math.hypot(point.x, point.y) > 0.34
+    let sweep = 0
+    held = true
+    released = null
+    twist = initialSpin
+    return {
+      move(ray) {
+        const current = angleAt(ray)
+        if (current === null) return
+        const delta = current - previous
+        sweep = Math.max(
+          -Math.PI * 1.5,
+          Math.min(Math.PI * 1.5, sweep + Math.atan2(Math.sin(delta), Math.cos(delta))),
+        )
+        previous = current
+        twist = initialSpin + sweep
+      },
+      finish(dragged, step) {
+        held = false
+        if (dragged) released = performance.now()
+        if (!dragged && number < items.length && onNumbers) return number - step
+        // Turn in either direction. A short pull advances one entry.
+        return Math.abs(sweep) < 0.15
+          ? 1
+          : -Math.sign(sweep) * Math.max(1, Math.round(Math.abs(sweep) / (Math.PI / 2)))
+      },
+    }
+  }
   return {
     items,
     parts: [face, receiver, duck],
+    beginDial,
+    hangUp: receiver,
     update({ time, open, step, motion, hover = -1 }) {
       if (last !== step) {
         last = step
         changedAt = time
       }
-      const pulse = motion ? Math.sin(Math.min(1, (time - changedAt) * 1.5) * Math.PI) : 0
+      const pulse = motion ? Math.sin(Math.min(1, Math.max(0, time - changedAt) * 1.5) * Math.PI) : 0
       const lift = open * (0.59 + (motion ? Math.sin(time * 2) * 0.032 : 0))
-      hinge.position.y = 1.52 + lift + (hover === 1 ? 0.085 : 0)
-      hinge.rotation.z = open * (0.092 + pulse * 0.024)
-      hinge.rotation.x = open * 0.32
-      coil.scale.y = 1 + lift / 1.36
-      duck.scale.setScalar(open)
-      duck.rotation.y = 0.4 + 0.6 * pulse + (motion ? 0.21 * Math.sin(time * 1.5) : 0)
-      dial.rotation.z =
-        (hover === 0 ? -0.168 : 0) - open * pulse * (0.92 + step * 0.49) - Math.sin(open * Math.PI) * 1.3
+      // A physical turn returns to its stop. A tap plays the whole motion.
+      const rest = hover === 0 ? -0.08 : 0
+      let spin = rest - open * pulse * (0.86 + step * 0.47) - Math.sin(open * Math.PI) * 1.3
+      if (held) spin = twist
+      if (released !== null) {
+        const remaining = motion ? Math.max(0, 1 - (performance.now() - released) / 440) : 0
+        spin = rest + (twist - rest) * remaining ** 2
+        if (!remaining) {
+          released = null
+          changedAt = -1
+        }
+      }
+      const a = numberAngle(step)
+      marker.visible = open > 0.65 && !!items.length
+      marker.position.set(0.485 * Math.cos(a), 0.485 * Math.sin(a), 0.155)
+      phone.pose(
+        lift + (hover === 1 ? 0.085 : 0),
+        spin,
+        open,
+        0.4 + 0.6 * pulse + (motion ? 0.21 * Math.sin(time * 1.5) : 0),
+      )
     },
   }
 }

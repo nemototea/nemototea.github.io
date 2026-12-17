@@ -20,7 +20,8 @@
     kick: 0,
   }
   const html = document.documentElement
-  let returning = 0,
+  let calling = 0,
+    returning = 0,
     lastView,
     returnView,
     passage = 0,
@@ -39,7 +40,7 @@
     routeStarted = false
   const areaEye = { zoom: 1, angle: 0, pitch: 0, x: 0, y: 0, z: 0 }
   const resetArea = () => Object.assign(areaEye, { zoom: 1, angle: 0, pitch: 0, x: 0, y: 0, z: 0 })
-  const pcApps = ['harbor', 'oneline', 'musicalc', 'lab']
+  const pcApps = ['chaskey', 'harbor', 'oneline', 'musicalc', 'lab']
   const objectPages = ['tea', 'podcast', 'effects']
   const pages = new Set(['computer', 'browser', 'terminal', ...pcApps, ...objectPages])
   const roomPage = () => {
@@ -118,7 +119,7 @@
     })
   }
   async function prepare() {
-    await Promise.all([load('reader.js?v=6'), load('screen.js'), load('objects/communication.js?v=4')])
+    await Promise.all([load('reader.js?v=8'), load('screen.js?v=2'), load('objects/communication.js?v=5')])
     screens = createInnerScreen({
       studio,
       reader,
@@ -152,15 +153,15 @@
       load('vendor/three.js'),
       load('stage.js?v=8'),
       load('woodline.js'),
-      load('props.js'),
-      load('model.js?v=8'),
+      load('props.js?v=2'),
+      load('model.js?v=9'),
       load('window.js'),
       load('family.js?v=8'),
       load('house.js'),
       load('fiat.js'),
       load('atelier.js'),
-      load('magic.js?v=8'),
-      load('secrets.js'),
+      load('magic.js?v=9'),
+      load('secrets.js?v=2'),
     ])
     model = makeStudio(THREE, canvas)
     model.update({ reveal: 0, egg: 0, time: 0, dark: false })
@@ -171,13 +172,14 @@
     lite = true
     screens?.close()
     const img = new Image()
-    img.src = new URL('room.webp?v=8', assetBase).href
+    img.src = new URL('room.webp?v=9', assetBase).href
     img.alt = '書斎、居間、アトリエのある家の全景'
     img.id = 'still'
     studio.prepend(img)
     studio.classList.add('lite')
     for (const [id, title] of Object.entries({
       computer: 'パソコン',
+      phone: '赤い電話',
       tea: '茶箱',
       radio: 'ラジオ',
       pedal: '自作ペダル',
@@ -201,6 +203,7 @@
     pin($('tea'), r.x + r.width * (compact ? 0.41 : 0.35), r.y + r.height * 0.53)
     pin($('radio'), r.x + r.width * (compact ? 0.49 : 0.4), r.y + r.height * 0.275)
     pin($('pedal'), r.x + r.width * (compact ? 0.15 : 0.177), r.y + r.height * 0.53)
+    pin($('phone'), r.x + r.width * 0.271, r.y + r.height * 0.67)
   }
   function labelExit() {
     $('leave').querySelector('span').textContent =
@@ -376,7 +379,7 @@
       ],
     }
     const [x, y, z, angle, pitch, width, height] = props[name]
-    const paperH = Math.min(h * 0.44, 355)
+    const paperH = Math.min(h * 0.44, name === 'tea' ? 164 : 355)
     const space = stacked ? h - paperH - 76 : h - 74
     const units = pc
       ? Math.min(0.755 * w, 0.94 * h, 900) / width
@@ -432,6 +435,7 @@
     Object.assign(exam, { angle: -0.08, pitch: 0.07, x: 0, y: 0, zoom: 1 })
   }
   function sync() {
+    endCall()
     const next = subject()
     if (reader.open) {
       if (next && (lite || closeup === next)) views.show(roomPage(), lite)
@@ -653,6 +657,7 @@
     }
     if (
       !returning &&
+      !calling &&
       (!states.driving || states.drivePaused || reduced.matches) &&
       passage === Number(!!secret()) &&
       now - lastChange > 520 &&
@@ -743,6 +748,21 @@
         if (!reading && !target?.hidden) target?.focus({ preventScroll: true })
         closeup = ''
       }
+    }
+    // Approach the handset without overwriting the view restored by Back.
+    if (calling) {
+      const f = smooth(clamp((now - calling) / 720, 0, 1))
+      const target = model.targets.phone
+      const close = {
+        x: target.x,
+        y: target.y + 0.08,
+        z: target.z,
+        angle: 0.52,
+        pitch: 0.4,
+        size: Math.max(2.46, (3.1 * h) / w),
+      }
+      for (const key in close) pos[key] += (close[key] - pos[key]) * f
+      states.call = Math.min(1, f * 1.8)
     }
     if (!instant) elapsed += dt
     egg += (Number(found) - egg) * ease
@@ -1135,6 +1155,22 @@
     } else viewWindow()
   }
   $('computer').onclick = () => go(states.depth ? '#room/browser' : '#room/computer')
+  let contactTimer
+  function endCall() {
+    if (!calling) return
+    clearTimeout(contactTimer)
+    calling = states.call = 0
+    studio.classList.remove('calling')
+  }
+  $('phone').onclick = () => {
+    if (!ready || returning || calling || approach || area) return
+    const url = siteWorld.url('contact/')
+    if (lite || reduced.matches) return location.assign(url)
+    calling = performance.now()
+    studio.classList.add('calling')
+    highlight()
+    contactTimer = setTimeout(() => location.assign(url), 760)
+  }
   $('radio').onclick = () => go('#room/podcast')
   $('pedal').onclick = () => go('#room/effects')
   function setNight(on, remember = true) {
@@ -1154,7 +1190,8 @@
   }
 
   function pick(x, y, touch = false) {
-    if (!ready || lite || approach || inspecting || returning || (passage > 0 && passage < 1)) return
+    if (!ready || lite || approach || calling || inspecting || returning || (passage > 0 && passage < 1))
+      return
     const id = model.pick(x, y, touch ? 9 : 5)
     return id ? $(id) : null
   }

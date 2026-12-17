@@ -18,7 +18,7 @@
     oneline: ['works', '日記をめくる', 'ページ', 'contact', '誰かに伝えたい一行', 'contact/', 'Contact'],
     contact: [
       'communication',
-      '電話機に触れる',
+      '赤い電話の受話器を取る',
       '連絡先',
       'podcast',
       '受話器から、ラジオへ',
@@ -65,7 +65,7 @@
   dialog.setAttribute('aria-label', label)
   dialog.innerHTML = `
     <canvas aria-label="ドラッグで回転、クリックで次へ" tabindex="0"></canvas>
-    <button type="button" class="exit">ページに戻る</button>
+    <button type="button" class="exit">${name === 'contact' ? '受話器を置く' : 'ページに戻る'}</button>
     <button type="button" class="flip" hidden>ひっくり返す</button>
     <button type="button" class="moon" aria-label="三日月に触れる" aria-pressed="false" hidden></button>
     <div class="story">
@@ -136,8 +136,11 @@
     }
     if (dialog.open) chapter()
   }
+  function loadObject(file) {
+    return load('objects/' + file + '.js?v=5')
+  }
   async function prepare() {
-    await Promise.all([load('vendor/three.js'), load('stage.js?v=8'), load('objects/' + file + '.js?v=4')])
+    await Promise.all([load('vendor/three.js'), load('stage.js?v=8'), loadObject(file)])
     stage = makeStage(THREE, canvas, false, true)
     front = stage.group(stage.scene)
     object = builder(name)({ ...stage, root: front })
@@ -148,7 +151,7 @@
     ray = new THREE.Raycaster()
     // An unavailable neighbour should never prevent opening the main object.
     const scripts = [load('underside.js?v=8')]
-    if (!builder(peer)) scripts.push(load('objects/' + catalog[peer][0] + '.js?v=4'))
+    if (!builder(peer)) scripts.push(loadObject(catalog[peer][0]))
     Promise.all(scripts)
       .then(() => {
         if (flat) return
@@ -165,16 +168,16 @@
     moon.setAttribute('aria-busy', 'true')
     try {
       roomReady ||= Promise.all([
-        load('model.js?v=8'),
+        load('model.js?v=9'),
         load('window.js'),
         load('family.js?v=8'),
         load('house.js'),
         load('fiat.js'),
         load('atelier.js'),
-        load('magic.js?v=8'),
+        load('magic.js?v=9'),
         load('woodline.js'),
-        load('props.js'),
-        ...(window.buildPodcast ? [] : [load('objects/communication.js?v=4')]),
+        load('props.js?v=2'),
+        ...(window.buildPodcast ? [] : [loadObject('communication')]),
       ]).then(() => deck.installRoom())
       await roomReady
       if (!reverse || !dialog.open) return
@@ -234,7 +237,11 @@
     flip.textContent = reverse ? '表に戻す' : 'ひっくり返す'
     canvas.setAttribute(
       'aria-label',
-      reverse ? 'ドラッグで回転、クリックで別のページへ' : 'ドラッグで回転、クリックで次へ',
+      reverse
+        ? 'ドラッグで回転、クリックで別のページへ'
+        : object.beginDial
+          ? 'ダイヤルを回すか、1から4の数字キーで連絡先を選択。受話器を押すと戻ります。'
+          : 'ドラッグで回転、クリックで次へ',
     )
     dirty = true
     if (!flat) stage.renderer.shadowMap.needsUpdate = true
@@ -254,7 +261,7 @@
   }
   function turn(dir) {
     if (reverse || closing) return
-    step = (step + dir + object.items.length) % object.items.length
+    step = (step + (dir % object.items.length) + object.items.length) % object.items.length
     history.replaceState(history.state, '', '#explore-' + (step + 1))
     chapter()
   }
@@ -352,7 +359,7 @@
     reverse = false
     moon.hidden = true
     dialog.close()
-    touch = null
+    cancelTouch()
     button.focus({ preventScroll: true })
   }
   function retract() {
@@ -442,6 +449,7 @@
   }
   dialog.onkeydown = (e) => {
     if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || e.isComposing) return
+    if (object.beginDial && /^[1-4]$/.test(e.key)) turn(Number(e.key) - 1 - step)
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault()
       turn(e.key === 'ArrowRight' ? 1 : -1)
@@ -451,7 +459,7 @@
       reverse ? link.click() : turn(1)
     }
   }
-  function pick(event) {
+  function aim(event) {
     const rect = canvas.getBoundingClientRect()
     ray.setFromCamera(
       {
@@ -460,6 +468,10 @@
       },
       stage.camera,
     )
+    return ray.ray
+  }
+  function pick(event) {
+    aim(event)
     const hit = ray.intersectObject(reverse ? deck.reverse : front, true).find((h) => {
       if (h.object.material === stage.soft) return false
       for (let node = h.object; node; node = node.parent) if (!node.visible) return false
@@ -476,6 +488,7 @@
   canvas.onpointerdown = (e) => {
     if (touch || e.button !== 0 || closing) return
     touch = { id: e.pointerId, x: e.clientX, y: e.clientY, angle, tilt }
+    if (!reverse && object.beginDial && pick(e) === 0) touch.dial = object.beginDial(ray.ray)
     canvas.setPointerCapture(e.pointerId)
   }
   canvas.onpointermove = (e) => {
@@ -491,6 +504,11 @@
     if (Math.hypot(dx, dy) > 5) touch.moved = true
     if (touch.moved) {
       hover = -1
+      if (touch.dial) {
+        touch.dial.move(aim(e))
+        dirty = true
+        return
+      }
       angle = touch.angle - dx * 0.009
       tilt = Math.min(1.32, Math.max(-0.2, touch.tilt + dy * 0.008))
       dirty = true
@@ -498,13 +516,16 @@
   }
   canvas.onpointerup = (e) => {
     if (touch?.id !== e.pointerId) return
-    if (!touch.moved) {
+    if (touch.dial) {
+      turn(touch.dial.finish(touch.moved, step))
+    } else if (!touch.moved) {
       const i = pick(e)
       if (i === -2) {
         touch = null
         return
       }
       if (reverse) link.click()
+      else if (object.hangUp && object.parts[i] === object.hangUp) exit()
       else if (i >= 0 && object.select) turn(object.select(i, step) - step)
       else turn(1)
     } else if (tilt <= -0.19 && touch.y - e.clientY > 105 && Math.abs(touch.x - e.clientX) < 65) invert()
@@ -514,9 +535,12 @@
     hover = -1
     dirty = true
   }
-  canvas.onpointercancel = () => {
+  function cancelTouch() {
+    touch?.dial?.finish(false, step)
     touch = null
+    dirty = true
   }
+  canvas.onpointercancel = cancelTouch
   canvas.onwheel = (e) => {
     if (!e.ctrlKey) {
       e.preventDefault()

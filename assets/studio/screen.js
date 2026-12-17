@@ -84,10 +84,11 @@ function createInnerScreen({
     const first = !button
     const launching = first && !level && !!monitor.querySelector('.nest-icon')
     if (first) {
+      const heading = '<span>Tea-Driven<br>Development<b>.</b><small>Hi, I’m nemotea.</small></span>'
       monitor.innerHTML = `
         <button class="mini-home">
-          <span class="screen-type" aria-hidden="true"><span>nemotea<b>.</b><small>Tea-Driven Development</small></span></span>
-          <span class="screen-page"><span>nemotea<b>.</b><small>Tea-Driven Development</small></span><img alt="" draggable="false" src="assets/studio/hero.webp" width="1560" height="1200"></span>
+          <span class="screen-type" aria-hidden="true">${heading}</span>
+          <span class="screen-page">${heading}<img alt="" draggable="false" src="assets/studio/hero.webp" width="1560" height="1200"></span>
         </button>
         <div class="screen-bar" hidden>
           <button type="button" class="screen-back" aria-label="ひとつ前の画面へ"><svg aria-hidden="true"><use href="#arrow"/></svg></button>

@@ -196,12 +196,21 @@ function buildRoomMagic(kit) {
         c.fillStyle = '#faf9f3'
         c.fillRect(0, 0, 400, 280)
         c.fillStyle = '#213028'
-        c.font = 'bold 34px sans-serif'
-        c.fillText((w.paperName || 'nemotea') + '.', 24, 112, 170)
+        const home = w.paper === '/'
         c.font = '14px monospace'
         c.fillText('Works   About   Contact', 171, 35)
-        c.fillStyle = '#625747'
-        for (const [i, n] of [133, 101, 123, 79].entries()) c.fillRect(25, 139 + 14 * i, n, 5)
+        if (home) {
+          c.font = 'bold 23px sans-serif'
+          c.fillText('Tea-Driven', 24, 105)
+          c.fillText('Development.', 24, 132, 156)
+          c.font = '13px monospace'
+          c.fillText('Hi, I’m nemotea.', 25, 163)
+        } else {
+          c.font = 'bold 34px sans-serif'
+          c.fillText((w.paperName || 'nemotea') + '.', 24, 112, 170)
+          c.fillStyle = '#625747'
+          for (const [i, n] of [133, 101, 123, 79].entries()) c.fillRect(25, 139 + 14 * i, n, 5)
+        }
         c.drawImage(img, 187, 59, 202, 155)
         c.fillRect(25, 245, 350, 1)
       } else {

@@ -34,9 +34,28 @@
   line-height: 1.5;
   margin-bottom: 6px;
 }
+.timeline li[id] {
+  scroll-margin-top: 2rem;
+}
 .timeline p {
   max-width: 43em;
   font-size: clamp(14px, 1.1vw, 16px);
+}
+.timeline-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5em;
+}
+.timeline .event-name {
+  margin-top: 0.65em;
+  max-width: none;
+  font-size: clamp(13px, 1vw, 15px);
+  line-height: 1.75;
+}
+.event-name span {
+  display: inline-block;
+  max-width: 100%;
+  text-wrap: balance;
 }
 .timeline a {
   display: inline-block;

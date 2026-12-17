@@ -68,7 +68,8 @@ const siteWorld = (() => {
   read()
   const home = document.getElementById('enter')
   const site = document.querySelector('.site')
-  const label = document.querySelector('h1')?.innerText.trim().replace(/\.$/, '') || 'nemotea'
+  const label =
+    document.querySelector('h1')?.textContent.trim().replace(/\s+/g, ' ').replace(/\.$/, '') || 'nemotea'
   function note(text) {
     const msg = document.getElementById('world-note')
     msg.textContent = text
@@ -183,12 +184,16 @@ const siteWorld = (() => {
     }
   }
   // Keep the original project link usable over the entire picture except the lifted corner.
-  const works = document.querySelector('.collection#apps')
-  if (works) {
-    const prints = ['harbor', 'oneline', 'tea', 'effects', 'lab']
-    const frames = [
-      ...document.querySelectorAll('#apps .project,#tea .project,#effects .project,#music a.work-note'),
-    ]
+  const frames = document.querySelectorAll('.collection [data-print]')
+  if (frames.length) {
+    // Old links to the tea collection should still lead to Chaskey.
+    function openTeaLink() {
+      if (location.hash !== '#tea') return
+      history.replaceState(history.state, '', '#chaskey')
+      document.getElementById('chaskey')?.scrollIntoView({ behavior: 'instant' })
+    }
+    window.addEventListener('hashchange', openTeaLink)
+    openTeaLink()
     const carry = document.createElement('aside')
     carry.id = 'carry'
     carry.hidden = true
@@ -196,7 +201,7 @@ const siteWorld = (() => {
     const back = carry.querySelector('a')
     back.href = url('#room')
     document.body.append(carry)
-    frames.forEach((frame, i) => {
+    frames.forEach((frame) => {
       const art = frame.querySelector('.work-art') || frame.querySelector('div')
       const name = frame.querySelector('h3').textContent
       const btn = document.createElement('button')
@@ -232,7 +237,7 @@ const siteWorld = (() => {
             ],
             { duration: 540, easing: 'ease-out' },
           )
-        set({ photo: prints[i] })
+        set({ photo: frame.dataset.print })
         back.focus({ preventScroll: true })
       }
     })

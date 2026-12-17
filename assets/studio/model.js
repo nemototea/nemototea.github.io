@@ -903,6 +903,8 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
   zone('tea', 2.46, 1.62, 1.52, 1, 1.14, 1)
   zone('tea', 2.72, 0.87, 1.47, 1.62, 1.69, 1.4, -0.17)
   zone('radio', 2.34, 4.18, -2.91, 1.12, 0.72, 0.53, 0.06)
+  const phone = props.phone
+  zone('phone', phone.position.x, phone.position.y + 0.45, phone.position.z, 1.7, 0.99, 1.1, phone.rotation.y)
   zone('pedal', -2.04, 0.22, 1.97, 0.64, 0.39, 1.03, 0.29)
   const birdZone = zone('tea', 2.44, 1.79, 1.53, 0.48, 0.47, 0.48)
   zone('bass', -3.39, 0.72, 0.77, 0.97, 1.42, 0.27, 0.97, -0.168, -0.09)
@@ -951,6 +953,7 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
   const reactions = {
     computer: [machine, keyboard, mouse],
     radio: [props.radio],
+    phone: [props.phone],
     pedal: [props.pedal],
     tea: [bath, duck],
     light: [lamp],

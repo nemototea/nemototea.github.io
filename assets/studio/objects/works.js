@@ -31,8 +31,8 @@ function buildWorks(kit) {
     clay,
   } = kit
   const items = [
-    ['アプリとWeb', 'ブラウザのタブを整理するHarborや、1行日記のOneLineを作っています。', '#apps'],
-    ['日本茶', 'お茶好きが集まるSNS「ちゃすきー」を運営しています。', '#tea'],
+    ['Web', 'お茶好きが集まるSNS「ちゃすきー」と、Chrome拡張機能のHarbor。', '#web'],
+    ['アプリ', '自分用に作った1行日記のOneLineと、音が鳴る電卓Musicalc。', '#apps'],
     ['エフェクター', 'OCHA DRIVEのつまみは、お湯の量、茶葉の量、お湯の温度です。', '#effects'],
     ['音楽', 'マイクで録った身の回りの音をサンプリングしています。', '#music'],
   ].map(([title, body, href]) => ({ title, body, href, link: '作品を見る' }))
@@ -91,32 +91,31 @@ function buildWorks(kit) {
         72,
         44,
         (c) => {
-          const duck = [
-            '       ###  ',
-            '      #ww## ',
-            '      #wbwo#',
-            '#    ##wwwoo',
-            '#w###wwww#  ',
-            ' #wwwwwww#  ',
-            '  #######   ',
-          ]
-          duck.forEach((row, y) =>
-            [...row].forEach((ch, x) => {
-              if (ch === ' ') return
-              c.fillStyle = { '#': '#142c2e', w: '#fff3ce', b: '#162122', o: '#ff8425' }[ch]
-              c.fillRect(12 + x * 4, 8 + y * 4, 4, 4)
-            }),
-          )
+          // Two chat bubbles, with a fresh shoot on the first one.
+          c.fillStyle = '#fff4cd'
+          c.fillRect(7, 7, 36, 21)
+          c.fillRect(12, 28, 6, 5)
+          c.fillStyle = '#618b41'
+          c.fillRect(16, 12, 8, 5)
+          c.fillRect(24, 16, 4, 9)
+          c.fillRect(28, 11, 7, 6)
+          c.fillStyle = '#ffd660'
+          c.fillRect(36, 20, 28, 15)
+          c.fillRect(54, 35, 5, 4)
+          c.fillStyle = '#685124'
+          for (const x of [42, 49, 56]) c.fillRect(x, 26, 3, 3)
         },
         true,
       )
       print(icon, screen, 0, 0.072, 0.122, 0.604, 0.369)
     } else if (i === 1) {
-      icon.scale.z = 0.48
-      cylinder(icon, teal, 0, -0.102, 0, 0.334, 0.42, 0.226)
-      cylinder(icon, 0x7d9d36, 0, 0.112, 0, 0.327, 0.012)
-      ring(icon, ivory, 0, 0.116, 0, 0.33, 0.024).rotation.x = Math.PI / 2
-      sprout(icon, 0, 0.12, 0, 0.51)
+      // A miniature OneLine entry on a phone.
+      box(icon, ink, 0, 0, 0, 0.5, 0.83, 0.09, 0.044)
+      box(icon, 0x4b677d, 0, 0, 0.045, 0.44, 0.74, 0.03, 0.014)
+      box(icon, ivory, 0, 0.11, 0.065, 0.35, 0.32, 0.02, 0.009)
+      box(icon, clay, 0, 0.24, 0.078, 0.35, 0.062, 0.014)
+      for (const y of [0.135, 0.06]) box(icon, teal, -0.014, y, 0.079, 0.218, 0.023, 0.014)
+      box(icon, cream, 0, -0.314, 0.065, 0.128, 0.021, 0.016)
     } else if (i === 2) {
       box(icon, clay, 0, 0, 0, 0.57, 0.77, 0.115, 0.05)
       for (const x of [-0.165, 0, 0.165])

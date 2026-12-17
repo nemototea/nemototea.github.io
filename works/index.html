@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <style>@view-transition { navigation: auto; }</style>
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <meta name="description" content="nemotea 作品集 - アプリ開発、日本茶事業、エフェクター制作、音楽制作" />
-    <meta name="keywords" content="ポートフォリオ, 音楽制作, アプリ開発, エフェクター, 日本茶, 作品集" />
+    <meta name="description" content="nemotea 作品集 - お茶のSNS「ちゃすきー」、Web・アプリ開発、エフェクター制作、音楽制作" />
+    <meta name="keywords" content="ちゃすきー, Harbor, Web, アプリ開発, エフェクター, 音楽制作, 作品集" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="nemotea" />
     <meta property="og:locale" content="ja_JP" />
@@ -13,7 +13,7 @@
     <meta property="og:title" content="Works - nemotea" />
     <meta
       property="og:description"
-      content="アプリ開発、日本茶事業、エフェクター制作、音楽制作。つくってきたものの一覧。"
+      content="お茶のSNS「ちゃすきー」、Web・アプリ開発、エフェクター制作、音楽制作。つくってきたものの一覧。"
     />
     <meta property="og:image" content="https://nemototea.github.io/assets/images/og-default.png" />
     <meta property="og:image:width" content="1200" />
@@ -23,7 +23,7 @@
     <meta name="twitter:title" content="Works - nemotea" />
     <meta
       name="twitter:description"
-      content="アプリ開発、日本茶事業、エフェクター制作、音楽制作。つくってきたものの一覧。"
+      content="お茶のSNS「ちゃすきー」、Web・アプリ開発、エフェクター制作、音楽制作。つくってきたものの一覧。"
     />
     <meta name="twitter:image" content="https://nemototea.github.io/assets/images/og-default.png" />
     <title>Works - nemotea</title>
@@ -33,8 +33,8 @@
     <link rel="stylesheet" href="../assets/css/works.css" />
     <script defer src="../assets/js/page-links.js"></script>
     <link rel="stylesheet" href="../assets/css/world.css" />
-    <script defer src="../assets/js/world.js?v=7"></script>
-    <script defer src="../assets/studio/explore.js?v=8"></script>
+    <script defer src="../assets/js/world.js?v=8"></script>
+    <script defer src="../assets/studio/explore.js?v=10"></script>
   </head>
   <body>
     <div class="site">
@@ -53,39 +53,70 @@
           <div class="intro-copy">
             <h1>Works<span>.</span></h1>
             <p>
-              アプリを作ったり、お茶のSNSを運営したり。<br />自分で組み立てたエフェクターや、身の回りの音を録って作った曲も紹介します。
+              お茶好きのためのSNS「ちゃすきー」を運営しています。<br />自作のアプリやエフェクター、身の回りの音を録って作った曲も紹介します。
             </p>
             <nav class="categories" aria-label="作品の分野">
-              <a class="text-link" href="#apps">アプリとWeb</a>
-              <a class="text-link" href="#tea">日本茶</a>
+              <a class="text-link" href="#web">Web</a>
+              <a class="text-link" href="#apps">アプリ</a>
               <a class="text-link" href="#effects">エフェクター</a>
               <a class="text-link" href="#music">音楽</a>
             </nav>
           </div>
-          <img src="../assets/studio/works.webp" width="1560" height="1200" alt="" fetchpriority="high" />
+          <img src="../assets/studio/works.webp?v=2" width="1560" height="1200" alt="" fetchpriority="high" />
         </section>
 
-        <section class="section collection" id="apps">
-          <h2>Apps &amp; Web</h2>
-          <a class="project" href="apps/harbor/index.html">
+        <section class="section collection" id="web">
+          <h2>Web</h2>
+          <a
+            class="project"
+            id="chaskey"
+            data-print="tea"
+            href="https://chaskey.net/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="work-art">
+              <img
+                src="../assets/images/works/chaskey-image.png"
+                alt="お茶のSNS「ちゃすきー」のトップページ"
+                width="2202"
+                height="1224"
+                loading="lazy"
+              />
+            </div>
+            <div class="details">
+              <small class="eyebrow">SNS / Misskey</small>
+              <h3>ちゃすきー</h3>
+              <p>
+                お茶好きが集まって、茶葉や茶器の情報を交換できるSNSです。Misskeyを使って運営していて、Fediverseのほかのサーバーともつながれます。
+              </p>
+              <span class="text-link">chaskey.net</span>
+            </div>
+          </a>
+          <a class="project" id="harbor" data-print="harbor" href="apps/harbor/index.html">
             <div class="work-art">
               <img
                 src="../assets/images/works/harbor.png"
                 alt="ブックマークと作業タブを整理するHarborのサイドパネル"
                 width="1100"
                 height="679"
+                loading="lazy"
               />
             </div>
             <div class="details">
               <small class="eyebrow">Chrome Extension</small>
               <h3>Harbor</h3>
               <p>
-                開きっぱなしのタブに、帰る場所を。いつでも戻りたいブックマークと作業中のタブを、Chromeのサイドパネルで分けて管理できます。
+                ブックマークと作業中のタブを、Chromeのサイドパネルで分けて管理できる拡張機能です。Chrome ウェブストアで公開しています。
               </p>
               <span class="text-link">詳しく見る</span>
             </div>
           </a>
-          <a class="project" href="apps/oneline/index.html">
+        </section>
+
+        <section class="section collection" id="apps">
+          <h2>Apps</h2>
+          <a class="project" data-print="oneline" href="apps/oneline/index.html">
             <div class="work-art">
               <img
                 src="../assets/images/works/oneline.png"
@@ -124,39 +155,9 @@
           </article>
         </section>
 
-        <section class="section collection" id="tea">
-          <h2>Japanese Tea</h2>
-          <a class="project" href="https://chaskey.net/" target="_blank" rel="noopener noreferrer">
-            <div class="work-art">
-              <img
-                src="../assets/images/works/chaskey-image.png"
-                alt="お茶のSNS「ちゃすきー」のトップページ"
-                width="2202"
-                height="1224"
-                loading="lazy"
-              />
-            </div>
-            <div class="details">
-              <small class="eyebrow">Misskey</small>
-              <h3>ちゃすきー</h3>
-              <p>
-                お茶好きが集まって、茶葉や茶器の情報を交換できるSNSです。Misskeyを使って運営していて、Fediverseのほかのサーバーともつながれます。
-              </p>
-              <span class="text-link">chaskey.net</span>
-            </div>
-          </a>
-          <article class="work-note">
-            <div>
-              <small class="eyebrow">E-Commerce</small>
-              <h3>Cha'sMine</h3>
-            </div>
-            <p>日本茶のオンラインショップを開発中です。</p>
-          </article>
-        </section>
-
         <section class="section collection" id="effects">
           <h2>Effects Pedals</h2>
-          <article class="project">
+          <article class="project" data-print="effects">
             <img
               class="work-art"
               src="../assets/images/works/ochadrive2.jpeg"
@@ -225,7 +226,7 @@
               >
             </div>
           </article>
-          <a class="work-note" href="../music-lab/index.html">
+          <a class="work-note" data-print="lab" href="../music-lab/index.html">
             <div>
               <small class="eyebrow">Web Audio API</small>
               <h3>Sound &amp; Theory Lab</h3>
