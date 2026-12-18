@@ -75,7 +75,14 @@ function buildLivingRoom(kit, atelier) {
     blue = 0x79bfcc
   const half = Math.PI / 2
   const floorPrint = (material, x, y, z, w, h) => {
+    // Keep the road and play mat clear of the floor at shallow viewing angles.
+    // Draw before contact shadows without writing depth through transparent texels.
+    material.polygonOffset = true
+    material.polygonOffsetFactor = -1
+    material.polygonOffsetUnits = -1
+    material.depthWrite = false
     const paper = print(room, material, x, y, z, w, h)
+    paper.renderOrder = -1
     paper.rotation.x = -half
     return paper
   }

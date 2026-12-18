@@ -152,13 +152,13 @@
     }
     await Promise.all([
       load('vendor/three.js'),
-      load('stage.js?v=8'),
+      load('stage.js?v=9'),
       load('woodline.js'),
       load('props.js?v=2'),
       load('model.js?v=11'),
       load('window.js'),
       load('family.js?v=9'),
-      load('house.js?v=2'),
+      load('house.js?v=3'),
       load('fiat.js'),
       load('atelier.js?v=2'),
       load('magic.js?v=10'),

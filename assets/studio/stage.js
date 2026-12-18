@@ -111,6 +111,11 @@ function makeStage(T, canvas, coverOnly = false, objectScene = false) {
     ctx.fillRect(0, 0, 128, 128)
   })
   soft.depthWrite = false
+  if (home) {
+    soft.polygonOffset = true
+    soft.polygonOffsetFactor = -0.5
+    soft.polygonOffsetUnits = -1
+  }
   function shade(p, x, y, z, w, d) {
     const s = print(p, soft, x, y + 0.004, z, w, d)
     s.rotation.x = -Math.PI / 2
