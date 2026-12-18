@@ -30,14 +30,19 @@
     />
     <meta name="twitter:image" content="https://nemototea.github.io/assets/images/og-default.png" />
     <link rel="canonical" href="https://nemototea.github.io/" />
-    <link rel="stylesheet" href="assets/css/main.css?v=3" />
+    <link rel="preload" href="assets/fonts/zen-kaku-gothic-new-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/css/main.css?v=4" />
     <link rel="icon" href="assets/studio/duck.svg" />
-    <link rel="stylesheet" href="assets/studio/style.css?v=10" />
+    <link rel="stylesheet" href="assets/studio/style.css?v=12" />
     <link rel="stylesheet" href="assets/studio/reader.css?v=8" />
     <script defer src="assets/js/page-links.js"></script>
-    <link rel="stylesheet" href="assets/css/world.css?v=9" />
-    <script defer src="assets/js/world.js?v=8"></script>
-    <script defer src="assets/studio/portfolio.js?v=12"></script>
+    <link rel="stylesheet" href="assets/css/world.css?v=10" />
+    <link rel="stylesheet" href="assets/css/family-traces.css" />
+    <link rel="stylesheet" href="assets/css/foyer.css" />
+    <script defer src="assets/js/world.js?v=9"></script>
+    <script defer src="assets/js/family-traces.js"></script>
+    <script defer src="assets/studio/portfolio.js?v=13"></script>
+    <script defer src="assets/studio/foyer.js"></script>
   </head>
   <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true">
@@ -51,9 +56,10 @@
           ><img src="assets/studio/duck.svg" alt="" width="50" height="40"
         /></a>
         <nav aria-label="ナビゲーション">
-          <a href="works/index.html">Works</a>
-          <a href="profile/index.html">About</a>
-          <a href="contact/index.html">Contact</a>
+          <a href="works/index.html" data-drawer="works">Works</a>
+          <a href="profile/index.html" data-drawer="about">About</a>
+          <a href="podcast/index.html" data-drawer="podcast">Podcast</a>
+          <a href="contact/index.html" data-drawer="contact">Contact</a>
         </nav>
       </header>
       <main>
@@ -121,8 +127,8 @@
         </section>
       </main>
       <footer>
-        <span>© nemotea</span><a href="https://github.com/nemototea">GitHub</a
-        ><a href="podcast/index.html">Podcast</a>
+        <span>© nemotea</span>
+        <a href="https://github.com/nemototea">GitHub</a>
       </footer>
     </div>
     <div id="studio" aria-label="nemotea の家" role="region" hidden>
@@ -176,6 +182,10 @@
           <button id="key">葉の裏の鍵</button>
           <button id="paper">机の上のページ</button>
           <button id="treasure">宝箱を開ける</button>
+          <button id="drawer-works" aria-pressed="false">Works の引き出し</button>
+          <button id="drawer-about" aria-pressed="false">About の引き出し</button>
+          <button id="drawer-podcast" aria-pressed="false">Podcast の引き出し</button>
+          <button id="drawer-contact" aria-pressed="false">Contact の引き出し</button>
           <button id="sign">ロゴを押す</button>
           <button id="boards">看板を傾ける</button>
           <button id="worker">あひるの作業を手伝う</button>

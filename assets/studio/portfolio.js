@@ -16,6 +16,7 @@
     treasure: world.treasure,
     sign: world.sign,
     boards: world.boards,
+    channel: world.channel,
     depth: 0,
     kick: 0,
   }
@@ -119,7 +120,7 @@
     })
   }
   async function prepare() {
-    await Promise.all([load('reader.js?v=8'), load('screen.js?v=2'), load('objects/communication.js?v=5')])
+    await Promise.all([load('reader.js?v=9'), load('screen.js?v=2'), load('objects/communication.js?v=5')])
     screens = createInnerScreen({
       studio,
       reader,
@@ -154,14 +155,14 @@
       load('stage.js?v=8'),
       load('woodline.js'),
       load('props.js?v=2'),
-      load('model.js?v=9'),
+      load('model.js?v=10'),
       load('window.js'),
-      load('family.js?v=8'),
-      load('house.js'),
+      load('family.js?v=9'),
+      load('house.js?v=2'),
       load('fiat.js'),
-      load('atelier.js'),
-      load('magic.js?v=9'),
-      load('secrets.js?v=2'),
+      load('atelier.js?v=2'),
+      load('magic.js?v=10'),
+      load('secrets.js?v=3'),
     ])
     model = makeStudio(THREE, canvas)
     model.update({ reveal: 0, egg: 0, time: 0, dark: false })
@@ -351,6 +352,8 @@
     cancelAnimationFrame(frame)
     studio.classList.remove('open', 'ready')
     studio.hidden = true
+    states.place = ''
+    window.familyTraces?.leave()
     $('site').inert = false
     document.documentElement.classList.remove('exploring')
     enter.focus({ preventScroll: true })
@@ -571,6 +574,9 @@
     found = world.visitor
     states.sign = world.sign
     states.boards = world.boards
+    states.channel = world.channel
+    if (reader.open && reader.dataset.view === 'podcast')
+      reader.querySelector('[data-page="' + world.channel + '"]')?.click()
     states.rug = world.rug
     states.treasure = world.treasure
     states.owner = false
@@ -829,6 +835,7 @@
   }
   function markPlace(name) {
     place = name
+    states.place = name
     for (const el of locations) el.setAttribute('aria-pressed', String(el.dataset.place === place))
   }
   function focusOn(x, y, z, angle, pitch, height, width) {
@@ -1082,6 +1089,19 @@
     hint(states.rug ? '床板の下に、はしごが続いている。' : 'じゅうたんを元に戻した。')
   }
   $('hatch').onclick = () => go('#room/basement')
+  for (const item of document.querySelectorAll('header [data-drawer]')) {
+    const name = item.dataset.drawer
+    $('drawer-' + name).onclick = () => {
+      const open = new Set(world.drawers)
+      const closing = open.delete(name)
+      if (!closing) open.add(name)
+      siteWorld.set({ drawers: [...open] })
+      lastChange = performance.now()
+      hint(
+        item.textContent + (closing ? ' の文字が元の位置に戻った。' : ' の文字が、ページの上で少し浮いた。'),
+      )
+    }
+  }
   $('treasure').onclick = () => {
     if (states.treasure) {
       location.assign(siteWorld.url('underfloor/'))

@@ -1,6 +1,14 @@
 .intro-copy {
   max-width: 29em;
 }
+.lead-work {
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 0.28em;
+}
+#chaskey {
+  scroll-margin-top: 32px;
+}
 .categories,
 .app-links {
   display: flex;

@@ -98,15 +98,15 @@ function buildSecrets({
   // Copper heating pipes with an old gate valve.
   const pipes = group(cellar, 0, 0, -2.52)
   wire(pipes, bronze, 0.13, [
-    [-3.91, 3.32, 0],
-    [2.64, 3.32, 0],
-    [3.17, 3.25, 0],
+    [-3.91, 3.78, 0],
+    [2.64, 3.78, 0],
+    [3.17, 3.71, 0],
     [3.29, 2.8, 0],
     [3.29, 0, 0],
   ])
   for (const x of [-1.35, 1.44, 2.47]) {
-    cylinder(pipes, oak, x, 3.32, 0, 0.17, 0.14).rotation.z = half
-    box(pipes, ink, x, 3.32, -0.21, 0.11, 0.32, 0.42, 0.02)
+    cylinder(pipes, oak, x, 3.78, 0, 0.17, 0.14).rotation.z = half
+    box(pipes, ink, x, 3.78, -0.21, 0.11, 0.32, 0.42, 0.02)
   }
   for (const y of [0.22, 1.72, 2.09, 2.74]) cylinder(pipes, oak, 3.29, y, 0, 0.17, 0.1)
   cylinder(pipes, ink, 3.29, 1.9, 0.17, 0.136, 0.5).rotation.x = half
@@ -120,11 +120,11 @@ function buildSecrets({
   wire(cellar, ink, 0.027, [
     [-3.9, 3.13, 2.2],
     [-2.1, 3.74, 0.95],
-    [-0.64, 4.4, -0.22],
+    [-1.29, 4.4, -0.22],
     [1.85, 3.97, -1.72],
     [3.72, 4.31, -3.09],
   ])
-  const lamp = group(cellar, -0.64, 3.85, -0.22)
+  const lamp = group(cellar, -1.29, 3.85, -0.22)
   cylinder(lamp, ink, 0, 0.29, 0, 0.035, 0.59)
   cylinder(lamp, bronze, 0, 0.056, 0, 0.117, 0.28)
   cylinder(lamp, teal, 0, -0.12, 0, 0.18, 0.23, 0.497)
@@ -134,10 +134,18 @@ function buildSecrets({
   // Tea tins, records and parcels waiting on the shelves.
   const rack = group(cellar, 0.34, 0, -2.2)
   for (const x of [-1.89, 1.89])
-    for (const z of [-0.43, 0.43]) box(rack, walnut, x, 1.27, z, 0.13, 2.54, 0.14, 0.023)
-  for (const y of [0.21, 1.26, 2.35]) box(rack, wood, 0, y, 0, 4, 0.115, 1.06, 0.018)
+    for (const z of [-0.43, 0.43]) box(rack, walnut, x, 1.68, z, 0.13, 3.36, 0.14, 0.023)
+  for (const y of [0.21, 1.24, 2.16, 3.26]) box(rack, wood, 0, y, 0, 4, 0.115, 1.06, 0.018)
+  for (let i = 0; i < 3; i++) {
+    const bundle = group(rack, (i - 1) * 1.14, 1.3, 0.07)
+    const h = [0.43, 0.64, 0.52][i]
+    box(bundle, [0xbd7540, 0xc4955a, 0xa26943][i], 0, h / 2, 0, 1, h, 0.83, 0.018)
+    box(bundle, ivory, -0.122, h * 0.57, 0.42, 0.44, 0.19, 0.014)
+    box(bundle, cream, 0.25, h / 2, 0, 0.052, h + 0.012, 0.85)
+    box(bundle, clay, -0.245, h * 0.57, 0.43, 0.09, 0.1, 0.01)
+  }
   for (let i = 0; i < 6; i++) {
-    const can = group(rack, (i - 2.5) * 0.566, 1.31, 0)
+    const can = group(rack, (i - 2.5) * 0.566, 0.27, 0)
     const c = [teal, 0x934021, 0x426765][i % 3]
     cylinder(can, c, 0, 0.38, 0, 0.241, 0.76, 0.241, 18)
     for (const y of [0.056, 0.728]) cylinder(can, brass, 0, y, 0, 0.253, 0.086, 0.253, 18)
@@ -145,26 +153,34 @@ function buildSecrets({
     box(can, clay, 0, 0.438, 0.253, 0.097, 0.118, 0.01)
     box(can, ink, 0, 0.277, 0.253, 0.114, 0.023, 0.01)
   }
-  for (const [i, section] of ['Works', 'About', 'Podcast', 'Contact'].entries()) {
-    const x = (i - 1.5) * 0.875
-    box(rack, oak, x, 0.645, 0, 0.79, 0.748, 0.869, 0.035)
-    box(rack, cream, x, 0.75, 0.437, 0.61, 0.184, 0.017)
+  // Leave the four movable trays outside the static shelf batch.
+  const drawers = ['Works', 'About', 'Podcast', 'Contact'].map((section, i) => {
+    const tray = group(basement, 0.34 + (i - 1.5) * 0.875, 2.23, -2.2)
+    box(tray, oak, 0, 0.44, 0.46, 0.835, 0.88, 0.118, 0.026)
+    box(tray, wood, 0, 0.04, 0, 0.8, 0.08, 0.92)
+    for (const s of [-1, 1]) box(tray, oak, 0.36 * s, 0.31, 0, 0.08, 0.5, 0.83)
+    box(tray, ivory, 0, 0.3, 0, 0.621, 0.43, 0.73)
+    box(tray, [teal, gold, clay, walnut][i], 0, 0.522, 0.03, 0.6, 0.015, 0.66)
+    box(tray, cream, 0, 0.576, 0.524, 0.73, 0.248, 0.018, 0.009)
     print(
-      rack,
+      tray,
       artwork(192, 52, (ctx) => {
         ctx.fillStyle = '#683424'
         ctx.textAlign = 'center'
         ctx.font = 'bold 39px "Zen Kaku Gothic New",sans-serif'
-        ctx.fillText(section, 96, 39)
+        ctx.fillText(section, 96, 39, 186)
       }),
-      x,
-      0.75,
-      0.449,
-      0.571,
-      0.157,
+      0,
+      0.576,
+      0.536,
+      0.68,
+      0.205,
     )
-    box(rack, walnut, x, 0.504, 0.44, 0.21, 0.048, 0.017)
-  }
+    box(tray, walnut, 0, 0.273, 0.539, 0.33, 0.122, 0.06, 0.016)
+    box(tray, brass, 0, 0.305, 0.585, 0.316, 0.058, 0.094, 0.015)
+    batch(tray)
+    return { tray, name: section.toLowerCase(), pull: 0 }
+  })
   function crate(x, y, z, angle) {
     const c = group(cellar, x, y, z)
     c.rotation.y = angle
@@ -482,11 +498,19 @@ function buildSecrets({
   return {
     basement,
     backstage,
+    drawers,
     update({ time = 0, dt = 0.1, motion = true, hover, states = {} }) {
       const t = motion ? time : 0
       const k = motion ? 1 - Math.exp(-dt * 10) : 1
       for (const id in over) over[id] += ((hover === id ? 1 : 0) - over[id]) * k
       if (basement.visible) {
+        for (const drawer of drawers) {
+          const selected = states.world?.drawers?.includes(drawer.name)
+          const near = hover === 'drawer-' + drawer.name
+          const target = (selected ? 0.68 : 0) + (near ? 0.1 : 0)
+          drawer.pull += (target - drawer.pull) * k
+          drawer.tray.position.z = -2.2 + drawer.pull
+        }
         opened += ((states.treasure ? 1 : 0) - opened) * k
         hinge.rotation.x = -1.63 * opened - over.treasure * (1 - opened) * (0.116 + 0.036 * Math.sin(t * 5))
         goldLight.intensity = opened * 3.33 + over.treasure * 0.62

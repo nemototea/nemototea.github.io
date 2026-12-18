@@ -16,6 +16,9 @@ const siteWorld = (() => {
     view: '',
     sign: false,
     boards: false,
+    drawers: [],
+    channel: 0,
+    lastWork: '',
     key: false,
     paper: '',
     rug: false,
@@ -33,11 +36,20 @@ const siteWorld = (() => {
         for (const field of ['night', 'weather', 'since', 'garden']) delete stored[field]
       }
       for (const field in defaults) data[field] = stored[field] ?? defaults[field]
+      if (!Array.isArray(data.drawers)) data.drawers = []
+      if (!Number.isInteger(data.channel) || data.channel < 0 || data.channel > 4) data.channel = 0
       if (legacy) sessionStorage.setItem(key, JSON.stringify(data))
     } catch {}
     paint()
   }
   function paint() {
+    html.dataset.channel = data.channel
+    for (const item of document.querySelectorAll('header [data-drawer]')) {
+      const name = item.dataset.drawer
+      const open = data.drawers.includes(name)
+      item.classList.toggle('pulled', open)
+      document.getElementById('drawer-' + name)?.setAttribute('aria-pressed', String(open))
+    }
     for (const flag of ['night', 'lost', 'sign', 'boards', 'bonus'])
       html.classList.toggle('world-' + flag, !!data[flag])
     const lamp = document.getElementById('desk-light')
@@ -66,6 +78,13 @@ const siteWorld = (() => {
     return result.href
   }
   read()
+  function rememberWork(name) {
+    if (name && name !== data.lastWork) set({ lastWork: name })
+  }
+  rememberWork(document.body.dataset.workPage)
+  document.querySelectorAll('.platforms a').forEach((link, channel) => {
+    link.addEventListener('click', () => set({ channel }))
+  })
   const home = document.getElementById('enter')
   const site = document.querySelector('.site')
   const label =
@@ -186,6 +205,16 @@ const siteWorld = (() => {
   // Keep the original project link usable over the entire picture except the lifted corner.
   const frames = document.querySelectorAll('.collection [data-print]')
   if (frames.length) {
+    // Only a deliberate visit, tap or keyboard selection reorders the box.
+    for (const work of document.querySelectorAll('[data-work]')) {
+      const remember = () => rememberWork(work.dataset.work)
+      work.addEventListener('click', remember)
+      work.addEventListener('auxclick', remember)
+    }
+    function rememberTarget() {
+      const target = document.getElementById(location.hash.slice(1))
+      rememberWork(target?.dataset.work)
+    }
     // Old links to the tea collection should still lead to Chaskey.
     function openTeaLink() {
       if (location.hash !== '#tea') return
@@ -193,7 +222,9 @@ const siteWorld = (() => {
       document.getElementById('chaskey')?.scrollIntoView({ behavior: 'instant' })
     }
     window.addEventListener('hashchange', openTeaLink)
+    window.addEventListener('hashchange', rememberTarget)
     openTeaLink()
+    rememberTarget()
     const carry = document.createElement('aside')
     carry.id = 'carry'
     carry.hidden = true
@@ -237,7 +268,7 @@ const siteWorld = (() => {
             ],
             { duration: 540, easing: 'ease-out' },
           )
-        set({ photo: frame.dataset.print })
+        set({ photo: frame.dataset.print, lastWork: frame.dataset.work })
         back.focus({ preventScroll: true })
       }
     })
@@ -283,5 +314,5 @@ const siteWorld = (() => {
       if (carry && !data.photo) carry.hidden = true
     }
   })
-  return { data, set, weather, trail, url, note }
+  return { data, set, weather, trail, url, note, rememberWork }
 })()

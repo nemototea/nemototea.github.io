@@ -23,12 +23,16 @@
     <title>Profile - nemotea</title>
     <link rel="canonical" href="https://nemototea.github.io/profile/" />
     <link rel="icon" href="../assets/studio/duck.svg" />
-    <link rel="stylesheet" href="../assets/css/main.css?v=3" />
+    <link rel="stylesheet" href="../assets/css/main.css?v=4" />
     <link rel="stylesheet" href="../assets/css/profile.css?v=2" />
     <script defer src="../assets/js/page-links.js"></script>
-    <link rel="stylesheet" href="../assets/css/world.css" />
-    <script defer src="../assets/js/world.js?v=8"></script>
-    <script defer src="../assets/studio/explore.js?v=10"></script>
+    <link rel="stylesheet" href="../assets/css/world.css?v=10" />
+    <link rel="stylesheet" href="../assets/css/family-traces.css" />
+    <link rel="stylesheet" href="../assets/css/foyer.css" />
+    <script defer src="../assets/js/world.js?v=9"></script>
+    <script defer src="../assets/js/family-traces.js"></script>
+    <script defer src="../assets/studio/explore.js?v=11"></script>
+    <script defer src="../assets/studio/foyer.js"></script>
   </head>
   <body>
     <div class="site">
@@ -37,9 +41,10 @@
           <img src="../assets/studio/duck.svg" alt="" width="50" height="40" />
         </a>
         <nav aria-label="ナビゲーション">
-          <a href="../works/index.html">Works</a>
-          <a href="../profile/index.html" aria-current="page">About</a>
-          <a href="../contact/index.html">Contact</a>
+          <a href="../works/index.html" data-drawer="works">Works</a>
+          <a href="../profile/index.html" aria-current="page" data-drawer="about">About</a>
+          <a href="../podcast/index.html" data-drawer="podcast">Podcast</a>
+          <a href="../contact/index.html" data-drawer="contact">Contact</a>
         </nav>
       </header>
       <main>
@@ -181,7 +186,6 @@
       <footer>
         <span>© nemotea</span>
         <a href="https://github.com/nemototea">GitHub</a>
-        <a href="../podcast/index.html">Podcast</a>
       </footer>
     </div>
     <script type="application/ld+json">

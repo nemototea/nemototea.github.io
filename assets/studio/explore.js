@@ -111,6 +111,7 @@
     reverse = false,
     progress = 0,
     closing = 0,
+    refiled = false,
     dirty = true
   const builder = (key) => window['build' + key[0].toUpperCase() + key.slice(1)]
   function load(src) {
@@ -137,7 +138,7 @@
     if (dialog.open) chapter()
   }
   function loadObject(file) {
-    return load('objects/' + file + '.js?v=5')
+    return load('objects/' + file + '.js?v=6')
   }
   async function prepare() {
     await Promise.all([load('vendor/three.js'), load('stage.js?v=8'), loadObject(file)])
@@ -168,13 +169,13 @@
     moon.setAttribute('aria-busy', 'true')
     try {
       roomReady ||= Promise.all([
-        load('model.js?v=9'),
+        load('model.js?v=10'),
         load('window.js'),
-        load('family.js?v=8'),
-        load('house.js'),
+        load('family.js?v=9'),
+        load('house.js?v=2'),
         load('fiat.js'),
-        load('atelier.js'),
-        load('magic.js?v=9'),
+        load('atelier.js?v=2'),
+        load('magic.js?v=10'),
         load('woodline.js'),
         load('props.js?v=2'),
         ...(window.buildPodcast ? [] : [loadObject('communication')]),
@@ -217,6 +218,8 @@
             link: title + ' をのぞく',
           }
         : object.items[step]
+    if (!reverse && name === 'podcast' && siteWorld.data.channel !== step) siteWorld.set({ channel: step })
+    if (item.work && item.work !== siteWorld.data.lastWork) siteWorld.set({ lastWork: item.work })
     find('h2').textContent = item.title
     find('p').textContent = item.body
     if (reverse && find('.turn').contains(document.activeElement)) flip.focus({ preventScroll: true })
@@ -265,6 +268,12 @@
     history.replaceState(history.state, '', '#explore-' + (step + 1))
     chapter()
   }
+  // The cover always starts with the pink Chaskey file. When a different
+  // illustration is on top, blend it in before the camera begins to turn.
+  function coverBlend(t) {
+    button.style.visibility = t < 1 ? 'visible' : ''
+    canvas.style.opacity = t < 1 ? t : ''
+  }
   function draw(now) {
     if (!dialog.open || flat) return
     // The first rAF timestamp can precede showModal() within the same frame.
@@ -281,7 +290,9 @@
       : motion
         ? Math.min(1, Math.max(0, (now - start) / 920))
         : 1
-    const open = t * t * (3 - 2 * t)
+    if (refiled && (t < 0.125 || canvas.style.opacity)) coverBlend(8 * t)
+    const travel = refiled ? Math.max(0, (8 * t - 1) / 7) : t
+    const open = travel * travel * (3 - 2 * travel)
     const delta = Math.min(0.1, (now - last) / 1000)
     if (t === 1 && !dirty && !touch && delta < 0.032) return
     if (t === 1) dialog.classList.remove('opening')
@@ -357,6 +368,7 @@
     cancelAnimationFrame(frame)
     closing = 0
     reverse = false
+    if (refiled) coverBlend(1)
     moon.hidden = true
     dialog.close()
     cancelTouch()
@@ -382,7 +394,7 @@
     closing = performance.now()
     dialog.classList.add('opening')
   }
-  async function sync() {
+  async function sync(resume = false) {
     const match = location.hash.match(/^#explore-(\d+)$/)
     if (!match) {
       retract()
@@ -404,6 +416,18 @@
     if (location.hash !== match[0]) return
     if (closing) close()
     step = (Number(match[1]) - 1 + object.items.length) % object.items.length || 0
+    if (name === 'works') {
+      // Only resume a previous selection when the cover itself was pressed.
+      // Deep links, Back and Forward always name the exact tab to display.
+      if (resume === true) {
+        step = object.recent(siteWorld.data.lastWork)
+        history.replaceState(history.state, '', '#explore-' + (step + 1))
+      }
+      if (!dialog.open) {
+        object.file(step, siteWorld.data.lastWork)
+        refiled = object.items[step].work !== 'chaskey'
+      }
+    }
     resetView()
     reverse = false
     progress = 0
@@ -422,8 +446,9 @@
   }
   button.onclick = () => {
     if (button.hasAttribute('aria-busy')) return
-    history.pushState({ exploring: true }, '', '#explore-1')
-    sync()
+    const channel = name === 'podcast' ? siteWorld.data.channel : 0
+    history.pushState({ exploring: true }, '', '#explore-' + (channel + 1))
+    sync(true)
   }
   dialog.oncancel = (e) => {
     e.preventDefault()

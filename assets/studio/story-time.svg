@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 218 94" fill="none" stroke="#416a69" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.8">
+  <!-- A margin sketch from みずいろの車. -->
+  <g stroke="#69b8d3" stroke-width="6">
+    <path d="M18 56l17-15-18 24 31-24-18 22 27-19-16 20 25-20-14 21 27-21-15 19 22-15-12 15 19-10-6 12 9-3"/>
+    <path d="M30 43l9-16M44 22q14-9 28 3l11 15"/>
+  </g>
+  <path d="M17 72 12 57Q9 45 28 41c4-15 10-23 23-25 15-3 27 10 33 24q22 4 18 26l-9 4M74 72l-33 1M22 69l-8 2M33 40q5-18 18-17l1 17zM60 22q9 2 17 18l-17 1zM64 51h6"/>
+  <path stroke-width="5.5" d="M40 69q3 10-8 11c-14 2-14-19-1-19 7-1 10 4 9 10m50-7q7 12-3 14C75 82 70 65 81 61q9-2 10 7"/>
+  <path stroke="#e89128" stroke-width="5" d="M95 52l4 2"/>
+  <path stroke-width="2" d="M3 47l7-2M1 56h4M5 69h3M21 86l72-2"/>
+  <path stroke="#efa537" stroke-width="7" d="M138 62q10 11 26-1m24-22 13 2"/>
+  <path d="M116 37q16 10 31 5c-3-40 44-40 43-9l14 7q7 4-15 6 0 27-27 30c-29 3-43-10-46-39zM130 50q19 1 31-1 1 20-20 14"/>
+  <path stroke="#5a995c" d="M164 15Q142 10 146 3q14 1 18 12q4-12 16-12-3 9-16 12Z"/>
+  <path stroke-width="6" d="M177 30v1"/>
+  <path stroke-width="2.6" d="M124 81q9-2 20 0m12 2q14-4 26 0m10-3 10-2M207 29l6-5m-7 12 9-1"/>
+</svg>

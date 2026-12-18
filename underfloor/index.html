@@ -11,12 +11,12 @@
     <meta name="robots" content="noindex" />
     <title>床下写真館 | nemotea</title>
     <link rel="icon" href="../assets/studio/duck.svg" />
-    <link rel="stylesheet" href="../assets/css/main.css?v=3" />
-    <link rel="stylesheet" href="../assets/css/world.css" />
-    <link rel="stylesheet" href="album.css" />
+    <link rel="stylesheet" href="../assets/css/main.css?v=4" />
+    <link rel="stylesheet" href="../assets/css/world.css?v=10" />
+    <link rel="stylesheet" href="album.css?v=2" />
     <script defer src="../assets/js/page-links.js"></script>
-    <script defer src="../assets/js/world.js?v=8"></script>
-    <script defer src="album.js"></script>
+    <script defer src="../assets/js/world.js?v=9"></script>
+    <script defer src="album.js?v=2"></script>
   </head>
   <body data-vault>
     <div class="site">
@@ -29,7 +29,11 @@
       <main>
         <div class="title">
           <h1>床下写真館<span>.</span></h1>
-          <p>じゅうたんの下まで、ようこそ。<br />写真の裏に、あひるの走り書きが残っています。</p>
+          <p>
+            じゅうたんの下まで、ようこそ。<br />
+            写真を裏返すと、あひるの走り書き。<br />
+            家じゅうの秘密は、<a href="#notebook">あひるの手帖</a>に。
+          </p>
         </div>
         <div class="prints">
           <button type="button" aria-pressed="false">
@@ -42,7 +46,7 @@
               />はじめての一軒家</span
             >
             <span class="reverse"
-              >屋根をのせる係がひとり。<br />拍手する係がひとり。<br />片づける係は、まだいない。</span
+              >上の子が、積み木に赤い屋根。<br />下の子が、ぱちぱちぱち。<br />お片づけ？　ふたりとも、<br />もう次の家を建ててる。</span
             >
           </button>
           <button type="button" aria-pressed="false">
@@ -55,7 +59,7 @@
               />落としもの</span
             >
             <span class="reverse"
-              >赤い実だと思ったら、<br />名前の最後についてるやつだ。<br />くちばしで届けにいきます。</span
+              >赤い実だと思ったら、<br />Development の最後の点だ。<br />くちばしで届けにいきます。</span
             >
           </button>
           <button type="button" aria-pressed="false">
@@ -85,6 +89,219 @@
             >
           </button>
         </div>
+        <section class="notebook" id="notebook" aria-labelledby="notebook-title">
+          <div class="binding">
+            <img src="../assets/studio/duck.svg" alt="" width="50" height="40" />
+            <h2 id="notebook-title">あひるの手帖</h2>
+          </div>
+          <div class="instructions">
+            <p>気になる行をひらくと、答えが読めます。</p>
+            <button id="toggle-notes" type="button" hidden>ぜんぶひらく</button>
+          </div>
+          <h3>紙の上と、紙の向こう</h3>
+          <details id="desklamp">
+            <summary>ライトの明かりはどこまで届く？</summary>
+            <p>
+              <a href="../index.html">トップ</a>の赤いライトを押してから、パソコンを押して書斎へ。
+              部屋も夜になる。書斎のライトで昼に戻すと、ほかのページにも朝が来る。
+            </p>
+          </details>
+          <details id="lost-dot">
+            <summary>転がったピリオドの拾い方</summary>
+            <p>
+              トップの「Development」の赤い点を押す。書斎の窓に赤い太陽が昇る。床にも赤い玉がひとつ。
+              まず玉を転がす。茶箱の湯のみを押して、あひるが飛び出したら手帖を閉じ、もう一度玉に触れる。
+              トップに帰ると点が元に戻っている。
+            </p>
+            <p>湯のみのあひるだけを連れて帰ることもできる。もう一度湯のみを押すとお留守番。</p>
+          </details>
+          <details id="rain">
+            <summary>湯気ひとつで、雨のち虹</summary>
+            <p>
+              トップのお茶の湯気を指で押すか、マウスでくるくるかき混ぜる。書斎で窓を押して外を眺めよう。
+              雨が降り始めて約30秒で虹がかかる。鉢植えには花も咲く。
+            </p>
+          </details>
+          <details id="paper">
+            <summary>いま読んでいたページが、机の上に</summary>
+            <p>
+              トップや作品ページの右下、紙のめくれたところを押すか、つまんで引く。
+              居間の小さな机に落ちた紙を押すと、もとのページへ戻れる。
+            </p>
+          </details>
+          <details id="postcards">
+            <summary>窓の外に茶畑を持ち帰る</summary>
+            <p>
+              <a href="../works/index.html#chaskey">Works のちゃすきー</a>の写真の右上をはがして「部屋へ持ち帰る」。
+              居間の机の写真を押すかドラッグしてみよう。書斎の窓まで飛んでいく。窓をもう一度押すと元の景色に戻る。
+            </p>
+            <p>
+              ほかにも Harbor は港、OneLine はノート、OCHA DRIVE は回路、Sound &amp; Theory Lab は音の景色。
+              写真の代わりに、窓のほうを押してもいい。
+            </p>
+          </details>
+
+          <h3>書斎のパソコン</h3>
+          <details id="journal">
+            <summary>OneLine に書くと本当になる言葉</summary>
+            <p>
+              <a href="../index.html#room/study">書斎</a>のパソコンで OneLine を開き、「試す」を押す。
+              好きな言葉を入れて「記録する」を押したら、「部屋に戻る」で確かめよう。ひとつの文にいくつか混ぜてもいい。
+            </p>
+            <dl>
+              <dt>雨・雪・晴れ</dt><dd>窓の天気が変わる。雨は鉢植えの鍵にも効く。</dd>
+              <dt>夜・星／朝・昼</dt><dd>部屋が夜になる。「朝」か「昼」で明るくなる。</dd>
+              <dt>旅・旅行</dt><dd>居間に旅行かばんが現れる。</dd>
+              <dt>あひる・アヒル</dt><dd>書斎の床に一羽。書き直して記録するたび、四羽まで増える。</dd>
+              <dt>夢</dt><dd>マグカップ、椅子、ベースが浮かぶ。「起きた」「目覚めた」で着地。</dd>
+              <dt>花</dt><dd>鉢植えがいっせいに咲く。床の鉢の下も調べよう。</dd>
+              <dt>お茶・緑茶</dt><dd>机のマグカップから湯気が立ちのぼる。</dd>
+            </dl>
+            <p>英語でも通じる言葉は rain、snow、sunny、night、morning、trip、duck、dream、flower、tea。</p>
+            <p>書いた一行は保存されない。言葉の魔法も家を出るか、再読み込みすると解ける。</p>
+          </details>
+          <details id="nest">
+            <summary>パソコンの中にも、パソコン</summary>
+            <p>
+              <a href="../index.html#room/computer">デスクトップ</a>の壁紙のあひるを押すと「Web」が現れる。
+              開いた先の小さなパソコンを押して、画面の奥へ。「この部屋へ」でその階の家に入れる。
+            </p>
+            <p>
+              2台目は時計が逆回り。3台目は窓の外が逆さま。4台目では物が宙に浮く。
+              5台目では椅子の上を見て。もう一度奥へ進んで、最後のひと言を押すと、トップ左上のあひるが二羽になる。
+            </p>
+          </details>
+          <details id="apps">
+            <summary>小さな画面で試せること</summary>
+            <p>
+              パソコンのアプリを開いて「試す」。Harbor では星でタブを引っ越し、Musicalc では電卓で計算、
+              Sound Lab では波の形や周波数を変えられる。ちゃすきーの「サイトへ」は本物のSNSにつながる。
+            </p>
+          </details>
+
+          <h3>家族のいるところ</h3>
+          <details id="family">
+            <summary>積み木の家と、四人の返事</summary>
+            <p>
+              <a href="../index.html#room/living">居間</a>で積み木のそばの上の子を押すと、屋根をのせてくれる。
+              下の子にも手を振ってみよう。お母さんに触れるとお茶でひと休み。本を持ったねもとを押すと About が開く。
+            </p>
+            <p>みかんがのった丸テーブルを押すと、くるり。ミニカーの車庫に触れると、車が一斉に前へ出る。</p>
+          </details>
+          <details id="ride">
+            <summary>水色の車が紙の上を走った証拠</summary>
+            <p>
+              フィアットか画面上の車の絵を押すと、子どものドライブを追いかけられる。もう一度押すと一時停止、もう一度で出発。
+              走ったあとにサイトへ戻ると、左の余白にしばらくタイヤの跡が残る。
+            </p>
+            <p>動きを減らす設定では、押すたびに次のカーブへ進む。一周したら、もう一度押して車を降りよう。</p>
+          </details>
+          <details id="illustration">
+            <summary>描きかけの絵本、三度目の空</summary>
+            <p>
+              <a href="../index.html#room/atelier">アトリエ</a>の原稿に触れるたび、「丘の道」「雨の橋」「星の町」とページが変わる。
+              同じ絵が居間の絵本とテレビにも届く。テレビを押すと、ドライブ、絵本、星空のゲームの順に切り替わる。
+            </p>
+            <p>
+              いったん居間などに移ってアトリエを再訪すると、二度目には気球や虹、流れ星。三度目には小さなあひるも仲間入り。
+              本棚やショートケーキを押すと、お母さんの休憩場所も変わる。
+            </p>
+          </details>
+          <details id="story">
+            <summary>絵本から抜け出した落書き</summary>
+            <p>
+              居間のじゅうたんの絵本に触れて、親子の読み聞かせが始まるのを待つ。
+              その間にねもとを押すか、サイトに戻って About へ。見出しの横に、水色の車とあひるが少しの間だけ現れる。
+            </p>
+          </details>
+
+          <h3>棚と机と、ページの裏</h3>
+          <details id="props">
+            <summary>書斎の小物、どこまで触れる？</summary>
+            <p>
+              ベースは手に取って回転・拡大できる。レコードは回り、時計は日本時間を教えてくれる。
+              壁の絵は三種類。机の引き出し、椅子、マグカップ、床・机・棚の鉢植えにも触ってみよう。
+            </p>
+            <p>
+              足元のエフェクターには三つのつまみ。「お湯の量」は音量、「茶葉の量」はゲイン、「お湯の温度」はトーン。
+              ほかのペダルは製作記の目次から読める。
+            </p>
+          </details>
+          <details id="tuning">
+            <summary>ラジオは二つ、選局はひとつ</summary>
+            <p>
+              <a href="../podcast/index.html">Podcast</a>のラジオで好きな局を選んでから、書斎の棚のラジオを開く。
+              針は同じ場所を指している。逆も試せる。五つ目の局、LISTEN ではお茶の話を文字で読める。
+            </p>
+          </details>
+          <details id="objects">
+            <summary>動く挿絵と、覚えている整理箱</summary>
+            <p>
+              トップのパソコンとライト、<a href="../works/index.html">Works</a>のファイル、About のあひる、
+              Podcast の針、Contact の受話器。少し待つか、そっとカーソルを近づけてみよう。
+            </p>
+            <p>
+              整理箱ではファイルの色や小さな絵が目印。初めはちゃすきーが顔を出している。
+              気になる作品を開いてから箱に戻ると、最後に見た作品が手前に来る。
+            </p>
+          </details>
+          <details id="phone">
+            <summary>赤い電話のダイヤル</summary>
+            <p>
+              書斎のソファの隣の電話は <a href="../contact/index.html">Contact</a> に通じている。
+              ページで受話器を上げ、数字を押すかダイヤルを回す。1 は Instagram、2 は X、3 は GitHub、4 は SoundCloud。
+              数字キーでも選べる。受話器を押して元のページへ。
+            </p>
+          </details>
+          <details id="reverse">
+            <summary>模型をひっくり返すと一周できる</summary>
+            <p>
+              各ページの挿絵を押して模型を開き、上にスワイプするか「ひっくり返す」を押す。
+              裏の小さな模型に触れて、次のページへ。
+            </p>
+            <p class="route">
+              Works → Harbor → OneLine → Contact → Podcast → NBC 2026 → About → Sound &amp; Theory Lab → Works
+            </p>
+            <p>途中で裏側の三日月を押すと、小さな夜の書斎が出現。「部屋に入る」で中へ入れる。</p>
+          </details>
+
+          <h3>床下と舞台裏</h3>
+          <details id="chest">
+            <summary>この写真館への帰り道</summary>
+            <p>
+              書斎のじゅうたんのめくれた端を押すか引っぱり、はしごで地下へ。宝箱を開けて、浮かんだ封筒に触れる。
+              写真は一枚ずつ押すと、裏のメモが読める。もう一度押せば表に戻る。
+            </p>
+          </details>
+          <details id="drawers">
+            <summary>地下の引き出しは、どこにつながる？</summary>
+            <p>
+              <a href="../index.html#room/basement">地下室</a>の棚の四つの引き出し。好きな名前の取っ手を押してサイトに戻ると、
+              同じ名前の文字がページの上で浮いている。引き出しをもう一度押して閉じれば元どおり。
+            </p>
+          </details>
+          <details id="brass-key">
+            <summary>鉢植えに隠した真鍮の鍵</summary>
+            <p>
+              トップの湯気で雨を降らせてから、書斎の床にある鉢植えを揺らす。出てきた鍵を押すと、家が回って舞台裏へ。
+              一度鍵を取れば、次からは同じ鉢植えを押すだけ。部屋の視点を横に回し切っても入れる。
+            </p>
+          </details>
+          <details id="backstage">
+            <summary>看板の傾きと、あひるの図面</summary>
+            <p>
+              舞台裏の大きな看板を押すとトップの見出しが傾く。下の看板はどちらを押しても、上の Podcast と下の GitHub が反対向きに傾く。
+              まっすぐに戻したいときは、同じ看板をもう一度。
+            </p>
+            <p>
+              トップでマウスを動かしてから舞台裏へ。ヘルメットのあひるを押して、足元の図面をのぞこう。
+              赤い線は、さっき自分で描いた線。
+            </p>
+          </details>
+          <p class="colophon">
+            ページを行き来するときは同じタブで。模型の仕掛けは、3Dを表示できるブラウザで遊べます。
+          </p>
+        </section>
       </main>
       <footer><span>© nemotea</span><a class="text-link" href="../index.html#room">部屋へ上がる</a></footer>
     </div>

@@ -145,6 +145,7 @@ function createRoomReader({
   }
   function showApp(key) {
     const app = apps[key]
+    siteWorld.rememberWork(key)
     monitor.innerHTML = `
       <div class="desk-bar">
         <button class="close-file" aria-label="デスクトップに戻る"><span aria-hidden="true">×</span></button>
@@ -251,6 +252,8 @@ function createRoomReader({
     const body = notes.querySelector('.detail')
     const select = (index) => {
       states[guide.key] = index
+      if (radio && siteWorld.data.channel !== index) siteWorld.set({ channel: index })
+      if (effects) siteWorld.rememberWork(['effects', 'od3', 'mxr'][index])
       const [_, title, copy, target, href] = guide.pages[index]
       buttons.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === index)))
       notes.querySelector('header span').textContent = radio
@@ -260,7 +263,7 @@ function createRoomReader({
         ${effects && !index ? '<div class="knobs"></div>' : ''}
         ${effects ? `<img src="assets/images/works/${target}" alt="${title}の実物">` : ''}
         <div class="app-links">${effects ? link(['製作一覧', 'works/index.html#effects']) : link([target, href])}
-        ${radio ? link(['番組のページ', 'podcast/index.html']) : ''}</div>`
+        ${radio ? '<a href="podcast/index.html">番組のページ</a>' : ''}</div>`
       if (effects && !index) {
         const knobs = body.querySelector('.knobs')
         const functions = ['音量', 'ゲイン', 'トーン']

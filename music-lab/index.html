@@ -33,25 +33,30 @@
     />
     <meta name="twitter:image" content="https://nemototea.github.io/assets/images/og-default.png" />
     <title>Sound &amp; Theory Lab - nemotea</title>
-    <link rel="stylesheet" href="../assets/css/main.css?v=3" />
+    <link rel="stylesheet" href="../assets/css/main.css?v=4" />
     <link rel="icon" href="../assets/studio/duck.svg" />
     <link rel="canonical" href="https://nemototea.github.io/music-lab/" />
     <link rel="stylesheet" href="../assets/css/music-lab.css" />
     <script defer src="../assets/js/page-links.js"></script>
-    <link rel="stylesheet" href="../assets/css/world.css" />
-    <script defer src="../assets/js/world.js?v=8"></script>
-    <script defer src="../assets/studio/explore.js?v=10"></script>
+    <link rel="stylesheet" href="../assets/css/world.css?v=10" />
+    <link rel="stylesheet" href="../assets/css/family-traces.css" />
+    <link rel="stylesheet" href="../assets/css/foyer.css" />
+    <script defer src="../assets/js/world.js?v=9"></script>
+    <script defer src="../assets/js/family-traces.js"></script>
+    <script defer src="../assets/studio/explore.js?v=11"></script>
+    <script defer src="../assets/studio/foyer.js"></script>
   </head>
-  <body>
+  <body data-work-page="lab">
     <div class="site">
       <header>
         <a href="../index.html" class="brand" aria-label="nemotea ホーム">
           <img src="../assets/studio/duck.svg" alt="" width="50" height="40" />
         </a>
         <nav aria-label="ナビゲーション">
-          <a href="../works/index.html" aria-current="location">Works</a>
-          <a href="../profile/index.html">About</a>
-          <a href="../contact/index.html">Contact</a>
+          <a href="../works/index.html" aria-current="location" data-drawer="works">Works</a>
+          <a href="../profile/index.html" data-drawer="about">About</a>
+          <a href="../podcast/index.html" data-drawer="podcast">Podcast</a>
+          <a href="../contact/index.html" data-drawer="contact">Contact</a>
         </nav>
       </header>
       <main>
@@ -299,7 +304,6 @@
       <footer>
         <span>© nemotea</span>
         <a href="https://github.com/nemototea">GitHub</a>
-        <a href="../podcast/index.html">Podcast</a>
       </footer>
     </div>
     <script>

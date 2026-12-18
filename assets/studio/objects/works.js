@@ -33,8 +33,8 @@ function buildWorks(kit) {
   const items = [
     ['Web', 'お茶好きが集まるSNS「ちゃすきー」と、Chrome拡張機能のHarbor。', '#web'],
     ['アプリ', '自分用に作った1行日記のOneLineと、音が鳴る電卓Musicalc。', '#apps'],
-    ['エフェクター', 'OCHA DRIVEのつまみは、お湯の量、茶葉の量、お湯の温度です。', '#effects'],
-    ['音楽', 'マイクで録った身の回りの音をサンプリングしています。', '#music'],
+    ['エフェクター', '自作のOCHA DRIVE、改造したOD-3、キットから組んだDistortion+。', '#effects'],
+    ['音楽', '身近な音を録って作った曲と、波形や音程を試せるSound & Theory Lab。', '#music'],
   ].map(([title, body, href]) => ({ title, body, href, link: '作品を見る' }))
   const brass = 0xd39943,
     pine = 0x145147
@@ -64,27 +64,75 @@ function buildWorks(kit) {
   box(root, 0xae692f, 0, 0.366, 0.99, 0.83, 0.092, 0.14, 0.042)
   box(root, brass, 0, 0.398, 1.035, 0.83, 0.066, 0.146, 0.03)
 
-  const cards = [0xe89e30, 0x80ae62, 0xeb6745, 0x4a9992].map((color, i) => {
-    const card = group(root, 0, 0, 0.51 - i * 0.353)
-    const tab = -0.864 + i * 0.575
-    box(card, color, 0, -0.63, 0, 2.31, 1.26, 0.082, 0.04)
-    box(card, color, tab, 0.039, 0, 0.548, 0.28, 0.081, 0.04)
+  // A rounded tab, indexed by chapter even when the folders have been re-filed.
+  const stock = [
+    { chaskey: ['ちゃすきー', 0xe85378], harbor: ['Harbor', 0x348eae] },
+    { oneline: ['OneLine', 0x78a64f], musicalc: ['Musicalc', 0x7c70b4] },
+    { effects: ['OCHA DRIVE', 0xe85b33], od3: ['OD-3 MOD', 0xedaa23], mxr: ['Distortion+', 0xd99c37] },
+    { music: ['音楽作品', 0x348b84], lab: ['Sound &\nTheory Lab', 0x456e9a] },
+  ]
+  const hit = new kit.T.MeshBasicMaterial({
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    side: kit.T.DoubleSide,
+  })
+  const cards = stock.map((projects, i) => {
+    const card = group(root)
+    const tab = group(card)
+    const folder = box(card, cream, 0, -0.63, 0, 2.31, 1.26, 0.082, 0.04)
+    const edge = box(tab, cream, 0, 0.054, 0, 0.548, 0.31, 0.081, 0.04)
+    // Keep the small tab under the pointer even after the card has lifted.
+    print(tab, hit, 0, 0.079, 0.046, 0.614, 0.545)
     box(card, cream, 0, -0.667, 0.044, 2.15, 1.172, 0.034, 0.016)
-    for (let j = 0; j < 3; j++)
-      box(card, 0xd6b98e, 0.55, -0.32 - j * 0.134, 0.065, 0.75 - j * 0.12, 0.032, 0.01)
-    const number = artwork(145, 64, (c) => {
-      c.fillStyle = '#fffbe2'
-      c.textAlign = 'center'
-      c.font = 'bold 52px monospace'
-      c.fillText('0' + (i + 1), 72, 51)
+    const slip = artwork(430, 110, () => {})
+    print(card, slip, 0.526, -0.315, 0.064, 0.955, 0.245)
+    for (let j = 0; j < 2; j++)
+      box(
+        card,
+        0xd6b98e,
+        0.18 + (0.79 - j * 0.22) / 2,
+        -0.524 - j * 0.112,
+        0.065,
+        0.79 - j * 0.22,
+        0.028,
+        0.01,
+      )
+    const number = artwork(248, 94, (c) => {
+      c.fillStyle = '#fff7da'
+      c.font = 'bold 80px monospace'
+      c.fillText('0' + (i + 1), 122, 76)
+      // Chat bubble, notebook, three knobs and a record.
+      if (i === 0) {
+        c.fillRect(14, 20, 80, 48)
+        c.fillRect(28, 64, 15, 14)
+        for (let n = 0; n < 3; n++) c.clearRect(26 + 23 * n, 38, 10, 11)
+      } else if (i === 1) {
+        c.fillRect(23, 13, 56, 70)
+        c.clearRect(30, 24, 43, 8)
+        c.clearRect(30, 43, 31, 7)
+      } else if (i === 2) {
+        for (let n = 0; n < 3; n++) {
+          const y = [38, 9, 58][n]
+          c.fillRect(24 + 30 * n, 12, 6, 70)
+          c.fillRect(16 + 30 * n, y, 22, 20)
+        }
+      } else {
+        c.beginPath()
+        c.arc(54, 47, 37, 0, 2 * Math.PI)
+        c.arc(54, 47, 14, 0, 2 * Math.PI)
+        c.fill('evenodd')
+      }
     })
-    print(card, number, tab, 0.071, 0.042, 0.36, 0.158)
+    print(tab, number, 0, 0.091, 0.042, 0.477, 0.18)
     const icon = group(card, -0.48, -0.532, 0.089)
+    const badges = Object.fromEntries(Object.keys(projects).map((key) => [key, group(icon)]))
+    let accent
     if (i === 0) {
       box(icon, wood, 0, 0, 0, 0.85, 0.716, 0.075, 0.037)
       box(icon, ivory, 0, 0.02, 0.024, 0.83, 0.7, 0.1, 0.05)
       box(icon, ink, 0, 0.072, 0.084, 0.675, 0.43, 0.04, 0.02)
-      box(icon, teal, 0, 0.071, 0.104, 0.607, 0.37, 0.03, 0.014)
+      accent = box(icon, teal, 0, 0.071, 0.104, 0.607, 0.37, 0.03, 0.014)
       box(icon, clay, -0.251, -0.223, 0.084, 0.103, 0.091, 0.03, 0.014)
       box(icon, ink, 0.135, -0.222, 0.084, 0.32, 0.028, 0.019)
       const screen = artwork(
@@ -107,50 +155,126 @@ function buildWorks(kit) {
         },
         true,
       )
-      print(icon, screen, 0, 0.072, 0.122, 0.604, 0.369)
+      print(badges.chaskey, screen, 0, 0.072, 0.122, 0.604, 0.369)
+      const beacon = artwork(
+        72,
+        44,
+        (c) => {
+          c.fillStyle = '#a7e0df'
+          c.fillRect(0, 32, 72, 12)
+          c.fillStyle = '#fff4cd'
+          c.fillRect(29, 10, 14, 24)
+          c.fillStyle = '#e85b33'
+          c.fillRect(29, 20, 14, 8)
+          c.fillRect(26, 5, 20, 6)
+          c.fillStyle = '#ffda63'
+          c.fillRect(18, 12, 36, 6)
+        },
+        true,
+      )
+      print(badges.harbor, beacon, 0, 0.072, 0.122, 0.604, 0.369)
     } else if (i === 1) {
       // A miniature OneLine entry on a phone.
       box(icon, ink, 0, 0, 0, 0.5, 0.83, 0.09, 0.044)
-      box(icon, 0x4b677d, 0, 0, 0.045, 0.44, 0.74, 0.03, 0.014)
-      box(icon, ivory, 0, 0.11, 0.065, 0.35, 0.32, 0.02, 0.009)
-      box(icon, clay, 0, 0.24, 0.078, 0.35, 0.062, 0.014)
-      for (const y of [0.135, 0.06]) box(icon, teal, -0.014, y, 0.079, 0.218, 0.023, 0.014)
+      accent = box(icon, 0x4b677d, 0, 0, 0.045, 0.44, 0.74, 0.03, 0.014)
+      box(badges.oneline, ivory, 0, 0.11, 0.065, 0.35, 0.32, 0.02, 0.009)
+      box(badges.oneline, clay, 0, 0.24, 0.078, 0.35, 0.062, 0.014)
+      for (const y of [0.135, 0.06]) box(badges.oneline, teal, -0.014, y, 0.079, 0.218, 0.023, 0.014)
+      box(badges.musicalc, ink, 0, 0.216, 0.068, 0.35, 0.137, 0.023, 0.01)
+      for (const x of [-0.13, 0, 0.13])
+        for (const y of [0.05, -0.073, -0.196])
+          box(badges.musicalc, x > 0 ? brass : ivory, x, y, 0.074, 0.09, 0.084, 0.025, 0.012)
       box(icon, cream, 0, -0.314, 0.065, 0.128, 0.021, 0.016)
     } else if (i === 2) {
-      box(icon, clay, 0, 0, 0, 0.57, 0.77, 0.115, 0.05)
-      for (const x of [-0.165, 0, 0.165])
+      accent = box(icon, clay, 0, 0, 0, 0.57, 0.77, 0.115, 0.05)
+      for (const x of [-0.165, 0.165])
         cylinder(icon, ink, x, 0.209, 0.088, 0.066, 0.092).rotation.x = Math.PI / 2
-      orb(icon, ivory, 0, -0.193, 0.072, 0.11, 0.11, 0.053)
+      for (const face of [badges.effects, badges.od3])
+        cylinder(face, ink, 0, 0.209, 0.088, 0.066, 0.092).rotation.x = Math.PI / 2
+      for (const face of [badges.effects, badges.mxr]) orb(face, ivory, 0, -0.193, 0.072, 0.11, 0.11, 0.053)
+      box(badges.od3, ink, 0, -0.176, 0.085, 0.472, 0.287, 0.07, 0.035)
     } else {
-      cylinder(icon, ink, 0, 0, 0, 0.405, 0.054, 0.405, 48).rotation.x = Math.PI / 2
-      for (const r of [0.217, 0.28, 0.33]) ring(icon, 0x4b5557, 0, 0, 0.031, r, 0.008)
-      orb(icon, clay, 0, 0, 0.021, 0.155, 0.155, 0.026)
-      orb(icon, cream, 0, 0, 0.043, 0.038, 0.038, 0.014)
+      cylinder(badges.music, ink, 0, 0, 0, 0.405, 0.054, 0.405, 48).rotation.x = Math.PI / 2
+      for (const r of [0.217, 0.28, 0.33]) ring(badges.music, 0x4b5557, 0, 0, 0.031, r, 0.008)
+      accent = orb(badges.music, clay, 0, 0, 0.021, 0.155, 0.155, 0.026)
+      orb(badges.music, cream, 0, 0, 0.043, 0.038, 0.038, 0.014)
+      box(badges.lab, teal, 0, 0, 0, 0.91, 0.62, 0.12, 0.056)
+      box(badges.lab, ink, -0.1, 0, 0.057, 0.59, 0.48, 0.05, 0.024)
+      kit.wire(
+        badges.lab,
+        0x8ce7ac,
+        0.021,
+        Array.from({ length: 17 }, (_, j) => [-0.356 + 0.032 * j, 0.14 * Math.sin((j * Math.PI) / 8), 0.086]),
+      )
+      for (const y of [0.126, -0.126]) orb(badges.lab, y > 0 ? clay : ivory, 0.316, y, 0.065, 0.078)
     }
-    return { card, icon }
+    const first = Object.keys(projects)[0]
+    function file(slot, recent) {
+      const key = Object.hasOwn(projects, recent) ? recent : first
+      const [title, color] = projects[key]
+      folder.material = edge.material = kit.paint(color)
+      accent.material = kit.paint(i === 0 && key === first ? teal : color)
+      for (const name in badges) badges[name].visible = name === key
+      const ctx = slip.map.image.getContext('2d')
+      ctx.clearRect(0, 0, 430, 110)
+      ctx.fillStyle = '#463a2c'
+      ctx.textAlign = 'center'
+      const lines = title.split('\n')
+      ctx.font = lines.length === 1 ? 'bold 84px "Hiragino Sans",sans-serif' : 'bold 54px sans-serif'
+      lines.forEach((line, row) => ctx.fillText(line, 215, lines.length === 1 ? 87 : 43 + row * 57, 412))
+      slip.map.needsUpdate = true
+      card.position.z = 0.469 - slot * 0.336
+      tab.position.x = -0.864 + slot * 0.575
+      return key
+    }
+    file(i, first)
+    return { card, tab, file, icon, slot: i, lift: 0 }
   })
-  const shoot = group(cards[3].card, 0.858, 0.115, -0.02)
+  const shoot = group(cards[3].tab, 0, 0.163, -0.02)
   sprout(shoot, 0, 0, 0, 0.72)
   const slide = workSlide(kit)
+  let last = 0
   return {
     items,
     parts: cards.map((c) => c.card),
+    recent(work) {
+      return Math.max(
+        0,
+        stock.findIndex((projects) => Object.hasOwn(projects, work)),
+      )
+    },
+    // File once on entry. Keep tabs in place while someone is leafing through them.
+    file(front, recent) {
+      cards.forEach((c, i) => {
+        c.slot = i === front ? 0 : i < front ? i + 1 : i
+        c.lift = 0
+        items[i].work = c.file(c.slot, recent)
+        if (c.slot === cards.length - 1) c.tab.add(shoot)
+      })
+    },
     select(i, step) {
       return i === step ? step + 1 : i
     },
     update(state) {
-      const pos = slide(state)
-      shoot.scale.setScalar(1 - 0.48 * state.open * Math.max(0, pos - 2))
-      cards.forEach(({ card, icon }, i) => {
-        const selected = Math.max(0, 1 - Math.abs(i - pos))
+      const pos = slide({ ...state, step: cards[state.step].slot })
+      const dt = Math.max(0, state.time - last)
+      last = state.time
+      const open = state.open
+      cards.forEach((c, i) => {
+        const { card, icon, slot } = c
+        const selected = Math.max(0, 1 - Math.abs(slot - pos))
+        const pull = state.hover === i ? 1 : 0
+        if (Math.abs(pull - c.lift) > 0.002 && kit.renderer) kit.renderer.shadowMap.needsUpdate = true
+        c.lift += (pull - c.lift) * (state.motion ? 1 - Math.exp(-14 * dt) : 1)
+        if (slot === 3) shoot.scale.setScalar(1 - open * (0.36 + 0.26 * c.lift))
         icon.position.y = -0.532 - 0.13 * (1 - selected)
-        card.position.y =
-          2.05 +
-          (state.hover === i ? 0.087 : 0) +
-          i * 0.073 +
-          state.open * ((0.45 - 0.054 * i) * selected - 0.517 * Math.min(1, Math.max(0, pos - i)))
-        card.rotation.x = -0.1 - state.open * 0.042 * selected
-        card.rotation.z = state.open * selected * 0.04
+        const idle = 2.035 + slot * 0.068 + (slot === 0 ? 0.142 : 0)
+        const tucked = Math.min(1, Math.max(0, pos - slot))
+        // Keep the next tab exposed while the pointer slides across this one.
+        const browsed = 2.29 + 0.03 * slot + 0.063 * selected - 0.756 * tucked
+        card.position.y = idle + (browsed - idle + c.lift * (0.105 - 0.032 * selected)) * open
+        card.rotation.x = -0.062 - open * 0.043 * selected
+        card.rotation.z = (slot === 0 ? 0.032 : 0) * (1 - open) + open * (0.025 * selected - c.lift * 0.025)
       })
     },
   }

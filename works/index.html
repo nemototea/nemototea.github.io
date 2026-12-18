@@ -29,12 +29,16 @@
     <title>Works - nemotea</title>
     <link rel="canonical" href="https://nemototea.github.io/works/" />
     <link rel="icon" href="../assets/studio/duck.svg" />
-    <link rel="stylesheet" href="../assets/css/main.css?v=3" />
-    <link rel="stylesheet" href="../assets/css/works.css" />
+    <link rel="stylesheet" href="../assets/css/main.css?v=4" />
+    <link rel="stylesheet" href="../assets/css/works.css?v=2" />
     <script defer src="../assets/js/page-links.js"></script>
-    <link rel="stylesheet" href="../assets/css/world.css" />
-    <script defer src="../assets/js/world.js?v=8"></script>
-    <script defer src="../assets/studio/explore.js?v=10"></script>
+    <link rel="stylesheet" href="../assets/css/world.css?v=10" />
+    <link rel="stylesheet" href="../assets/css/family-traces.css" />
+    <link rel="stylesheet" href="../assets/css/foyer.css" />
+    <script defer src="../assets/js/world.js?v=9"></script>
+    <script defer src="../assets/js/family-traces.js"></script>
+    <script defer src="../assets/studio/explore.js?v=11"></script>
+    <script defer src="../assets/studio/foyer.js"></script>
   </head>
   <body>
     <div class="site">
@@ -43,9 +47,10 @@
           <img src="../assets/studio/duck.svg" alt="" width="50" height="40" />
         </a>
         <nav aria-label="ナビゲーション">
-          <a href="../works/index.html" aria-current="page">Works</a>
-          <a href="../profile/index.html">About</a>
-          <a href="../contact/index.html">Contact</a>
+          <a href="../works/index.html" aria-current="page" data-drawer="works">Works</a>
+          <a href="../profile/index.html" data-drawer="about">About</a>
+          <a href="../podcast/index.html" data-drawer="podcast">Podcast</a>
+          <a href="../contact/index.html" data-drawer="contact">Contact</a>
         </nav>
       </header>
       <main>
@@ -53,7 +58,7 @@
           <div class="intro-copy">
             <h1>Works<span>.</span></h1>
             <p>
-              お茶好きのためのSNS「ちゃすきー」を運営しています。<br />自作のアプリやエフェクター、身の回りの音を録って作った曲も紹介します。
+              お茶好きのためのSNS「<a class="lead-work" href="#chaskey">ちゃすきー</a>」を運営しています。<br />自作のアプリやエフェクター、身の回りの音を録って作った曲も紹介します。
             </p>
             <nav class="categories" aria-label="作品の分野">
               <a class="text-link" href="#web">Web</a>
@@ -62,7 +67,7 @@
               <a class="text-link" href="#music">音楽</a>
             </nav>
           </div>
-          <img src="../assets/studio/works.webp?v=2" width="1560" height="1200" alt="" fetchpriority="high" />
+          <img src="../assets/studio/works.webp?v=3" width="1560" height="1200" alt="" fetchpriority="high" />
         </section>
 
         <section class="section collection" id="web">
@@ -70,6 +75,7 @@
           <a
             class="project"
             id="chaskey"
+            data-work="chaskey"
             data-print="tea"
             href="https://chaskey.net/"
             target="_blank"
@@ -93,7 +99,7 @@
               <span class="text-link">chaskey.net</span>
             </div>
           </a>
-          <a class="project" id="harbor" data-print="harbor" href="apps/harbor/index.html">
+          <a class="project" id="harbor" data-work="harbor" data-print="harbor" href="apps/harbor/index.html">
             <div class="work-art">
               <img
                 src="../assets/images/works/harbor.png"
@@ -116,7 +122,7 @@
 
         <section class="section collection" id="apps">
           <h2>Apps</h2>
-          <a class="project" data-print="oneline" href="apps/oneline/index.html">
+          <a class="project" data-work="oneline" data-print="oneline" href="apps/oneline/index.html">
             <div class="work-art">
               <img
                 src="../assets/images/works/oneline.png"
@@ -135,7 +141,7 @@
               <span class="text-link">詳しく見る</span>
             </div>
           </a>
-          <article class="work-note">
+          <article class="work-note" data-work="musicalc">
             <div>
               <small class="eyebrow">Android App</small>
               <h3>Musicalc</h3>
@@ -157,7 +163,7 @@
 
         <section class="section collection" id="effects">
           <h2>Effects Pedals</h2>
-          <article class="project" data-print="effects">
+          <article class="project" data-work="effects" data-print="effects">
             <img
               class="work-art"
               src="../assets/images/works/ochadrive2.jpeg"
@@ -175,7 +181,7 @@
             </div>
           </article>
           <div class="pedals">
-            <article>
+            <article data-work="od3">
               <img
                 class="work-art"
                 src="../assets/images/works/od-3.jpg"
@@ -189,7 +195,7 @@
                 中低域の抜けをよくして、ジャキジャキした音が出るように改造しました。回路を調べてくれたのも、パーツをくれたのも義父です。
               </p>
             </article>
-            <article>
+            <article data-work="mxr">
               <img
                 class="work-art"
                 src="../assets/images/works/mxrdistortion+.jpg"
@@ -208,7 +214,7 @@
 
         <section class="section collection" id="music">
           <h2>Music</h2>
-          <article class="work-note">
+          <article class="work-note" data-work="music">
             <div>
               <small class="eyebrow">Field Recording</small>
               <h3>音楽作品</h3>
@@ -226,7 +232,7 @@
               >
             </div>
           </article>
-          <a class="work-note" data-print="lab" href="../music-lab/index.html">
+          <a class="work-note" data-work="lab" data-print="lab" href="../music-lab/index.html">
             <div>
               <small class="eyebrow">Web Audio API</small>
               <h3>Sound &amp; Theory Lab</h3>
@@ -243,7 +249,6 @@
       <footer>
         <span>© nemotea</span>
         <a href="https://github.com/nemototea">GitHub</a>
-        <a href="../podcast/index.html">Podcast</a>
       </footer>
     </div>
     <script type="application/ld+json">

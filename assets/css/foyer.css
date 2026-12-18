@@ -1,0 +1,32 @@
+/* Tap! uses the same hand and the same arrowhead position on both sides of the desk. */
+@media (pointer: coarse) {
+  .reveal-object .scribble {
+    content: url('../studio/tap.svg');
+  }
+}
+
+.foyer-pose {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.foyer-active > img:not(.scribble),
+.exploring .foyer-pose {
+  visibility: hidden;
+}
+/* The moving part stays registered with its base, even over a transparent edge. */
+.reveal-object.foyer-ready:is(:hover, :focus-visible) img:first-child,
+#desk-light.foyer-ready:hover,
+#enter.foyer-ready:is(:hover, :focus-visible) :is(#cover, #cover-night) {
+  transform: none;
+}
+.world-night .reveal-object .foyer-pose {
+  filter: drop-shadow(0 16px 36px #fff1b729) brightness(0.87) saturate(0.91);
+}
+@media (prefers-reduced-motion: reduce) {
+  #desk-light:is(:hover, :active) {
+    transform: none;
+  }
+}

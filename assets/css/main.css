@@ -1,4 +1,4 @@
-@import url('./fonts.css');
+@import url('./fonts.css?v=2');
 
 :root {
   --ink: #222821;
@@ -82,11 +82,19 @@ p {
   height: clamp(82px, 8.3vw, 128px);
 }
 .brand {
+  flex-shrink: 0;
   width: clamp(44px, 3.7vw, 62px);
-  transition: rotate 0.25s;
 }
-.brand:hover {
-  rotate: -12deg;
+.brand img {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brand img {
+    transition: rotate 0.25s;
+  }
+  .brand:is(:hover, :focus-visible) img {
+    rotate: -12deg;
+  }
 }
 .site > header nav {
   gap: clamp(23px, 3.25vw, 64px);
@@ -205,8 +213,8 @@ select {
     width: 40px;
   }
   .site > header nav {
-    font-size: 15px;
-    gap: 5.2vw;
+    font-size: clamp(14px, 4.2vw, 15px);
+    gap: clamp(12px, 15vw - 36px, 5.2vw);
   }
   .site > footer {
     font-size: 14px;

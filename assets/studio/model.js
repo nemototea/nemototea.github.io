@@ -62,7 +62,7 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     }
   }
   // Pixel art on the phosphor screen, drawn at its native resolution.
-  function monitorPicture() {
+  function monitorPicture({ look = 0, swim = 0 } = {}) {
     return artwork(
       134,
       96,
@@ -82,27 +82,58 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
         glow.addColorStop(0, '#367964')
         glow.addColorStop(1, '#102f30')
         rect(glow, 0, 0, w, h)
-        const bird = [
-          '           #####   ',
-          '         ##wwwww#  ',
-          '        #wwwwwwww# ',
-          '        #wwwwwwbw# ',
-          '        #wwwwwwwwoo',
-          ' #      #wwwwwwwooo',
-          ' #w#####wwwwwwww#  ',
-          ' #wwwwwwwwwwwwww#  ',
-          '  #wwwssswwwwwww#  ',
-          '  #wwwwwwwwwwww#   ',
-          '   #wwwwwwwwww#    ',
-          '    ##########     ',
-        ]
+        const bird =
+          look === 2
+            ? [
+                '      #######      ',
+                '     #wwwwwww#     ',
+                '    #wwwwwwwww#    ',
+                '    #wbwwwwwbw#    ',
+                '    #wwwooooww#    ',
+                '    #wwoooooow#    ',
+                '   #wwwwwwwwwww#   ',
+                '  #wswwwwwwwwwsw#  ',
+                '  #wswwwwwwwwwsw#  ',
+                '   ##wwwwwwwww##   ',
+                '    ##wwwwwww##    ',
+                '      #######      ',
+              ]
+            : look === 1
+              ? [
+                  '         ######    ',
+                  '       ##wwwwww#   ',
+                  '      #wwwwwwwww#  ',
+                  '      #wwwbwwwwb#  ',
+                  '      #wwwwwoooo#  ',
+                  ' #    #wwwwwooooo  ',
+                  ' #w###wwwwwwwwww#  ',
+                  ' #wwwwwwwwwwwwww#  ',
+                  '  #wwwssswwwwwww#  ',
+                  '  #wwwwwwwwwwww#   ',
+                  '   ##wwwwwwwww#    ',
+                  '     #########     ',
+                ]
+              : [
+                  '           #####   ',
+                  '         ##wwwww#  ',
+                  '        #wwwwwwww# ',
+                  '        #wwwwwwbw# ',
+                  '        #wwwwwwwwoo',
+                  ' #      #wwwwwwwooo',
+                  ' #w#####wwwwwwww#  ',
+                  ' #wwwwwwwwwwwwww#  ',
+                  '  #wwwssswwwwwww#  ',
+                  '  #wwwwwwwwwwww#   ',
+                  '   #wwwwwwwwww#    ',
+                  '    ##########     ',
+                ]
         bird.forEach((row, i) =>
           [...row].forEach((k, j) => {
             if (k !== ' ')
               rect(
                 { '#': black, w: white, b: '#14241d', s: '#d2dab6', o: '#ff963c' }[k],
-                27 + j * 4,
-                23 + i * 4,
+                27 + j * 4 - swim,
+                23 + i * 4 - look * 2 + Math.round(Math.sin(swim / 8) * 3),
                 4,
                 4,
               )
@@ -257,7 +288,22 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     sun.target = deck
     lamp.visible = false
     // Export the lamp separately so it can be operated without loading WebGL on the home page.
-    function renderPart(lampOnly, dark) {
+    function renderPart(lampOnly, dark, pose) {
+      if (pose) {
+        // Pre-render the little gestures used before entering the room.
+        if (lampOnly) {
+          const tilt = pose.tilt
+          // Keep the back of the shade anchored to the arm.
+          dome.rotation.z = -0.537 + tilt
+          dome.position.x = -0.524 + 0.17 * (Math.sin(dome.rotation.z) - Math.sin(-0.537))
+          dome.position.y = 1.591 - 0.17 * (Math.cos(dome.rotation.z) - Math.cos(-0.537))
+          roomLight.position.x = 1.03 + tilt * 0.46
+        } else {
+          display.material.map.dispose()
+          display.material.dispose()
+          display.material = monitorPicture(pose)
+        }
+      }
       lighting(dark)
       deck.visible = !lampOnly
       lamp.visible = lampOnly
@@ -753,10 +799,18 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     deck.visible = !inspect
     lamp.visible = !inspect && depth < 6
     lamp.scale.setScalar(states.inScreen ? Math.max(0.001, reveal) : 1)
-    if (area && !secrets) secrets = buildSecrets(kit)
+    if (area && !secrets) {
+      secrets = buildSecrets(kit)
+      for (const drawer of secrets.drawers) {
+        const id = 'drawer-' + drawer.name
+        locations[id] = 'basement'
+        drawer.hit = zone(id, drawer.tray.position.x, drawer.tray.position.y + 0.45, -1.71, 0.86, 0.98, 0.32)
+      }
+    }
     const key = [
       passage === 1 ? area : passage ? 'moving' : '',
       states.treasure,
+      area === 'basement' ? world.drawers?.join() : '',
       !!states.inScreen,
       depth,
       states.rug,
@@ -776,6 +830,13 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
       backstage.position.x = (1 - behind) * 18
       backstage.rotation.y = Math.PI * (1 - behind)
       if (passage) secrets.update({ time, dt, motion, hover, states })
+      if (basement.visible) {
+        for (const { hit, pull } of secrets.drawers) {
+          hit.position.z = -1.71 + pull / 2
+          hit.scale.z = 0.32 + pull
+          hit.updateMatrixWorld()
+        }
+      }
     }
     if (!island.visible && !inspect) {
       lighting(false)

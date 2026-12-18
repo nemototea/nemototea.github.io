@@ -198,7 +198,7 @@ function buildRoomMagic(kit) {
         c.fillStyle = '#213028'
         const home = w.paper === '/'
         c.font = '14px monospace'
-        c.fillText('Works   About   Contact', 171, 35)
+        c.fillText('Works   About   Podcast   Contact', 98, 35)
         if (home) {
           c.font = 'bold 23px sans-serif'
           c.fillText('Tea-Driven', 24, 105)

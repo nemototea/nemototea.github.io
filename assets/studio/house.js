@@ -226,9 +226,9 @@ function buildLivingRoom(kit, atelier) {
     sheets.push({ leaf, illustration })
   }
   // Print the current spread from the studio onto both pages on the play mat.
-  let lastPage
+  let lastPage, lastEdition
   function printBook(page) {
-    if (lastPage === page) return
+    if (lastPage === page && lastEdition === atelier.edition) return
     const image = atelier.pages[page]
     sheets.forEach(({ illustration }, i) => {
       const c = illustration.map.image.getContext('2d')
@@ -241,6 +241,7 @@ function buildLivingRoom(kit, atelier) {
       illustration.map.needsUpdate = true
     })
     lastPage = page
+    lastEdition = atelier.edition
   }
   // Low toy garage on the island in the middle of the circuit.
   const garage = group(room, 10.22, 0.008, 5.06)
@@ -416,7 +417,8 @@ function buildLivingRoom(kit, atelier) {
     const page = states.sketch || 0
     printBook(page)
     const channel = states.tv ?? (states.activity === 'story' ? 1 : 0)
-    const frame = [channel, page, motion && channel !== 1 ? Math.floor(time * 10) : 0].join('/')
+    const tick = motion && channel !== 1 ? Math.floor(time * 10) : 0
+    const frame = [channel, page, atelier.edition, tick].join('/')
     if (lastFrame !== frame) {
       drawTV(motion ? time : 0, channel, page)
       lastFrame = frame

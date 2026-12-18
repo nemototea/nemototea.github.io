@@ -687,6 +687,10 @@ function buildFamily({
     states.carHover = hover === 'fiat'
     outing(step, states, t)
     const listening = states.activity === 'story'
+    // Count the actual drive, not the walk to the car or the time parked there.
+    const rolling = states.riding && states.lap > 0 && states.lap < 1 && !paused
+    if (!states.inScreen && !states.passage && !(states.near > 0.22))
+      globalThis.familyTraces?.remember(listening && story.visible, rolling)
     const sitBaby = states.baby || listening || (!reduced && clock % 12 > 8.4)
     baby.userData.sitting = mix(baby.userData.sitting || 0, Number(sitBaby), k)
     crawl(step, t, looks.baby, baby.userData.sitting, listening)

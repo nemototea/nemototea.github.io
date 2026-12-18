@@ -42,6 +42,17 @@ function buildAtelier({
     milk = '#fff7da',
     sky = '#84daee',
     orange = '#ea6537'
+  // Only the finished layers survive a visit. No dates or browsing history.
+  const progressKey = 'nemotea:atelier:colour'
+  function progress() {
+    try {
+      const saved = Number(localStorage.getItem(progressKey))
+      if ([1, 2, 3].includes(saved)) return saved
+    } catch {}
+    return 0
+  }
+  let visits = progress(),
+    inAtelier = false
   function fill(c, color, path) {
     c.fillStyle = color
     c.fill(new Path2D(path))
@@ -121,6 +132,34 @@ function buildAtelier({
   }
   function spread(c, id) {
     scenery(c, id)
+    // First the road trip, then a new detail in each sky, finally little travelling companions.
+    if (visits >= 2) {
+      if (id === 0) {
+        fill(c, orange, 'M332 103C322 86 292 59 311 32C333 3 388 16 387 56Q385 77 362 103Z')
+        fill(c, '#ffdc72', 'M341 103C312 51 337 17 346 17C363 21 377 54 353 103Z')
+        fill(c, line, 'M332 101H337L342 126H337ZM357 102H362L357 126H352Z')
+        if (visits === 3) placeArt(c, duck, 346, 116, 0.34)
+        fill(c, '#9b593d', 'M331 124H365L360 144H336Z')
+      } else if (id === 1) {
+        for (const [i, color] of [orange, '#ffca68', '#98ce77', sky].entries()) {
+          c.strokeStyle = color
+          c.lineWidth = 14
+          c.beginPath()
+          c.arc(408, 162, 125 - 13 * i, PI, 2 * PI)
+          c.stroke()
+        }
+        for (const x of [296, 514]) {
+          disc(c, milk, x - 13, 161, 13)
+          disc(c, milk, x + 9, 153, 21)
+          disc(c, milk, x + 34, 161, 13)
+        }
+      } else {
+        fill(c, '#7c99bd', 'M60 53Q251 31 444 97L431 118Q267 46 60 53')
+        fill(c, '#f7b658', 'M161 48Q281 39 451 94L440 105Q314 58 161 48')
+        fill(c, milk, 'M460 45L471 85L517 91L476 111L480 152L450 121L408 139L427 100L398 69L442 76Z')
+        if (visits === 3) placeArt(c, duck, 399, 64, 0.65)
+      }
+    }
     if (id === 1) {
       fill(c, '#397b9b', 'M0 208Q313 161 456 316T800 305V450H0Z')
       for (let i = 0; i < 10; i++) {
@@ -148,6 +187,15 @@ function buildAtelier({
       placeArt(c, duck, 608, 267, 1.65)
       for (let i = 0; i < 37; i++)
         disc(c, [orange, milk, '#ffd75d'][i % 3], (i * 89) % 796, 386 + ((i * 53) % 65), (i % 7) + 3)
+    }
+    if (visits === 3) {
+      const x = id === 1 ? 301 : 445
+      placeArt(c, duck, x, 327, 0.76)
+      if (id === 1) {
+        fill(c, sky, 'M254 356Q322 347 368 356Q305 365 254 356')
+      } else {
+        placeArt(c, duck, 362, 334, 0.53)
+      }
     }
     // Printed grain and a warm paper margin remain visible at close range.
     for (let i = 1; i < 1600; i++)
@@ -235,12 +283,33 @@ function buildAtelier({
     fold = leaf(1),
     reverse = leaf(-1)
   // A freshly drawn study at the near edge, where the illustrator stands.
-  const study = artwork(388, 222, (c) => {
+  function drawStudy(c) {
     c.fillStyle = milk
     c.fillRect(0, 0, 388, 222)
-    placeArt(c, car, 174, 121, 0.92)
+    if (visits >= 2) {
+      disc(c, '#ffdb71', 270, 57, 37)
+      fill(c, '#a9c96d', 'M18 184Q92 74 186 140Q256 77 317 130V204H18Z')
+      fill(c, '#f7bb65', 'M18 177Q100 149 317 171V200Q91 176 18 203Z')
+    }
+    placeArt(c, car, visits < 3 ? 174 : 128, 121, visits < 3 ? 0.92 : 0.76)
+    if (visits === 3) placeArt(c, duck, 271, 139, 0.73, true)
     for (let i = 0; i < 5; i++) disc(c, [orange, line, sky, '#619864', '#efb72c'][i], 343, 45 + 32 * i, 10)
-  })
+  }
+  const study = artwork(388, 222, drawStudy)
+  function revisit() {
+    // Another open tab may have added a layer since this room was loaded.
+    visits = Math.min(3, Math.max(visits, progress()) + 1)
+    try {
+      localStorage.setItem(progressKey, String(visits))
+    } catch {}
+    if (visits === 1) return
+    pages.forEach(({ map }, id) => {
+      spread(map.image.getContext('2d'), id)
+      map.needsUpdate = true
+    })
+    drawStudy(study.map.image.getContext('2d'))
+    study.map.needsUpdate = true
+  }
   const sheet = print(table, study, 0, 1.076, 0.637, 1.11, 0.62)
   sheet.rotation.set(-PI / 2, -0.032, 0, 'YXZ')
   box(table, ivory, 0, 1.066, 0.637, 1.11, 0.017, 0.62).rotation.y = -0.032
@@ -456,6 +525,12 @@ function buildAtelier({
     bite = 0,
     read = 0
   function update({ time = 0, dt = 0.016, motion = true, states = {}, hover, dark = states.world?.night }) {
+    // Looking around or turning pages in place is still one visit.
+    if (states.place && !states.inScreen && !states.area) {
+      const here = states.place === 'atelier'
+      if (here && !inAtelier && visits < 3) revisit()
+      inAtelier = here
+    }
     const step = motion ? 1 - Math.exp(-dt * 10) : 1
     const t = motion ? time : 0
     pane.material = views[dark ? 1 : 0]
@@ -491,5 +566,12 @@ function buildAtelier({
     cover.rotation.y = -1.38 * read - 0.133 * over.books
   }
   update({ motion: false })
-  return { update, zones, pages: pages.map((m) => m.map.image) }
+  return {
+    update,
+    zones,
+    pages: pages.map((m) => m.map.image),
+    get edition() {
+      return Math.max(1, visits)
+    },
+  }
 }

@@ -141,11 +141,23 @@ html.world-night {
   transform: perspective(840px) rotateY(10deg);
   text-shadow: -0.02em 0.03em #b0805333;
 }
-.world-boards .site > footer a {
+.world-boards .site > footer a[href*='github.com/'] {
   rotate: 7deg;
 }
-.world-boards .site > footer a:last-child {
+.world-boards .site > header [data-drawer='podcast'] {
   rotate: -10deg;
+}
+.site > header [data-drawer].pulled {
+  translate: 0 -0.43em;
+  text-shadow: 0 0.44em 0.25em color-mix(in srgb, var(--ink) 20%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site > header [data-drawer] {
+    transition:
+      color 0.2s,
+      translate 0.38s,
+      rotate 0.38s;
+  }
 }
 .entry-art {
   position: relative;

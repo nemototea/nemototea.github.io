@@ -31,6 +31,10 @@
 - `../js/world.js` と `../css/world.css` はページ間の状態とトランジションを共有する。各 HTML の先頭で View Transitions を有効にし、通常のリンクと履歴を使って移動する。HTTP で同じタブ内を移動すると、`sessionStorage` の `nemotea:room:1` に保存した変化が引き継がれる。タブを閉じて別の新しいタブで開くと初期状態から遊べる。
 - `magic.js` が敷物や机に届く紙、`window.js` が窓の天気と風景、`secrets.js` が地下と舞台裏を担当する。`model.js` が人物と車の当たり判定を毎フレーム更新する。
 - じゅうたんの端をめくってはしごを押すと `#room/basement` へ降りられる。宝箱の封書が `underfloor/` への入口。読書中の人物からは About に移動できる。
+- 床下写真館の[あひるの手帖](../../underfloor/index.html#notebook)に遊び方と答えをまとめている。仕掛けを変えたときは該当する項目も見直す。各項目の ID 付き URL を開くとその行が開く。
+- 地下室の棚の引き出しとヘッダーの `data-drawer` が対応する。舞台裏の小さな看板はヘッダーの Podcast とフッターの GitHub に連動する。
+- Works の整理箱は、同じタブで最後に選んだ作品を手前に出す。作品一覧の `data-work`、作品ページの `data-work-page`、`objects/works.js` のキーが対応する。Podcast の配信先と書斎のラジオの選局も同じタブで共有する。どちらも `#explore-N` 付きの直リンクを優先する。
+- `../js/family-traces.js` が読み聞かせとドライブの余韻を管理する。最後の読み聞かせから約20秒は About に落書きが、走行から約1分はページの余白にタイヤ跡が残る。アトリエの絵の仕上がりは3段階で、ブラウザの `localStorage` に段階だけを記録する。
 
 <details>
 <summary>隠し要素の動作確認（ネタバレ）</summary>
@@ -61,11 +65,14 @@ Contactの連絡先は `contact/index.html` の `.directory` で管理する。4
 work=$(mktemp -d)
 npm install --prefix "$work" --ignore-scripts playwright-core@1.64.1
 NODE_PATH="$work/node_modules" node scripts/render-objects.cjs
+NODE_PATH="$work/node_modules" node scripts/render-foyer.cjs
 NODE_PATH="$work/node_modules" node scripts/render-room.cjs
 NODE_PATH="$work/node_modules" node scripts/render-room.cjs --desk
 ```
 
 `render-room.cjs` は部屋の静止画と床下写真館の4枚を更新する。`--desk` を付けるとトップのランプ2枚と夜のPCだけを更新する。下層の模型を一部だけ生成する場合は、`render-objects.cjs` の後に `works harbor oneline about nbc contact podcast lab` から対象の名前を指定する。初期位置を変える場合は `explore.js` のカメラと描き出しスクリプトの両方を合わせる。
+
+`render-foyer.cjs` は通常ページの挿絵で動く部分だけを同じ模型から書き出す。対象は `hero lamp works about contact podcast`。必要な名前だけを引数に渡せる。`foyer.js` の `foyerStrip` で静止画上の位置とコマ数を指定する。3Dを開く前の挿絵に Three.js は不要。
 
 ## 素材
 

@@ -112,6 +112,164 @@ p {
 .site a:hover {
   color: var(--accent);
 }
+.title p a,
+.notebook a,
+#toggle-notes {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+}
+.notebook {
+  --margin: clamp(48px, 7.5vw, 88px);
+  --rule: #526f683b;
+  --red: #98391e;
+  position: relative;
+  width: min(100%, 850px);
+  margin: clamp(108px, 12vw, 176px) auto 0;
+  padding: clamp(34px, 5vw, 66px) clamp(30px, 7vw, 84px) 42px var(--margin);
+  color: #392a1d;
+  scroll-margin-top: 36px;
+  counter-reset: entry;
+  background:
+    linear-gradient(#be553464, #be553464) calc(var(--margin) * 0.62) 0 / 1px 100% no-repeat,
+    radial-gradient(ellipse at 68% 20%, #fffaed, #f8eed6);
+  box-shadow:
+    0 1px 1px #442514,
+    3px 4px #ecdab4,
+    4px 5px 1px #442514,
+    -2px 8px #efddba,
+    0 18px 22px #21130899;
+}
+.notebook::before {
+  content: '';
+  position: absolute;
+  width: 9px;
+  inset: 0 auto 0 calc(var(--margin) * 0.25);
+  background: radial-gradient(circle, #573924 0 3px, #bfa985 3.5px, transparent 4px) 0 0 / 9px 58px;
+}
+.notebook::after {
+  content: '';
+  position: absolute;
+  width: 24px;
+  height: clamp(49px, 7vw, 88px);
+  right: 8%;
+  top: -2px;
+  background: linear-gradient(to right, #953820, #c04122 15% 85%, #973418);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%);
+}
+.binding {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+}
+.binding img {
+  width: clamp(33px, 5vw, 50px);
+  height: auto;
+  rotate: -8deg;
+}
+.notebook h2 {
+  font-size: clamp(24px, 4vw, 38px);
+  letter-spacing: 0.015em;
+}
+.instructions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+.notebook p,
+.notebook dl {
+  font-size: clamp(15px, 1.2vw, 17px);
+  line-height: 1.95;
+  line-break: strict;
+}
+.notebook :is(.instructions p, .colophon, button) {
+  font-size: clamp(14px, 1.04vw, 16px);
+}
+.notebook a,
+#toggle-notes,
+.notebook summary:is(:hover, :focus-visible),
+.notebook details[open] summary {
+  color: var(--red);
+}
+.site .notebook a:hover,
+.notebook button:hover {
+  color: #215c54;
+}
+#toggle-notes {
+  min-height: 44px;
+}
+.notebook h3 {
+  margin-top: clamp(28px, 4vw, 50px);
+  padding-bottom: 0.5em;
+  color: #19554b;
+  border-bottom: 3px double #19554b82;
+  font-size: clamp(19px, 1.8vw, 23px);
+  letter-spacing: 0.05em;
+}
+.notebook details {
+  scroll-margin-top: 24px;
+  counter-increment: entry;
+  border-bottom: 1px solid var(--rule);
+}
+.notebook summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.94em;
+  padding: 0.9em 0;
+  font-size: clamp(16px, 1.46vw, 19px);
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+.notebook summary::-webkit-details-marker {
+  display: none;
+}
+.notebook summary::before {
+  content: counter(entry, decimal-leading-zero);
+  font: 400 0.74em var(--mono);
+  color: var(--red);
+}
+.notebook summary::after {
+  content: '';
+  flex: none;
+  margin-left: auto;
+  align-self: center;
+  width: 0.45em;
+  height: 0.45em;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+}
+.notebook details[open] summary::after {
+  rotate: -135deg;
+}
+.notebook details :is(p, dl) {
+  margin: 0 1em 1.15em 2.1em;
+}
+.notebook .route {
+  color: #19554b;
+  font-weight: 500;
+  text-wrap: balance;
+}
+.notebook dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.45em 1em;
+}
+.notebook dt {
+  font-weight: 700;
+  color: #19554b;
+}
+.notebook dd {
+  margin: 0;
+}
+.notebook .colophon {
+  margin-top: 2em;
+  color: #705741;
+}
 @media (max-width: 1020px) {
   .prints {
     grid-template-columns: repeat(2, 1fr);
@@ -128,6 +286,33 @@ p {
   }
 }
 @media (max-width: 640px) {
+  .notebook {
+    --margin: 30px;
+    width: calc(100% + 4vw);
+    margin: 72px -2vw 0;
+    padding-right: 19px;
+  }
+  .notebook::after {
+    right: 5%;
+    width: 16px;
+    height: 33px;
+  }
+  .notebook::before {
+    background-size: 7px 42px;
+    width: 7px;
+  }
+  .notebook summary {
+    gap: 0.6em;
+  }
+  .notebook dl {
+    display: block;
+  }
+  .notebook dd {
+    margin-bottom: 0.75em;
+  }
+  .notebook details :is(p, dl) {
+    margin-inline: 0;
+  }
   .prints {
     grid-template-columns: 1fr;
     max-width: 315px;

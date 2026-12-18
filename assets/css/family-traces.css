@@ -1,0 +1,45 @@
+/* Pencil marks on the paper only. The model and navigation stay touchable. */
+.story-time .intro-copy h1 span {
+  position: relative;
+}
+.story-time .intro-copy h1 span::after,
+.wheel-marks:not(.exploring, :has(dialog[open])) body::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+.story-time .intro-copy h1 span::after {
+  background: url('../studio/story-time.svg') no-repeat center / contain;
+  width: clamp(88px, 1.84em, 180px);
+  aspect-ratio: 218 / 94;
+  left: calc(100% + 0.18em);
+  bottom: 0.1em;
+  rotate: -6deg;
+  animation: fade-pencil 1.4s ease-in-out calc(var(--story-life) - 1.4s) forwards;
+}
+.wheel-marks:not(.exploring, :has(dialog[open])) body::before {
+  background: url('../studio/wheel-marks.svg') no-repeat center / contain;
+  width: min(6vw, 84px);
+  aspect-ratio: 80 / 216;
+  top: min(50svh, 480px);
+  left: 0;
+  opacity: 0.54;
+  animation: fade-pencil 3s ease-in-out calc(var(--track-life) - 3s) forwards;
+}
+@media (min-width: 741px) and (max-width: 930px) {
+  .wheel-marks:not(.exploring, :has(dialog[open])) body::before {
+    width: 4.8vw;
+  }
+}
+@keyframes fade-pencil {
+  to {
+    opacity: 0;
+  }
+}
+.world-night.story-time .intro-copy h1 span::after {
+  filter: brightness(1.72) saturate(0.74);
+}
+.world-night.wheel-marks body::before {
+  filter: brightness(1.45);
+}

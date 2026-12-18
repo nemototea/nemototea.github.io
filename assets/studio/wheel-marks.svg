@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 216" fill="none">
+  <defs>
+    <linearGradient id="dust" x2="0" y2="1">
+      <stop stop-color="#6997a7" stop-opacity=".1"/>
+      <stop offset=".28" stop-color="#6997a7"/>
+      <stop offset=".71" stop-color="#6395ab"/>
+      <stop offset="1" stop-color="#6395ab" stop-opacity=".15"/>
+    </linearGradient>
+    <path id="arc" d="M-8 3C89 44 110 133-7 214M-11 38C52 68 69 117-7 174"/>
+  </defs>
+  <g stroke="url(#dust)">
+    <use href="#arc" stroke-width="9" opacity=".25"/>
+    <use href="#arc" stroke-width="9.5" stroke-dasharray="3 3.5 3.3 4"/>
+    <use href="#arc" stroke-width="2"/>
+  </g>
+</svg>
