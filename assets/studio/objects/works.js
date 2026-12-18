@@ -32,7 +32,7 @@ function buildWorks(kit) {
   } = kit
   const items = [
     ['Web', 'お茶好きが集まるSNS「ちゃすきー」と、Chrome拡張機能のHarbor。', '#web'],
-    ['アプリ', '自分用に作った1行日記のOneLineと、音が鳴る電卓Musicalc。', '#apps'],
+    ['アプリ', 'ポッドキャスト収録用のPodsNow、1行日記のOneLine、音が鳴る電卓Musicalc。', '#apps'],
     ['エフェクター', '自作のOCHA DRIVE、改造したOD-3、キットから組んだDistortion+。', '#effects'],
     ['音楽', '身近な音を録って作った曲と、波形や音程を試せるSound & Theory Lab。', '#music'],
   ].map(([title, body, href]) => ({ title, body, href, link: '作品を見る' }))
@@ -67,7 +67,7 @@ function buildWorks(kit) {
   // A rounded tab, indexed by chapter even when the folders have been re-filed.
   const stock = [
     { chaskey: ['ちゃすきー', 0xe85378], harbor: ['Harbor', 0x348eae] },
-    { oneline: ['OneLine', 0x78a64f], musicalc: ['Musicalc', 0x7c70b4] },
+    { oneline: ['OneLine', 0x78a64f], musicalc: ['Musicalc', 0x7c70b4], podsnow: ['PodsNow', 0xe4b72c] },
     { effects: ['OCHA DRIVE', 0xe85b33], od3: ['OD-3 MOD', 0xedaa23], mxr: ['Distortion+', 0xd99c37] },
     { music: ['音楽作品', 0x348b84], lab: ['Sound &\nTheory Lab', 0x456e9a] },
   ]
@@ -180,6 +180,10 @@ function buildWorks(kit) {
       box(badges.oneline, ivory, 0, 0.11, 0.065, 0.35, 0.32, 0.02, 0.009)
       box(badges.oneline, clay, 0, 0.24, 0.078, 0.35, 0.062, 0.014)
       for (const y of [0.135, 0.06]) box(badges.oneline, teal, -0.014, y, 0.079, 0.218, 0.023, 0.014)
+      box(badges.podsnow, ink, 0, 0.1, 0.065, 0.37, 0.29, 0.02, 0.009)
+      for (const [j, height] of [0.06, 0.13, 0.21, 0.09, 0.16, 0.07].entries())
+        box(badges.podsnow, 0xffe34d, (j - 2.5) * 0.05, 0.1, 0.083, 0.026, height, 0.014)
+      orb(badges.podsnow, clay, 0, -0.163, 0.072, 0.075, 0.075, 0.018)
       box(badges.musicalc, ink, 0, 0.216, 0.068, 0.35, 0.137, 0.023, 0.01)
       for (const x of [-0.13, 0, 0.13])
         for (const y of [0.05, -0.073, -0.196])

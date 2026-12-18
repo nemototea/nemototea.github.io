@@ -211,7 +211,8 @@ function buildRoomMagic(kit) {
           c.fillStyle = '#625747'
           for (const [i, n] of [133, 101, 123, 79].entries()) c.fillRect(25, 139 + 14 * i, n, 5)
         }
-        c.drawImage(img, 187, 59, 202, 155)
+        if (w.paper === '/works/apps/podsnow/') c.drawImage(img, 187, 88, 202, 96)
+        else c.drawImage(img, 187, 59, 202, 155)
         c.fillRect(25, 245, 350, 1)
       } else {
         const k = Math.max(372 / img.width, 192 / img.height)
@@ -231,7 +232,9 @@ function buildRoomMagic(kit) {
     }
     img.src = siteWorld.url(
       id === 'page'
-        ? 'assets/studio/' + (pageArt[w.paper] || 'hero') + '.webp'
+        ? w.paper === '/works/apps/podsnow/'
+          ? 'assets/images/works/podsnow.jpg'
+          : 'assets/studio/' + (pageArt[w.paper] || 'hero') + '.webp'
         : id === 'lab'
           ? 'assets/studio/lab.webp'
           : 'assets/images/works/' + projectArt[id],

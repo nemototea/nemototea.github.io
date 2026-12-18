@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="PodsNow（ポッズナウ）- ポッドキャストの収録・編集・書き出しをスマホひとつで終わらせる、ローカルファーストの収録アプリ。iOS / Android 向けに開発中。"
+    />
+    <meta
+      name="keywords"
+      content="PodsNow, ポッズナウ, ポッドキャスト, 収録アプリ, 録音, 編集, React Native, Expo, iOS, Android"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="nemotea" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:url" content="https://nemototea.github.io/works/apps/podsnow/" />
+    <meta property="og:title" content="PodsNow - ポッドキャスト収録アプリ（開発中）" />
+    <meta
+      property="og:description"
+      content="ポッドキャストの収録・編集・書き出しをスマホで完結させる収録アプリを開発中。"
+    />
+    <meta property="og:image" content="https://nemototea.github.io/assets/images/og-podsnow.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="PodsNow のアプリ画面" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PodsNow - ポッドキャスト収録アプリ（開発中）" />
+    <meta
+      name="twitter:description"
+      content="ポッドキャストの収録・編集・書き出しをスマホで完結させる収録アプリを開発中。"
+    />
+    <meta name="twitter:image" content="https://nemototea.github.io/assets/images/og-podsnow.png" />
+    <title>PodsNow - ポッドキャスト収録アプリ（開発中） | nemotea</title>
+    <link rel="canonical" href="https://nemototea.github.io/works/apps/podsnow/" />
+    <style>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
+    <link rel="icon" href="../../../assets/studio/duck.svg" />
+    <link rel="stylesheet" href="../../../assets/css/main.css?v=4" />
+    <link rel="stylesheet" href="../../../assets/css/works.css?v=2" />
+    <script defer src="../../../assets/js/page-links.js"></script>
+    <link rel="stylesheet" href="../../../assets/css/world.css?v=10" />
+    <link rel="stylesheet" href="../../../assets/css/family-traces.css" />
+    <script defer src="../../../assets/js/world.js?v=9"></script>
+    <script defer src="../../../assets/js/family-traces.js"></script>
+    <style>
+      /* PodsNow のブランド色（主操作の黄）はこのページのアクセントにだけ使う */
+      :root {
+        --pn-yellow: #ffe34d;
+        --pn-ink: #121212;
+        --space-xs: 8px;
+        --space-sm: 16px;
+        --space-md: 24px;
+        --space-lg: 32px;
+        --space-xl: 48px;
+        --space-2xl: 64px;
+        --border: var(--edge);
+        --text-dim: var(--ink);
+        --text-mut: var(--ink);
+        --matcha: var(--accent);
+        --border-h: currentColor;
+      }
+      .pn-hero {
+        padding: var(--space-2xl) 0 var(--space-xl);
+        text-align: center;
+      }
+      .pn-badges {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: var(--space-xs);
+        margin-bottom: var(--space-md);
+      }
+      .pn-badge {
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        padding: 5px 12px;
+        border: 1px solid var(--border);
+        border-radius: 2px;
+        color: var(--text-dim);
+      }
+      .pn-badge.live {
+        color: var(--pn-yellow);
+        border-color: rgba(255, 227, 77, 0.4);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .pn-badge.live::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--pn-yellow);
+        box-shadow: 0 0 8px var(--pn-yellow);
+        animation: pnPulse 1.6s ease-in-out infinite;
+      }
+      @keyframes pnPulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+      .pn-title {
+        font-size: clamp(3rem, 9vw, 5.5rem);
+        font-weight: 700;
+        letter-spacing: -2px;
+        line-height: 1;
+      }
+      .pn-title .dot {
+        color: var(--pn-yellow);
+      }
+      .pn-kana {
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 4px;
+        color: var(--text-mut);
+        margin-top: var(--space-xs);
+      }
+      .pn-lead {
+        max-width: 620px;
+        margin: var(--space-md) auto 0;
+      }
+      .pn-shot {
+        margin: var(--space-lg) 0 var(--space-2xl);
+      }
+      .pn-shot img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 2px;
+        border: 1px solid var(--border);
+      }
+      .pn-shot figcaption {
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 1px;
+        color: var(--text-mut);
+        text-align: center;
+        margin-top: var(--space-xs);
+      }
+      .pn-section {
+        margin: var(--space-2xl) 0;
+        text-align: center;
+      }
+      .pn-section .text-label {
+        margin-bottom: var(--space-xs);
+      }
+      .pn-tech {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--space-xs);
+        max-width: 760px;
+        margin: var(--space-lg) auto 0;
+      }
+      .pn-tech .tech-tag {
+        font: 400 14px var(--mono);
+        padding: 4px 9px;
+        border: 1px solid var(--edge);
+      }
+      .pn-tech-note {
+        max-width: 680px;
+        margin: var(--space-md) auto 0;
+      }
+      .pn-actions {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: var(--space-sm);
+        margin: var(--space-2xl) 0;
+      }
+      .pn-btn {
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        padding: 12px 24px;
+        border-radius: 2px;
+        text-decoration: none;
+        transition:
+          box-shadow 0.25s,
+          transform 0.25s;
+      }
+      .pn-btn.primary {
+        background: var(--pn-yellow);
+        color: var(--pn-ink);
+      }
+      .site .pn-btn.primary:hover {
+        color: var(--pn-ink);
+        box-shadow: 0 0 20px rgba(255, 227, 77, 0.4);
+        transform: translateY(-2px);
+      }
+      .pn-btn.ghost {
+        color: var(--text-dim);
+        border: 1px solid var(--border);
+      }
+      .pn-btn.ghost:hover {
+        color: var(--matcha);
+        border-color: var(--border-h);
+      }
+      /* ヒーローの背面に紹介動画を薄く流す */
+      .pn-hero-bg {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        background: #06080e;
+        --bg: #06080e;
+        --border: #ffffff55;
+        --text-dim: #fff7e7;
+        --text-mut: #fff7e7;
+        color: #fff7e7;
+        padding: clamp(48px, 9vw, 120px) var(--space-md);
+        border-radius: 17px;
+      }
+      .pn-bgvideo {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+      }
+      .pn-bgvideo video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.16;
+        filter: grayscale(0.3) blur(1px);
+      }
+      .pn-bgvideo::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(ellipse at center, rgba(6, 8, 14, 0.2) 0%, rgba(6, 8, 14, 0.85) 75%),
+          linear-gradient(180deg, transparent 60%, var(--bg) 100%);
+      }
+      @media (max-width: 740px) {
+        .pn-lead {
+          text-align: left;
+        }
+        .pn-hero-bg {
+          border-radius: 11px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pn-badge.live::before {
+          animation: none;
+        }
+        .pn-bgvideo video {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body data-work-page="podsnow">
+    <div class="site">
+      <header>
+        <a href="../../../index.html" class="brand" aria-label="nemotea ホーム">
+          <img src="../../../assets/studio/duck.svg" alt="" width="50" height="40" />
+        </a>
+        <nav aria-label="ナビゲーション">
+          <a href="../../../works/index.html" aria-current="location" data-drawer="works">Works</a>
+          <a href="../../../profile/index.html" data-drawer="about">About</a>
+          <a href="../../../podcast/index.html" data-drawer="podcast">Podcast</a>
+          <a href="../../../contact/index.html" data-drawer="contact">Contact</a>
+        </nav>
+      </header>
+      <main>
+        <section class="pn-hero pn-hero-bg">
+          <div class="pn-bgvideo" aria-hidden="true">
+            <video
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              poster="../../../assets/images/works/podsnow-promo-poster.jpg"
+            >
+              <source src="../../../assets/images/works/podsnow-promo.webm" type="video/webm" />
+              <source src="../../../assets/images/works/podsnow-promo.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <div class="pn-badges">
+            <span class="pn-badge live">IN DEVELOPMENT</span>
+            <span class="pn-badge">MOBILE APP</span>
+            <span class="pn-badge">iOS / ANDROID</span>
+          </div>
+          <h1 class="pn-title">PodsNow<span class="dot">.</span></h1>
+          <p class="pn-kana">ポッズナウ</p>
+          <p class="text-body pn-lead">
+            ポッドキャストの収録から編集、音の仕上げ、書き出しまでをスマートフォンだけで終わらせる収録アプリを開発しています。
+            アカウント登録はいらず、録音と編集データは端末の中に保存します。 いまは自分の番組で使いながら
+            0.1.0 を仕上げているところで、その後 App Store と Google Play で公開する予定です。
+          </p>
+        </section>
+
+        <figure class="pn-shot">
+          <img
+            src="../../../assets/images/works/podsnow-hero.jpg"
+            alt="PodsNow のホーム・番組・収録・編集・書き出しの 5 画面"
+            width="2000"
+            height="949"
+          />
+          <figcaption>※ デザインの見本から描いた画像です。実機の画面写真ではありません。</figcaption>
+        </figure>
+
+        <section class="pn-section">
+          <p class="eyebrow">Tech</p>
+          <h2 class="text-title">技術</h2>
+          <div class="pn-tech">
+            <span class="tech-tag">React Native</span>
+            <span class="tech-tag">Expo</span>
+            <span class="tech-tag">TypeScript</span>
+            <span class="tech-tag">expo-router</span>
+            <span class="tech-tag">SQLite</span>
+            <span class="tech-tag">Swift / Kotlin Native Modules</span>
+            <span class="tech-tag">iOS</span>
+            <span class="tech-tag">Android</span>
+            <span class="tech-tag">i18n (JA / EN)</span>
+          </div>
+          <p class="text-body pn-tech-note">
+            画面と編集のロジックは TypeScript
+            で書き、録音と音声処理は自作のネイティブモジュールで動かしています。
+          </p>
+        </section>
+
+        <div class="pn-actions">
+          <a href="../../../podcast/index.html" class="pn-btn primary">番組を聴く</a>
+          <a href="../../../contact/index.html" class="pn-btn ghost">CONTACT</a>
+        </div>
+      </main>
+      <footer>
+        <span>© nemotea</span>
+        <a href="https://github.com/nemototea">GitHub</a>
+      </footer>
+    </div>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "PodsNow",
+        "alternateName": "ポッズナウ",
+        "description": "ポッドキャストの収録・編集・書き出しをスマホひとつで終わらせる、ローカルファーストの収録アプリ。",
+        "url": "https://nemototea.github.io/works/apps/podsnow/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "iOS, Android",
+        "softwareVersion": "0.1.0",
+        "creativeWorkStatus": "In development",
+        "creator": { "@type": "Person", "name": "nemotea" }
+      }
+    </script>
+  </body>
+</html>
