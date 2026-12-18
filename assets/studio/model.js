@@ -785,9 +785,12 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     for (const r of [0, Math.PI / 2]) orb(dot, bulb, 0, 0, 0, 0.024, 0.13, 0.024).rotation.z = r
     dot.rotation.y = a
   }
+  // Keep painted contact shadows on touch screens without sampling the room-wide shadow map.
+  const useShadows = !matchMedia('(pointer: coarse) and (hover: none)').matches
+  renderer.shadowMap.enabled = useShadows
   function update({ reveal, egg, time, dark, inspect, hover, states = {}, motion = true, dt = 0.1 }) {
     if (showcase.visible !== !!inspect) renderer.shadowMap.needsUpdate = true
-    renderer.shadowMap.enabled = !inspect
+    renderer.shadowMap.enabled = useShadows && !inspect
     showcase.visible = !!inspect
     const { world = {}, depth = 0, area = '', passage = 0 } = states
     const descent = area === 'basement' ? passage : 0

@@ -155,7 +155,7 @@
       load('stage.js?v=8'),
       load('woodline.js'),
       load('props.js?v=2'),
-      load('model.js?v=10'),
+      load('model.js?v=11'),
       load('window.js'),
       load('family.js?v=9'),
       load('house.js?v=2'),
@@ -698,7 +698,11 @@
     html.style.setProperty('--site-alpha', String(paperEntry ? 0 : 1 - smooth(Math.min(1, t * 2.4))))
     const size = normalSize(w, h)
     if (following && !approach && !area && !reading && !returning) followCar()
-    for (const k in eye) eye[k] += (goal[k] - eye[k]) * ease
+    // Settle subpixel motion so thin edges stop changing coverage after a drag.
+    for (const k in eye) {
+      const delta = goal[k] - eye[k]
+      eye[k] = Math.abs(delta) < 0.00001 ? goal[k] : eye[k] + delta * ease
+    }
     const end = returning ? returnView : { ...eye, size: size / eye.zoom }
     const pos =
       progress === 1
