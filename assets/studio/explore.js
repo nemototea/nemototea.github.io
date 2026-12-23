@@ -138,7 +138,7 @@
     if (dialog.open) chapter()
   }
   function loadObject(file) {
-    return load('objects/' + file + '.js?v=6')
+    return load('objects/' + file + '.js?v=7')
   }
   async function prepare() {
     await Promise.all([load('vendor/three.js'), load('stage.js?v=8'), loadObject(file)])
@@ -243,7 +243,7 @@
       reverse
         ? 'ドラッグで回転、クリックで別のページへ'
         : object.beginDial
-          ? 'ダイヤルを回すか、1から4の数字キーで連絡先を選択。受話器を押すと戻ります。'
+          ? `ダイヤルを回すか、1から${object.items.length}の数字キーで連絡先を選択。受話器を押すと戻ります。`
           : 'ドラッグで回転、クリックで次へ',
     )
     dirty = true
@@ -474,7 +474,9 @@
   }
   dialog.onkeydown = (e) => {
     if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || e.isComposing) return
-    if (object.beginDial && /^[1-4]$/.test(e.key)) turn(Number(e.key) - 1 - step)
+    if (object.beginDial && /^[1-9]$/.test(e.key) && Number(e.key) <= object.items.length) {
+      turn(Number(e.key) - 1 - step)
+    }
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault()
       turn(e.key === 'ArrowRight' ? 1 : -1)

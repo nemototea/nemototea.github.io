@@ -53,7 +53,7 @@
 
 ## 下層ページ
 
-Contactの連絡先は `contact/index.html` の `.directory` で管理する。4つのリンクの順番とダイヤルの1〜4が対応し、リンク先・名前・アカウント名・`data-note` を3Dの表示にも使う。受話器を上げたら数字をタップ、ダイヤルをドラッグ、または数字キーで切り替える。受話器を押すと2Dへ戻る。書斎とContactの電話は `objects/communication.js` の `buildRedPhone` を共有する。形状を変更したら `render-objects.cjs contact` と `render-room.cjs` で両方の静止画を更新する。
+Contactの連絡先は `contact/index.html` の `.directory` で管理する。5つのリンクの順番とダイヤルの1〜5が対応し、リンク先・名前・アカウント名・`data-note` を3Dの表示にも使う。受話器を上げたら数字をタップ、ダイヤルをドラッグ、または数字キーで切り替える。受話器を押すと2Dへ戻る。書斎とContactの電話は `objects/communication.js` の `buildRedPhone` を共有する。形状を変更したら `render-objects.cjs contact` と `render-room.cjs` で両方の静止画を更新する。
 
 `explore.js` がページ冒頭の WebP をボタンに変え、操作時に `stage.js` と `objects/` の該当モデルを読む。通常の URL で本文、末尾の `#explore-1` から番号順に模型の各場面が開く。例えば [急須で一煎目を仕上げる場面](http://127.0.0.1:4177/profile/nbc-2026/#explore-3) からは解説の該当章へ移動できる。
 

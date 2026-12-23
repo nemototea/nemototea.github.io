@@ -62,7 +62,7 @@ function buildRedPhone(kit) {
       c.beginPath()
       c.arc(x, y, 40, 0, Math.PI * 2)
       c.fill()
-      c.fillStyle = i < 4 ? '#b12c18' : '#203835'
+      c.fillStyle = i < 5 ? '#b12c18' : '#203835'
       c.fillText((i + 1) % 10, x, y + 3)
     }
   })
