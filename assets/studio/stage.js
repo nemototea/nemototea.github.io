@@ -81,9 +81,9 @@ function makeStage(T, canvas, coverOnly = false, objectScene = false) {
   const cylinder = (p, c, x, y, z, rt, h, rb = rt, n = 32) =>
     mesh(p, new T.CylinderGeometry(rt, rb, h, n), c, x, y, z)
   const ring = (p, c, x, y, z, r, t) => mesh(p, new T.TorusGeometry(r, t, 12, 40), c, x, y, z)
-  function wire(p, c, r, points) {
+  function wire(p, c, r, points, segments = 40) {
     const line = new T.CatmullRomCurve3(points.map((a) => new T.Vector3(...a)))
-    return mesh(p, new T.TubeGeometry(line, 40, r, 8), c)
+    return mesh(p, new T.TubeGeometry(line, segments, r, 8), c)
   }
   function artwork(w, h, draw, pixel = false) {
     const img = document.createElement('canvas')

@@ -169,7 +169,7 @@
     moon.setAttribute('aria-busy', 'true')
     try {
       roomReady ||= Promise.all([
-        load('model.js?v=10'),
+        load('model.js?v=12'),
         load('window.js'),
         load('family.js?v=9'),
         load('house.js?v=2'),
@@ -177,7 +177,8 @@
         load('atelier.js?v=2'),
         load('magic.js?v=10'),
         load('woodline.js'),
-        load('props.js?v=2'),
+        load('pedals.js'),
+        load('props.js?v=3'),
         ...(window.buildPodcast ? [] : [loadObject('communication')]),
       ]).then(() => deck.installRoom())
       await roomReady
