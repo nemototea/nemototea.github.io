@@ -81,34 +81,11 @@ function createRoomReader({
         station.href,
       ]),
     },
-    effects: {
-      label: 'エフェクター製作記',
-      key: 'pedalPage',
-      hint: '次のエフェクターを見る',
-      pages: [
-        [
-          'OCHA',
-          'OCHA DRIVE',
-          'ブティック系ファズの回路を再現し、ケースをラッカーで塗りました。3つのつまみには、お茶の淹れ方にちなんだ名前をつけています。',
-          'ochadrive2.jpeg',
-        ],
-        [
-          'OD-3',
-          'BOSS OD-3 MOD',
-          '中低域の抜けをよくして、ジャキジャキした音が出るように改造しました。回路を調べてくれたのも、パーツをくれたのも義父です。',
-          'od-3.jpg',
-        ],
-        [
-          'MXR',
-          'MXR Distortion+',
-          'はんだ付け、配線、組み立ての練習に、プリント基板のキットから作りました。塗装は義父がやってくれました。',
-          'mxrdistortion+.jpg',
-        ],
-      ],
-    },
+    effects: { label: 'エフェクターケース' },
   }
   let current, demos, clockTimer
-  let physical = []
+  let physical = [],
+    showCase
   const link = ([label, href]) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`
   const icon = (key) => `<img src="assets/studio/desktop/${key}.svg" alt="" draggable="false">`
   function showDesktop(previous) {
@@ -207,83 +184,147 @@ function createRoomReader({
       </article>`
       return
     }
-    const radio = key === 'podcast',
-      effects = key === 'effects'
+    if (key === 'effects') return showPedals(guide.label)
     const tabs = guide.pages
       .map(
         ([title], i) =>
-          `<button data-page="${i}" aria-label="${radio ? channels[i].title : title}">${title}</button>`,
+          `<button data-page="${i}" aria-label="${channels[i].title}">${title}</button>`,
       )
       .join('')
     notes.innerHTML = `<button class="inspect-prop" aria-label="${guide.hint}"></button>
       <article class="paper">
         <header><h2>${guide.label}</h2><span aria-hidden="true"></span></header>
-        <nav aria-label="${radio ? '配信先' : '目次'}">${tabs}</nav>
+        <nav aria-label="配信先">${tabs}</nav>
         <div class="detail" aria-live="polite" tabindex="0"></div>
       </article>`
     const buttons = notes.querySelectorAll('[data-page]')
-    const labels = ['お湯の量', '茶葉の量', 'お湯の温度']
-    if ((radio || effects) && !reader.classList.contains('flat')) {
-      const names = radio ? [...channels.map((c) => c.title), '前の局', '次の局'] : labels
-      physical = names.map((label, i) => {
-        const button = document.createElement('button')
-        button.className = 'prop-control'
-        if (radio && i < 5) button.classList.add('preset')
-        button.setAttribute('aria-label', label)
-        button.tabIndex = -1
-        button.onpointerenter = () => {
-          states.control = i
-        }
-        button.onpointerleave = () => {
-          states.control = -1
-        }
-        button.onclick = () => {
-          if (radio) {
-            select(i < 5 ? i : (states.channel + (i === 5 ? -1 : 1) + 5) % 5)
-          } else {
-            if (states.pedalPage) select(0)
-            body.querySelectorAll('.knobs button')[i].click()
-          }
-        }
-        notes.querySelector('article').before(button)
-        return button
-      })
+    if (!reader.classList.contains('flat')) {
+      physical = [...channels.map((c) => c.title), '前の局', '次の局'].map((label, i) =>
+        propControl(label, i < 5 ? 'preset' : '', 'control', i, () =>
+          select(i < 5 ? i : (states.channel + (i === 5 ? -1 : 1) + 5) % 5),
+        ),
+      )
     }
     const body = notes.querySelector('.detail')
     const select = (index) => {
       states[guide.key] = index
-      if (radio && siteWorld.data.channel !== index) siteWorld.set({ channel: index })
-      if (effects) siteWorld.rememberWork(['effects', 'od3', 'mxr'][index])
+      if (siteWorld.data.channel !== index) siteWorld.set({ channel: index })
       const [_, title, copy, target, href] = guide.pages[index]
       buttons.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === index)))
-      notes.querySelector('header span').textContent = radio
-        ? 'CH ' + String(index + 1).padStart(2, '0')
-        : String(index + 1).padStart(2, '0') + ' / 0' + guide.pages.length
+      notes.querySelector('header span').textContent = 'CH ' + String(index + 1).padStart(2, '0')
       body.innerHTML = `<h3>${title}</h3><p>${copy}</p>
-        ${effects && !index ? '<div class="knobs"></div>' : ''}
-        ${effects ? `<img src="assets/images/works/${target}" alt="${title}の実物">` : ''}
-        <div class="app-links">${effects ? link(['製作一覧', 'works/index.html#effects']) : link([target, href])}
-        ${radio ? '<a href="podcast/index.html">番組のページ</a>' : ''}</div>`
-      if (effects && !index) {
-        const knobs = body.querySelector('.knobs')
-        const functions = ['音量', 'ゲイン', 'トーン']
-        knobs.innerHTML = labels.map((text) => `<button>${text}</button>`).join('') + '<p></p>'
-        const change = (i) => {
-          states.effect = i
-          knobs
-            .querySelectorAll('button')
-            .forEach((button, j) => button.setAttribute('aria-pressed', String(i === j)))
-          knobs.querySelector('p').textContent = labels[i] + 'で' + functions[i] + 'を調整。'
-        }
-        knobs.querySelectorAll('button').forEach((button, i) => (button.onclick = () => change(i)))
-        change(states.effect ?? 0)
-      }
+        <div class="app-links">${link([target, href])}<a href="podcast/index.html">番組のページ</a></div>`
       body.querySelectorAll('a').forEach(preparePageLink)
       body.scrollTop = 0
     }
     buttons.forEach((button, i) => (button.onclick = () => select(i)))
     select(states[guide.key] ?? 0)
     notes.querySelector('.inspect-prop').onclick = () => select((states[guide.key] + 1) % guide.pages.length)
+  }
+  // An invisible button over part of the model. The paper has the keyboard equivalent.
+  function propControl(label, className, state, value, action) {
+    const button = document.createElement('button')
+    button.className = 'prop-control ' + className
+    button.setAttribute('aria-label', label)
+    button.tabIndex = -1
+    button.onpointerenter = () => {
+      states[state] = value
+    }
+    button.onpointerleave = () => {
+      states[state] = -1
+    }
+    button.onclick = action
+    notes.querySelector('article').before(button)
+    return button
+  }
+  // The open case first, then one pedal at a time. pedalPage is null for the whole case.
+  function showPedals(label) {
+    notes.innerHTML = `<button class="inspect-prop" aria-label="ケース全体を見る" tabindex="-1"></button>
+      <article class="paper">
+        <header><h2>${label}</h2><span aria-hidden="true"></span></header>
+        <nav aria-label="目次"><button data-page="">ケース</button>${pedalRack
+          .map((pedal, i) => `<button data-page="${i}" aria-label="${pedal.title}">${pedal.tab}</button>`)
+          .join('')}</nav>
+        <div class="detail" aria-live="polite" tabindex="0"></div>
+      </article>`
+    const whole = notes.querySelector('.inspect-prop'),
+      nav = notes.querySelector('nav'),
+      body = notes.querySelector('.detail')
+    function select(page) {
+      const focused = notes.contains(document.activeElement)
+      const previous = states.pedalPage
+      const pedal = pedalRack[page]
+      states.pedalPage = page
+      states.pedalHover = states.control = -1
+      states.effect = 0
+      whole.disabled = nav.hidden = !pedal
+      nav
+        .querySelectorAll('button')
+        .forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.page === String(page))))
+      notes.querySelector('header span').textContent = pedal
+        ? [page + 1, pedalRack.length].map((n) => String(n).padStart(2, '0')).join(' / ')
+        : pedalRack.length + '台'
+      physical.forEach((button) => button.remove())
+      physical = []
+      const all = link(['製作一覧', 'works/index.html#effects'])
+      if (pedal) {
+        siteWorld.rememberWork(pedal.work)
+        body.innerHTML = `<h3>${pedal.title}</h3><p>${pedal.copy}</p>
+          <div class="knobs">${pedal.knobs.map(([name]) => `<button>${name}</button>`).join('')}<p></p></div>
+          <img src="assets/images/works/${pedal.photo}" alt="${pedal.title}の実物">
+          <div class="app-links">${all}</div>`
+      } else {
+        body.innerHTML = `<p>見たいエフェクターを選んでください。</p>
+          <ul class="rack">${pedalRack
+            .map(
+              ({ title, kind }) => `<li><button><strong>${title}</strong><small>${kind}</small></button></li>`,
+            )
+            .join('')}</ul>
+          <div class="app-links">${all}</div>`
+        body.querySelectorAll('.rack button').forEach((button, i) => {
+          button.onclick = () => select(i)
+          button.onpointerenter = button.onfocus = () => {
+            states.pedalHover = i
+          }
+          button.onpointerleave = button.onblur = () => {
+            states.pedalHover = -1
+          }
+        })
+      }
+      const dials = [...body.querySelectorAll('.knobs button')]
+      const turn = (i) => {
+        states.effect = i
+        dials.forEach((button, j) => button.setAttribute('aria-pressed', String(i === j)))
+        const [name, role] = pedal.knobs[i]
+        body.querySelector('.knobs p').textContent = `${name}で${role}を調整。`
+      }
+      dials.forEach((button, i) => (button.onclick = () => turn(i)))
+      if (pedal) turn(0)
+      if (!reader.classList.contains('flat')) {
+        physical = [
+          ...pedalRack.map(({ title }, i) => propControl(title, 'pedal', 'pedalHover', i, () => select(i))),
+          ...dials.map((_, i) => propControl(pedal.knobs[i][0], '', 'control', i, () => turn(i))),
+        ]
+        if (pedal) physical[page].hidden = true
+      }
+      body.querySelectorAll('a').forEach(preparePageLink)
+      body.scrollTop = 0
+      // The button that was pressed may be gone. Keep the focus in the paper.
+      if (focused) {
+        const next = pedal
+          ? nav.querySelector(`[data-page="${page}"]`)
+          : body.querySelectorAll('.rack button')[previous]
+        next?.focus({ preventScroll: true })
+        states.pedalHover = -1
+      }
+    }
+    showCase = () => select(null)
+    whole.onclick = showCase
+    nav.querySelectorAll('button').forEach((button) => {
+      const page = button.dataset.page
+      button.onclick = () => select(page ? Number(page) : null)
+    })
+    select(null)
   }
   function show(key, lite) {
     if (current === key && reader.open) {
@@ -321,7 +362,8 @@ function createRoomReader({
     if (current === 'browser') screens.close()
     current = null
     physical = []
-    states.control = -1
+    states.control = states.pedalHover = -1
+    states.pedalPage = null
     clearInterval(clockTimer)
     reader.close()
     monitor.replaceChildren()
@@ -329,7 +371,9 @@ function createRoomReader({
   }
   reader.oncancel = (e) => {
     e.preventDefault()
-    back()
+    // Esc puts a pedal back before it closes the case.
+    if (current === 'effects' && states.pedalPage !== null) showCase()
+    else back()
   }
   reader.onclick = (e) => {
     if (e.target === reader) resume.click()
@@ -337,8 +381,12 @@ function createRoomReader({
   function align(points, w, h) {
     physical.forEach((button, i) => {
       const point = points[i]
+      if (!point) return
       button.style.left = ((point.x + 1) * w) / 2 + 'px'
       button.style.top = ((1 - point.y) * h) / 2 + 'px'
+      if (!point.w) return
+      button.style.width = (point.w * w) / 2 + 'px'
+      button.style.height = (point.h * h) / 2 + 'px'
     })
   }
   return { show, close, align }

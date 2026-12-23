@@ -17,6 +17,7 @@
     sign: world.sign,
     boards: world.boards,
     channel: world.channel,
+    pedalPage: null,
     depth: 0,
     kick: 0,
   }
@@ -93,7 +94,26 @@
     rect,
     timer
   let approach = 0
-  let lastFrame
+  let lastFrame,
+    gliding = false
+  const lens = {}
+  // Moving between things in the same close-up glides. A new close-up or a resize starts there.
+  function glide(focus, name, w, h, ease) {
+    const key = [name, w, h].join('/')
+    const snap = lens.key !== key
+    lens.key = key
+    gliding = false
+    lens.pos ||= {}
+    for (const k in focus) {
+      const delta = focus[k] - lens.pos[k]
+      if (snap || Math.abs(delta) < 0.0005) lens.pos[k] = focus[k]
+      else {
+        lens.pos[k] += delta * ease
+        gliding = true
+      }
+    }
+    return lens.pos
+  }
   const initial = { angle: 0.32, pitch: 0.48, zoom: 1, x: 7.025, z: 2.18, y: 2.24 }
   const goal = { ...initial },
     eye = { ...initial }
@@ -120,7 +140,7 @@
     })
   }
   async function prepare() {
-    await Promise.all([load('reader.js?v=9'), load('screen.js?v=2'), load('objects/communication.js?v=5')])
+    await Promise.all([load('pedals.js'), load('reader.js?v=10'), load('screen.js?v=2'), load('objects/communication.js?v=5')])
     screens = createInnerScreen({
       studio,
       reader,
@@ -152,10 +172,10 @@
     }
     await Promise.all([
       load('vendor/three.js'),
-      load('stage.js?v=9'),
+      load('stage.js?v=10'),
       load('woodline.js'),
-      load('props.js?v=2'),
-      load('model.js?v=11'),
+      load('props.js?v=3'),
+      load('model.js?v=12'),
       load('window.js'),
       load('family.js?v=9'),
       load('house.js?v=3'),
@@ -173,7 +193,7 @@
     lite = true
     screens?.close()
     const img = new Image()
-    img.src = new URL('room.webp?v=9', assetBase).href
+    img.src = new URL('room.webp?v=10', assetBase).href
     img.alt = '書斎、居間、アトリエのある家の全景'
     img.id = 'still'
     studio.prepend(img)
@@ -183,7 +203,7 @@
       phone: '赤い電話',
       tea: '茶箱',
       radio: 'ラジオ',
-      pedal: '自作ペダル',
+      pedal: 'エフェクター',
     })) {
       $(id).hidden = false
       $(id).textContent = title
@@ -364,13 +384,15 @@
   }
   // Keep the actual screen plane under the interactive desktop, even on rotation.
   function framing(name, w, h) {
-    if (lastFrame?.name === name && lastFrame.w === w && lastFrame.h === h) return lastFrame.position
+    const page = name === 'effects' ? states.pedalPage : null
+    if (lastFrame?.name === name && lastFrame.page === page && lastFrame.w === w && lastFrame.h === h) return lastFrame.position
     const pc = name === 'computer'
     const stacked = (w < 740 && h > w) || h > w * 1.05
+    const spot = name === 'effects' && model?.spot(page)
     const props = {
       tea: [2.67, 1.51, 1.49, 0.33, 0.39, 3.35, 3.94],
       podcast: [2.34, 4.27, -2.91, 0.24, 0.21, 1.6, 1.36],
-      effects: [-2.04, 0.22, 1.97, 0.46, 1.12, 1.46, 1.57],
+      effects: spot ? [spot.x, spot.y, spot.z, 0.22, 1.04, spot.width, spot.height] : [0, 0, 0, 0, 1, 1, 1],
       computer: [
         display.center.x,
         display.center.y,
@@ -412,7 +434,7 @@
       pitch,
       size: h / units,
     }
-    lastFrame = { name, w, h, position }
+    lastFrame = { name, page, w, h, position }
     return position
   }
   function setInspection() {
@@ -637,7 +659,7 @@
         }
         // Restore the outer WebGL frame before the browser paints the unmasked canvas.
         redraw = true
-      } else if (dt < 0.034) return
+      } else if (dt < 0.034 && !gliding) return
     }
     if (inspecting) {
       if (!ready) {
@@ -750,13 +772,13 @@
       approach = instant ? Number(movingIn) : clamp(approach + ((movingIn ? 1 : -1) * dt) / 0.76, 0, 1)
       studio.classList.toggle('approaching', approach > 0)
       if (approach) {
-        const focus = framing(closeup, w, h)
+        const focus = glide(framing(closeup, w, h), closeup, w, h, ease)
         const f = approach * approach * (3 - 2 * approach)
         for (const k in focus) pos[k] += (focus[k] - pos[k]) * f
       } else if (wasNear) {
         const target = $({ podcast: 'radio', effects: 'pedal' }[closeup] || closeup)
         if (!reading && !target?.hidden) target?.focus({ preventScroll: true })
-        closeup = ''
+        closeup = lens.key = ''
       }
     }
     // Approach the handset without overwriting the view restored by Back.
@@ -799,9 +821,11 @@
         screens.capture()
         screens.draw(model, now, dpr, { egg, time: elapsed, dark: night, states, motion: !instant })
       }
-      if (reading === 'podcast' || reading === 'effects') views.align(model.controls(reading), w, h)
+      if (reading === 'podcast') views.align(model.controls(reading), w, h)
       frameKey = [w, h, reading, screens.active].join('/')
     }
+    // The pedals' touch targets follow the camera from one to the next.
+    if (approach === 1 && reading === 'effects') views.align(model.controls(reading, states.pedalPage), w, h)
     if (progress < 1 || approach > 0 || passage !== next || returning) return
     const rideLabel =
       reduced.matches && states.driving

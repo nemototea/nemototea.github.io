@@ -13,6 +13,7 @@ async function main() {
       'vendor/three',
       'stage',
       'objects/communication',
+      'pedals',
       'props',
       'woodline',
       'family',

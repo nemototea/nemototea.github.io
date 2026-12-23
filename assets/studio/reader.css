@@ -518,9 +518,37 @@ body:has(#reader[open]) #studio.lite .controls {
   height: max(32px, calc(0.078 * var(--viewW)));
   border-radius: 0;
 }
-[data-view='effects'] .prop-control {
-  width: max(38px, calc(0.128 * var(--viewW)));
-  height: max(38px, calc(0.128 * var(--viewW)));
+[data-view='effects'] .prop-control:not(.pedal) {
+  width: max(38px, calc(0.17 * var(--viewW)));
+  height: max(38px, calc(0.17 * var(--viewW)));
+}
+.prop-control.pedal {
+  border-radius: 8px;
+}
+.paper nav[hidden] {
+  display: none;
+}
+.rack {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.rack li {
+  border-bottom: 1px solid rgb(14 47 60 / 0.22);
+}
+.rack button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1em;
+  width: 100%;
+  padding: 10px 0;
+  text-align: left;
+}
+.rack small {
+  font-size: 13px;
+  font-weight: 400;
 }
 
 /* The Web icon opens a page whose illustration is the next working computer. */

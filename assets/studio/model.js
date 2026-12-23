@@ -603,6 +603,7 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     box(chest, cream, x, 1.09 + h / 2, z + 0.18, 0.137, h * 0.55, 0.01)
   }
   const props = buildRoomProps({
+    renderer,
     room,
     articulated,
     moving,
@@ -969,7 +970,7 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
   zone('radio', 2.34, 4.18, -2.91, 1.12, 0.72, 0.53, 0.06)
   const phone = props.phone
   zone('phone', phone.position.x, phone.position.y + 0.45, phone.position.z, 1.7, 0.99, 1.1, phone.rotation.y)
-  zone('pedal', -2.04, 0.22, 1.97, 0.64, 0.39, 1.03, 0.29)
+  zone('pedal', props.pedal.position.x, 0.27, props.pedal.position.z, 1.48, 0.46, 0.93, props.pedal.rotation.y)
   const birdZone = zone('tea', 2.44, 1.79, 1.53, 0.48, 0.47, 0.48)
   zone('bass', -3.39, 0.72, 0.77, 0.97, 1.42, 0.27, 0.97, -0.168, -0.09)
   zone('bass', -3.54, 2.32, 0.49, 0.31, 2.59, 0.34, 0.97, -0.168, -0.09)
@@ -1131,6 +1132,7 @@ function makeStudio(T, canvas, coverOnly = false, miniature = null) {
     enabled,
     drive: family.drive,
     visit: family.visit,
-    controls: (name) => props.controls(name, camera),
+    controls: (name, page) => props.controls(name, camera, page),
+    spot: props.spot,
   }
 }
